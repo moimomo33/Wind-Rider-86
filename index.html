@@ -119,7 +119,7 @@ h1.big{font-size:clamp(34px,15vh,92px)}
   <div class="sub">SIMULATION DE PLANCHE À VOILE</div>
   <h1 class="big">WIND RIDER '86</h1>
   <div class="blink">TOUCHE L'ÉCRAN POUR COMMENCER</div>
-  <div id="ver">v5.1 · si tu ne vois pas « v5.1 » ici, c'est l'ancienne version en cache</div>
+  <div id="ver">v5.2 · si tu ne vois pas « v5.2 » ici, c'est l'ancienne version en cache</div>
 </div>
 
 <div id="menu" class="ov">
@@ -1585,8 +1585,10 @@ let AU=null;const MUS={el:null,list:[],i:0,src:null,want:null,since:0,ctxK:'',ur
 function b64ab(id){const e=document.getElementById('snd-'+id);if(!e)return null;const s=atob(e.textContent.replace(/\s+/g,''));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}
 function loadSamples(){for(const e of document.querySelectorAll('script[id^="snd-"]')){const id=e.id.slice(4);if(id.startsWith('komiku_'))continue;const ab=b64ab(id);if(!ab)continue;
  try{const pr=AU.ac.decodeAudioData(ab,b=>{SND[id]=b;sampleReady(id);},()=>{});if(pr&&pr.catch)pr.catch(()=>{});}catch(x){}}}
-function startAudio(){if(AU)return;try{const ac=new(window.AudioContext||window.webkitAudioContext)(),len=ac.sampleRate*2;
- const master=ac.createGain();const comp=ac.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;master.connect(comp);comp.connect(ac.destination);
+function startAudio(){if(AU)return;try{const AC=window.AudioContext||window.webkitAudioContext;let ac;try{ac=new AC({latencyHint:'playback'});}catch(e){ac=new AC();}const len=ac.sampleRate*2;
+ /* chaîne de sortie : gain de tête bas + compresseur doux + limiteur => plus de saturation */
+ const master=ac.createGain();master.gain.value=.55;const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=10;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.25;
+ const lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;master.connect(comp);comp.connect(lim);lim.connect(ac.destination);
  const sfx=ac.createGain(),mus=ac.createGain(),ui=ac.createGain();sfx.connect(master);mus.connect(master);ui.connect(master);
  const brown=ac.createBuffer(1,len,ac.sampleRate),d=brown.getChannelData(0);let b=0;for(let i=0;i<len;i++){b=b*.97+(Math.random()*2-1)*.03;d[i]=b*6;}
  const white=ac.createBuffer(1,len,ac.sampleRate),nd=white.getChannelData(0);for(let i=0;i<len;i++)nd[i]=Math.random()*2-1;
@@ -1602,7 +1604,7 @@ function startAudio(){if(AU)return;try{const ac=new(window.AudioContext||window.
 function sampleReady(id){const A=AU;if(!A)return;const L=(nm,buf,type,f,q,rate)=>{const s=A.ac.createBufferSource();s.buffer=SND[buf];s.loop=true;s.playbackRate.value=rate;const fl=A.ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=A.ac.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(A.sfx);s.start(0,Math.random()*SND[buf].duration*.8);A.lp[nm]={s,fl,g};};
  if(id==='beach'){L('shore','beach','lowpass',5000,.5,1);L('wash','beach','lowpass',900,.6,.72);}
  if(id==='rain'){L('rain','rain','highpass',700,.5,1);L('spray','rain','bandpass',3200,.55,1.5);L('rush','rain','lowpass',1500,.5,.62);}}
-function smp(id,vol,rate,dl,bus){if(!AU||!SND[id])return false;const ac=AU.ac,s=ac.createBufferSource();s.buffer=SND[id];s.playbackRate.value=rate||1;const g=ac.createGain();g.gain.value=vol;s.connect(g);g.connect(bus||AU.sfx);s.start(ac.currentTime+(dl||0));return true;}
+function smp(id,vol,rate,dl,bus){if(!AU||!SND[id])return false;const ac=AU.ac,s=ac.createBufferSource();s.buffer=SND[id];s.playbackRate.value=rate||1;const t=ac.currentTime+(dl||0),g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);s.connect(g);g.connect(bus||AU.sfx);s.start(t);return true;}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function tone(f0,f1,d,vol,type,dl,bus){if(!AU)return;const ac=AU.ac,t=ac.currentTime+(dl||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+d);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(bus||AU.sfx);o.start(t);o.stop(t+d+.03);}
@@ -1657,6 +1659,8 @@ function stepHawai(A,st,dl,B){const s=st%16,bar=Math.floor(st/16)%4,R=[130.81,11
  hat(dl,B,s%2?.03:.015,.05);if(s===4||s===12)noise(3000,2000,.08,.04,1,dl,'bandpass',B);
  if((s===0&&Math.random()<.8)||(s===8&&Math.random()<.5)||(s===12&&Math.random()<.3)){const pe=[1,1.125,1.26,1.498,1.68,2,2.25],f=R*4*pe[Math.floor(Math.random()*7)];note(f*.89,s===12?.45:.9,.045,'sine',dl,0,f,B);note(f*.89*2,s===12?.45:.9,.012,'triangle',dl,0,f*2,B);}}
 const STY={synth:{bpm:104,fn:stepSynth,sw:0,n:'SYNTHWAVE · Wind Rider'},dnb:{bpm:172,fn:stepDnb,sw:0,n:'DRUM & BASS · Night Rush'},chill:{bpm:78,fn:stepChill,sw:.2,n:'CHILL · Sunset Lofi'},hawai:{bpm:94,fn:stepHawai,sw:.12,n:'HAWAÏ · Coconut Breeze'}};
+/* niveaux mesurés (RMS) pour que toutes les musiques sortent au même volume, cible -20 dB */
+const LG={synth:1.38,dnb:.62,chill:1.29,hawai:1.22,komiku_surfing:.82,komiku_beach:.99,komiku_chill:.78,komiku_techno:.56,komiku_horizon:.75};
 const TRK={komiku_surfing:'Komiku — Surfing',komiku_beach:'Komiku — Beach',komiku_chill:'Komiku — Chill Out Theme',komiku_techno:'Komiku — Action Techno',komiku_horizon:'Komiku — Travel to the Horizon'};
 /* CFG.mus : 0 aucune, 1 synthwave, 2 ma musique, 3 drum&bass, 4 chill, 5 hawaï, 6 radio CC0, 7 mix auto */
 const MPOOL={menu:['t:komiku_beach','g:hawai','g:chill','t:komiku_chill'],cruise:['g:synth','t:komiku_surfing','g:hawai','t:komiku_horizon','g:chill'],action:['g:dnb','t:komiku_techno','g:synth'],boss:['g:dnb','t:komiku_techno']};
@@ -1671,22 +1675,22 @@ function musWant(force){const m=CFG.mus;if(m===0)return null;if(m===2)return MUS
 function musSet(src){if(src===MUS.src)return;MUS.src=src;MUS.since=0;const el=MUS.el;
  if(!src||src[0]!=='t'&&src[0]!=='m'){if(el)el.pause();}
  if(src&&src[0]==='g'){if(AU){AU.step=0;AU.next=0;}}
- else if(src&&src[0]==='t'){const u=trkURL(src.slice(2));if(!u){MUS.src='g:synth';return;}const e=musEl();e.src=u;e.loop=CFG.mus===7;e.volume=CFG.mvol/10*.9;e.play().catch(()=>{});}
+ else if(src&&src[0]==='t'){const u=trkURL(src.slice(2));if(!u){MUS.src='g:synth';return;}const e=musEl();e.src=u;e.loop=CFG.mus===7;MUS.fade=0;e.volume=0;e.play().catch(()=>{});}
  else if(src==='m:'){musicNext(true);}
  if(src&&(S.mode==='play')){const n=src[0]==='g'?STY[src.slice(2)].n:src[0]==='t'?TRK[src.slice(2)]:'';if(n)pop('♪ '+n);}}
-function musicApply(){musSet(musWant());if(MUS.el){MUS.el.volume=CFG.mvol/10*.9;if(MUS.src&&MUS.src[0]!=='g'&&MUS.el.paused&&CFG.mvol>0)MUS.el.play().catch(()=>{});}}
+function musicApply(){musSet(musWant());if(MUS.el){if(MUS.src&&MUS.src[0]!=='g'&&MUS.el.paused&&CFG.mvol>0)MUS.el.play().catch(()=>{});}}
 function musicPick(files){for(const u of MUS.list)URL.revokeObjectURL(u.u);MUS.list=[...files].map(f=>({u:URL.createObjectURL(f),n:f.name}));if(!MUS.list.length)return;MUS.i=-1;CFG.mus=2;saveCfg();MUS.src=null;musSet('m:');}
-function musicNext(own){if(CFG.mus===2||own===true){if(!MUS.list.length)return;const e=musEl();MUS.i=(MUS.i+1)%MUS.list.length;e.loop=false;e.src=MUS.list[MUS.i].u;e.volume=CFG.mvol/10;e.play().catch(()=>{});MUS.src='m:';if(S.mode==='play')pop('♪ '+MUS.list[MUS.i].n.replace(/\.[^.]+$/,''));return;}
+function musicNext(own){if(CFG.mus===2||own===true){if(!MUS.list.length)return;const e=musEl();MUS.i=(MUS.i+1)%MUS.list.length;e.loop=false;e.src=MUS.list[MUS.i].u;MUS.fade=0;e.volume=0;e.play().catch(()=>{});MUS.src='m:';if(S.mode==='play')pop('♪ '+MUS.list[MUS.i].n.replace(/\.[^.]+$/,''));return;}
  MUS.src=null;musSet(musWant(true));}
 function updateAudio(dt){if(!AU)return;const A=AU,t=A.ac.currentTime,va=V.len(S.va),sp=Math.hypot(S.vel[0],S.vel[2]),play=S.mode==='play',cine=typeof CINE!=='undefined'&&CINE.on,on=play?1:cine?.6:.25,wet=S.air?0:1,T=(n,v,tc)=>n.gain.setTargetAtTime(v,t,tc||.15),lp=A.lp;
- T(A.sfx,CFG.vol/10,.05);T(A.ui,CFG.vol/10,.05);
+ T(A.sfx,CFG.vol/10*.8,.05);T(A.ui,CFG.vol/10*.8,.05);
  /* musique */
  MUS.since+=dt;const w=musWant();if(w!==MUS.src&&(MUS.pendT+=dt)>.4){MUS.pendT=0;musSet(w);}else if(w===MUS.src)MUS.pendT=0;
  if(CFG.mus===7&&MUS.src&&MUS.src[0]==='g'&&MUS.since>150)musSet(musWant(true));
  if(CFG.mus===7&&MUS.src&&MUS.src[0]==='t'&&MUS.since>200)musSet(musWant(true));
- const gen=MUS.src&&MUS.src[0]==='g'&&CFG.mvol>0;T(A.mus,gen?CFG.mvol/10*.8:0,.3);
+ const gen=MUS.src&&MUS.src[0]==='g'&&CFG.mvol>0;T(A.mus,gen?CFG.mvol/10*.85*(LG[MUS.src.slice(2)]||1):0,.3);
  if(gen){const sty=STY[MUS.src.slice(2)],sd=60/sty.bpm/4;if(A.next<t)A.next=t+.05;while(A.next<t+.25){const st=A.step++;sty.fn(A,st,A.next+(st%2?sty.sw*sd:0)-t,A.mus);A.next+=sd;}}
- if(MUS.el&&MUS.src&&MUS.src[0]!=='g')MUS.el.volume=CFG.mvol/10*(MUS.src==='m:'?1:.9);
+ if(MUS.el&&MUS.src&&MUS.src[0]!=='g'){MUS.fade=Math.min(1,(MUS.fade==null?1:MUS.fade)+dt/1.2);MUS.el.volume=clamp(CFG.mvol/10*(MUS.src==='m:'?.85:.85*(LG[MUS.src.slice(2)]||1))*MUS.fade,0,1);}
  /* vent et voile */
  T(A.wind.g,Math.min(.42,va*va*.003)*on);A.wind.fl.frequency.setTargetAtTime(260+va*50,t,.2);
  T(A.whis.g,clamp((va-9)/12,0,1)*.07*on);T(A.flut.g,(S.flut||0)*Math.min(.3,va*.02)*on*(S.rig.st==='down'?0:1),.08);
@@ -1702,7 +1706,7 @@ function updateAudio(dt){if(!AU)return;const A=AU,t=A.ac.currentTime,va=V.len(S.
  if(lp.shore){T(lp.shore.g,(S.mode==='menu'&&!cine?.32:(.06+shoreK*.4)*on),.4);T(A.surf.g,shoreK*.05*on,.3);}
  else T(A.surf.g,shoreK*(.1+.12*(.5+.5*Math.sin(S.time*.7)))*on,.3);
  const rn=stormy()?1:0;if(lp.rain){T(lp.rain.g,rn*.32*(play?1:.6),.6);T(A.rain.g,rn*.015*on,.5);}else T(A.rain.g,rn*.06*on,.5);
- if(play&&wet){A.bub+=(1.2+sp*1.5)*dt;while(A.bub>1){A.bub-=1;sfxBubble(Math.random()*.05,.018+Math.min(.03,sp*.003));}
+ if(play&&wet){A.bub+=Math.min(4,1+sp*.5)*dt;while(A.bub>1){A.bub-=1;sfxBubble(Math.random()*.05,.018+Math.min(.03,sp*.003));}
   const r=S.prevRate;if(A.pr>.25&&r<A.pr-.001&&sp>3&&A.slap<=0){A.slap=.25;tone(95,48,.12,Math.min(.3,sp*.02));noise(1800,500,.18,Math.min(.2,sp*.014),.8);}A.pr=r;}
  A.slap=(A.slap||0)-dt;
  if(!stormy()&&LVL.id!=='leman'){A.gull-=dt;if(A.gull<=0){A.gull=play?6+Math.random()*12:4+Math.random()*7;sfxGull(play?1:.8);}}
