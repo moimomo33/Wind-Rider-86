@@ -115,7 +115,7 @@ h1.big{font-size:clamp(34px,15vh,92px)}
   <div class="sub">SIMULATION DE PLANCHE À VOILE</div>
   <h1 class="big">WIND RIDER '86</h1>
   <div class="blink">TOUCHE L'ÉCRAN POUR COMMENCER</div>
-  <div id="ver">v4.4 · si tu ne vois pas « v4.4 » ici, c'est l'ancienne version en cache</div>
+  <div id="ver">v4.5 · si tu ne vois pas « v4.5 » ici, c'est l'ancienne version en cache</div>
 </div>
 
 <div id="menu" class="ov">
@@ -850,7 +850,7 @@ function luffTheta(){const R0=[-Math.cos(S.yaw),0,Math.sin(S.yaw)],F0=[Math.sin(
 function transTarget(){const n=clamp(Math.abs(luffTheta()),.42,1.5);return S.md===1?-.6:S.md===2?Math.PI-n:n;}
 function calcTwa(){const wl=Math.hypot(S.wind[0],S.wind[2])||1;return Math.acos(clamp(-(Math.sin(S.yaw)*S.wind[0]+Math.cos(S.yaw)*S.wind[2])/wl,-1,1));}
 const HA=a=>H[S.hmap?(a==='R'?'L':'R'):a],thumbOf=a=>S.hmap?(a==='R'?'L':'R'):a;
-function hmapUpdate(){if(!S.P||!S.cam||!S.cam.eye)return;const z=V.norm(V.sub(S.cam.eye,S.cam.tgt)),x=V.norm(V.cross(UP,z));let d=V.dot(S.P.sR,x);if(Math.abs(S.cam.roll||0)>1.57)d=-d;if(S.hmap&&d>.22)S.hmap=0;else if(!S.hmap&&d<-.22)S.hmap=1;}
+function hmapUpdate(){if(!S.P||!S.cam||!S.cam.eye)return;const z=V.norm(V.sub(S.cam.eye,S.cam.tgt)),x=V.norm(V.cross(UP,z));const d=V.dot(S.P.sR,x);if(S.hmap&&d>.22)S.hmap=0;else if(!S.hmap&&d<-.22)S.hmap=1;}
 function frontKey(){return S.P&&S.rig.st==='up'?S.P.frontH:(S.side>0?'R':'L');}
 function flipSail(){const r=S.rig;if(r.st!=='up')return false;
  S.twa=calcTwa();const up=S.twa<1.5708,walkZone=S.twa<2.356,wasBack=S.md===1;
@@ -1437,7 +1437,8 @@ function drawHUD(dt){
  for(const s of['L','R']){const cx=s==='L'?w*.25:w*.75,hd=H[s];
   if(info>=2||S.game==='tuto'){ctx.strokeStyle='rgba(24,224,255,.12)';ctx.beginPath();ctx.moveTo(cx,h*.14);ctx.lineTo(cx,h*.88);ctx.moveTo(cx-w*.18,h*.5);ctx.lineTo(cx+w*.18,h*.5);ctx.stroke();
    ctx.font='700 9px '+OR;ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.42)';
-   ctx.fillText((s==='L'?'BRAS GAUCHE':'BRAS DROIT')+' · '+(s===frontS?'AVANT (MÂT)':'ARRIÈRE (ÉCOUTE)'),cx,h*.94);ctx.fillText('TENDRE ▲',cx,h*.11);}
+   ctx.fillText('TENDRE ▲',cx,h*.11);}
+  if(info>=1&&S.rig.st==='up'){ctx.font='700 8px '+OR;ctx.textAlign='center';ctx.fillStyle=s===frontS?'rgba(24,224,255,.55)':'rgba(255,42,138,.55)';ctx.fillText(s===frontS?'◀ BRAS AVANT · MÂT ▶':'◀ BRAS ARRIÈRE · ÉCOUTE ▶',cx,h*.95);}
   if(hd.raw){ctx.beginPath();ctx.arc(hd.x/hs,hd.y/hs,28,0,7);ctx.strokeStyle=hd.held?'rgba(255,42,138,.9)':'rgba(239,226,196,.8)';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle=hd.held?'rgba(255,42,138,.16)':'rgba(239,226,196,.14)';ctx.fill();}}
  ctx.textAlign='left';ctx.font='900 25px '+OR;ctx.fillStyle='#fff';ctx.shadowColor='#ff2a8a';ctx.shadowBlur=GLOW*8;ctx.fillText(kts.toFixed(1),58,26);ctx.shadowBlur=GLOW*0;
  ctx.font='700 8px '+OR;ctx.fillStyle='rgba(24,224,255,.8)';ctx.fillText('NŒUDS',60,44);
