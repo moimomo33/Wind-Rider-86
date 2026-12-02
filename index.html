@@ -115,7 +115,7 @@ h1.big{font-size:clamp(34px,15vh,92px)}
   <div class="sub">SIMULATION DE PLANCHE À VOILE</div>
   <h1 class="big">WIND RIDER '86</h1>
   <div class="blink">TOUCHE L'ÉCRAN POUR COMMENCER</div>
-  <div id="ver">v4.8 · si tu ne vois pas « v4.8 » ici, c'est l'ancienne version en cache</div>
+  <div id="ver">v4.9 · si tu ne vois pas « v4.9 » ici, c'est l'ancienne version en cache</div>
 </div>
 
 <div id="menu" class="ov">
@@ -895,10 +895,10 @@ function updateRig(dt){const r=S.rig;hmapUpdate();
   let tTh,tPsi,tPhi,rateTh=5;
   if(front.held&&back.held){r.lone=0;
    tPhi=.42*(.6*front.l+.4*back.l)*fs;
-   if(md===1){const lf=Math.abs(luffTheta()),f=clamp((back.r-.88)/.12,0,1),nm=clamp(.25+1.0*(back.r-front.r)+.25*(front.r+back.r-1),.12,Math.max(.2,lf-.18));tTh=-Math.min(.95,lerp(nm,lf+.6,f));tPsi=-.12-.28*front.r;S.forcing=f;}
+   if(md===1){/* à contre : commandes verticales inversées (test) */const br=1-back.r,fr=1-front.r,lf=Math.abs(luffTheta()),f=clamp((br-.88)/.12,0,1),nm=clamp(.25+1.0*(br-fr)+.25*(fr+br-1),.12,Math.max(.2,lf-.18));tTh=-Math.min(.95,lerp(nm,lf+.6,f));tPsi=-.12-.28*fr;S.forcing=f;}
    else{tTh=clamp(.5+1.0*(back.r-front.r)+.25*(front.r+back.r-1),.12,1.6);if(md===2)tTh=Math.PI-tTh;tPsi=.32*(1-(front.r+back.r));}
   }else if(front.held||(r.grace>0&&!back.held)){r.lone=0;const f=front.held?front:{r:.5,l:0};
-   tPhi=.42*f.l*fs;tPsi=md===1?-.06-.3*f.r:.32*(1-2*f.r);tTh=md===1?-.6:md===2?2.1:clamp(luffTheta(),.4,2.9);rateTh=2.5;
+   tPhi=.42*f.l*fs;tPsi=md===1?-.06-.3*(1-f.r):.32*(1-2*f.r);tTh=md===1?-.6:md===2?2.1:clamp(luffTheta(),.4,2.9);rateTh=2.5;
   }else if(back.held){r.lone+=dt;tPhi=.3*back.l*fs;tTh=md===1?-.6:md===2?2.1:clamp(luffTheta(),.4,2.9);rateTh=2;tPsi=(md===1?.1:-.1)-.12*r.lone*(md===1?-1:1);
    if(r.lone>4){dropSail('MAIN ARRIÈRE SEULE TROP LONGTEMPS',-.4);break;}
   }else{dropSail('LES DEUX POUCES LEVÉS');break;}
