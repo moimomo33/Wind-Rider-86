@@ -115,7 +115,7 @@ h1.big{font-size:clamp(34px,15vh,92px)}
   <div class="sub">SIMULATION DE PLANCHE À VOILE</div>
   <h1 class="big">WIND RIDER '86</h1>
   <div class="blink">TOUCHE L'ÉCRAN POUR COMMENCER</div>
-  <div id="ver">v4.6 · si tu ne vois pas « v4.6 » ici, c'est l'ancienne version en cache</div>
+  <div id="ver">v4.7 · si tu ne vois pas « v4.7 » ici, c'est l'ancienne version en cache</div>
 </div>
 
 <div id="menu" class="ov">
@@ -1804,11 +1804,11 @@ function gameUI(){const play=S.mode==='play';$('#pauseBtn').style.display=play?'
 function preview(){const g=S.game,c=S.camp;S.camp=null;S.mode='menu';S.game='free';resetRun();S.game=g;S.camp=c;S.rig.st='up';S.rig.psi=.05;S.rig.th=.5;S.rig.grace=999;H.L.held=H.R.held=true;S.count=0;AI.length=0;S.pops=[];kinematics();}
 const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;};
 /* écran titre */
-let titled=false;
+let titled=false;const ALWAYS_INTRO=true; // mode test : l'intro se lance à chaque démarrage
 async function titleGo(){if(titled)return;titled=true;startAudio();try{AU&&AU.ac.resume()}catch(e){}musicApply();
  try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});}catch(e){}
  try{const o=screen.orientation;if(o&&o.lock)await o.lock(o.type&&o.type.startsWith('landscape')?o.type:'landscape-primary');}catch(e){}
- startSensors();show('#title',0);if(!SAVE.intro)cineIntro(()=>{if(SAVE.career>0)go('#menu');else{S.firstRun=true;S.from='#menu';S.camp={i:0};S.lv=0;S.wl=1;S.game='tuto';start();}});else{sfxFanfare();go('#menu');}}
+ startSensors();show('#title',0);if(ALWAYS_INTRO||!SAVE.intro)cineIntro(()=>{if(SAVE.career>0)go('#menu');else{S.firstRun=true;S.from='#menu';S.camp={i:0};S.lv=0;S.wl=1;S.game='tuto';start();}});else{sfxFanfare();go('#menu');}}
 $('#title').addEventListener('pointerdown',e=>{e.preventDefault();titleGo();});
 /* menu principal */
 $('#mCareer').onclick=()=>go('#career');$('#mFree').onclick=()=>{S.dev=false;go('#free');};$('#mDev').onclick=()=>{S.dev=true;go('#free');};$('#mOpt').onclick=()=>openOpt('#menu');
