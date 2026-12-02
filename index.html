@@ -131,7 +131,7 @@ h1.big{font-size:clamp(34px,15vh,92px)}
   <div class="sub">SIMULATION DE PLANCHE À VOILE</div>
   <h1 class="big">WIND RIDER '86</h1>
   <div class="blink">TOUCHE L'ÉCRAN POUR COMMENCER</div>
-  <div id="ver">v5.7 · si tu ne vois pas « v5.7 » ici, c'est l'ancienne version en cache</div>
+  <div id="ver">v5.8 · si tu ne vois pas « v5.8 » ici, c'est l'ancienne version en cache</div>
 </div>
 
 <div id="menu" class="ov">
@@ -510,7 +510,7 @@ let BUILD_ID='';
 function mPalm(g,x,y,z,h,lean){if(MDL.palm_b){const nm=Math.abs(Math.round(x*3+z*7))%3?'palm_b':'palm_s',k=h/4.1*1.05;if(addModel(g,nm,x,y-.2,z,(x*12.9+z*7.3)%6.28,k,k,k,[.82,.78,.9]))return;}let prev=[x,y,z];const tr=hx('#2a0d33');for(let i=1;i<=4;i++){const q=[x+lean*i*i*.18,y+h*i/4,z+lean*i*.3];g.box(prev,q,.5-i*.05,.5-i*.05,tr);prev=q;}
  const c1=hx('#22073a'),c2=hx('#3a0d55');for(let i=0;i<8;i++){const a=i/8*6.283+.3;const d=[Math.cos(a),0,Math.sin(a)],p=[-d[2],0,d[0]];const m=V.add(prev,[d[0]*2,.7,d[2]*2]),t=V.add(prev,[d[0]*4.1,-1.4,d[2]*4.1]);
   const m1=V.madd(m,p,.55),m2=V.madd(m,p,-.55);g.tri(prev,m1,m2,i%2?c1:c2);g.tri(m1,t,m2,i%2?c2:c1);}}
-const ISTY={isle:{s:['#ffb067','#ff8f5a'],t:['#13b59a','#0d8f86'],k:.6,hk:.45},rock:{s:['#3b2a52','#2a1d40'],t:['#5a4478','#46335f'],k:.72,hk:.8},cliff:{s:['#f3e9ff','#d6c4ee'],t:['#1aa58a','#128a78'],k:.86,hk:.95}};
+const ISTY={moor:{s:['#4a4a52','#3a3a44'],t:['#4f6b45','#3f5a3a'],k:.78,hk:.85},isle:{s:['#ffb067','#ff8f5a'],t:['#13b59a','#0d8f86'],k:.6,hk:.45},rock:{s:['#3b2a52','#2a1d40'],t:['#5a4478','#46335f'],k:.72,hk:.8},cliff:{s:['#f3e9ff','#d6c4ee'],t:['#1aa58a','#128a78'],k:.86,hk:.95}};
 function mIsle(g,cx,cz,r,h,seed,style){if(style==='rock'&&MDL.rocks_a){const nm=['rocks_a','rocks_b','rocks_c'][seed%3],sz=MDL[nm].size;if(addModel(g,nm,cx,-1.8,cz,seed*1.7,2.15*r/sz[0],(h+1.8)/sz[1],2.15*r/sz[2]))return;}const R=rng(seed),S=ISTY[style||'isle'],N=10;const s1=hx(S.s[0]),s2=hx(S.s[1]),t1=hx(S.t[0]),t2=hx(S.t[1]);
  const r1=[],r2=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2;const k=.9+R()*.25;r1.push([cx+Math.cos(a)*r*k,-1.6,cz+Math.sin(a)*r*k]);
   const k2=S.k+R()*.12;r2.push([cx+Math.cos(a+.2)*r*k2,h*S.hk+R()*h*.12,cz+Math.sin(a+.2)*r*k2]);}
@@ -690,6 +690,32 @@ const LEVELS=[
   [[60,150,16,7],[-60,40,7,4],[110,30,8,5],[-130,-120,9,5],[60,-80,6,4],[200,60,8,5],[-230,90,8,5],[-20,235,9,5],[230,-150,9,5],[-240,-150,8,5]].forEach(([x,z,r,h],i)=>{mIsle(g,x,z,r,h,80+i,'rock');L.caps.push([x,z,x,z,r*.95,h]);});
   g.cyl(60,6,150,2.4,1.8,9,8,hx('#ffffff'));g.cyl(60,15,150,1.8,1.6,6,8,hx('#ff2a3a'));g.cyl(60,21,150,2,2,2,8,hx('#fff7a0'));g.cyl(60,23,150,2.3,.1,2,8,hx('#2b2140'));
   L.caps.push(mBoat(g,-150,150,.7,'fish'));L.caps.push(mBoat(g,150,-30,2.2,'fish'));
+  return g.mesh();}},
+{id:'fjord',name:'LES FJORDS',only:'parc',seed:61,wf:[1,0],sun:[-.3,.25,1],zone:1e6,storm:true,gk:1.4,
+ sky:['#0b0f1a','#24324a','#5a6a80','#8a96a6'],water:['#06121c','#16313f','#18e0ff'],fog:[.3,.36,.44],fogR:[50,300],
+ waves:[[Math.PI*.5,26,.14,0,1],[Math.PI*.5+.4,15,.07,1,1],[1.2,8,.05,2,0],[-.8,5,.03,3,0]],
+ caps:[],var:{a:.25,b:.22},vents:[],marks:[],mobs:[],
+ chan:{cl:[[0,-320],[44,-250],[-30,-180],[40,-110],[-38,-40],[34,30],[-30,100],[36,170],[-20,240],[0,310]],hw:[40,32,24,34,22,30,24,32,26,44],v:.9},
+ start:{pos:[0,0,-310],yaw:0},course:[[0,310]],
+ build(){const g=new GB(),L=this,R=rng(29),C=L.chan,cl=C.cl,n=cl.length;chanPrep(L);
+  const rk=hx('#3f3f48'),rk2=hx('#55555e'),moss=hx('#4f6b45');
+  /* rives naturelles : falaises de roche moussue, pas de digue */
+  for(const s of[-1,1]){const P=C.edge[s];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],N=C.enrm[s][i],h=5+R()*7;
+    mWall(g,a[0]+N[0]*4,a[1]+N[1]*4,b[0]+N[0]*4,b[1]+N[1]*4,9,h,i%2?rk:rk2,moss);L.caps.push([a[0],a[1],b[0],b[1],2.6,h]);
+    if(i%2===0)mIsle(g,a[0]+N[0]*(22+R()*25),a[1]+N[1]*(22+R()*25),16+R()*18,14+R()*22,900+i*3+(s>0?1:0),'moor');}}
+  for(const k of[0,n-1]){const a=C.edge[-1][k*4],b=C.edge[1][k*4],T=C.tan[k],o=k?30:-12;mWall(g,a[0]+T[0]*o,a[1]+T[1]*o,b[0]+T[0]*o,b[1]+T[1]*o,8,6,rk,moss);L.caps.push([a[0]+T[0]*o,a[1]+T[1]*o,b[0]+T[0]*o,b[1]+T[1]*o,2.6,6]);}
+  /* rochers partout dans le chenal (certains à sauter) */
+  const rks=[[0,.55,-.45,3],[1,.3,.4,2.6],[1,.75,-.5,2.4],[2,.25,-.35,2.2],[2,.7,.45,2.6],[3,.2,.5,2.4],[3,.55,0,2.6],[3,.85,-.45,2.2],[4,.35,.4,2.2],[4,.75,-.4,2.4],[5,.25,-.45,2.6],[5,.6,0,2.4],[5,.85,.45,2.2],[6,.3,.4,2.4],[6,.7,-.45,2.6],[7,.35,-.4,2.2],[7,.65,0,2.6],[8,.3,.45,2.4],[8,.6,-.35,2.2]];
+  for(const[i,t,f,r]of rks){const p=chanAt(L,i,t),x=p.x+p.N[0]*p.hw*f,z=p.z+p.N[1]*p.hw*f;mIsle(g,x,z,r,2+r*.35,700+i*11+Math.round(t*10),'rock');L.caps.push([x,z,x,z,r*.95,2.4]);}
+  /* tremplins naturels devant les rochers du milieu */
+  L.ramps=[];for(const[i,t]of[[3,.55],[5,.6],[7,.65]]){const p=chanAt(L,i,t-.3);L.ramps.push({x:p.x,z:p.z,dx:p.T[0],dz:p.T[1]});}
+  /* bateaux de pêche au mouillage */
+  for(const[i,t,f,a]of[[1,.5,.05,.9],[2,.5,-.1,2.2],[4,.55,.1,1.2],[6,.5,-.05,2.6],[8,.45,.2,.4]]){const p=chanAt(L,i,t);L.caps.push(mBoat(g,p.x+p.N[0]*p.hw*f,p.z+p.N[1]*p.hw*f,Math.atan2(p.T[0],p.T[1])+a,'fish'));}
+  /* la plage d'arrivée */
+  {const E=cl[n-1],T=C.tan[n-1],Nn=[T[1],-T[0]],hw=C.hw[n-1]+10,sand=hx('#c9b48a'),sand2=hx('#b9a47a'),dune=hx('#6f7a52');
+   for(let k=0;k<6;k++){const d0=4+k*5,y=-.6+k*.45;g.quad([E[0]+T[0]*d0-Nn[0]*hw,y,E[1]+T[1]*d0-Nn[1]*hw],[E[0]+T[0]*d0+Nn[0]*hw,y,E[1]+T[1]*d0+Nn[1]*hw],[E[0]+T[0]*(d0+5)+Nn[0]*hw,y+.45,E[1]+T[1]*(d0+5)+Nn[1]*hw],[E[0]+T[0]*(d0+5)-Nn[0]*hw,y+.45,E[1]+T[1]*(d0+5)-Nn[1]*hw],k%2?sand:sand2);}
+   for(let k=-3;k<=3;k++)mIsle(g,E[0]+T[0]*40+Nn[0]*k*14,E[1]+T[1]*40+Nn[1]*k*14,9,4+R()*3,980+k,'moor');
+   for(let k=0;k<5;k++)mFlag(g,E[0]+T[0]*12+Nn[0]*(k*8-16),1.6,E[1]+T[1]*12+Nn[1]*(k*8-16),5,FCOL[k%6]);}
   return g.mesh();}},
 {id:'hawaii',name:'HAWAÏ · NORTH SHORE',seed:91,wf:[.35,1],sun:[.2,.12,-1],zone:320,
  sky:['#0d1a3a','#2c4f8a','#ff7a6a','#ffc27a'],water:['#06263a','#0f5a72','#18e0ff'],fog:[.95,.7,.5],fogR:[80,380],
@@ -1232,8 +1258,8 @@ const CAREER=[
  {n:'MIAMI JAM',g:'style',lv:0,wl:1,goal:1200,d:'Freestyle · 1 200 pts',rw:['sails',0,'VOILE NEON THUNDER WAVE 4.7']},
  {n:'WISSANT CUP',g:'race',lv:1,wl:1,ai:[0,0,1,1,2],k:.78,need:3,d:'Régate · finis sur le podium',rw:['boards',1,'PLANCHE BULLET 115 SLALOM']},
  {n:'CHRONO DU PORT',g:'chrono',lv:2,wl:1,goal:220,d:'Chrono à Concarneau · moins de 3:40',rw:['bdes',6,'PLANCHE « RAINBOW ’84 »']},
- {n:'RETOUR PAR LE GOULET',g:'parc',lv:LVI('goulet'),wl:1,storm:1,d:'Tempête · rentre au port par le Goulet · 3 vies, 2 checkpoints',rw:['bdes',4,'PLANCHE « OR MASSIF »']},
- {n:'BOSS : VIPER AU CAP DES TEMPÊTES',g:'style',lv:LVI('gauntlet'),wl:2,storm:1,boss:1,rival:2600,rname:'VIPER',rfem:1,ram:1,d:'Battle freestyle sous l\'orage · bats Viper (elle va essayer de te percuter)',rw:['bdes',3,'PLANCHE « ULTRAVIOLET »']},
+ {n:'RETOUR PAR LES FJORDS',g:'parc',lv:LVI('fjord'),wl:1,storm:1,d:'Tempête · rentre sur la plage à travers les fjords · 3 vies, 2 checkpoints',rw:['bdes',4,'PLANCHE « OR MASSIF »']},
+ {n:'BOSS : VIPER SUR LE NORTH SHORE',g:'style',lv:LVI('hawaii'),wl:2,boss:1,rival:2600,rname:'VIPER',rfem:1,ram:1,d:'Battle freestyle dans les vagues d\'Hawaï · bats Viper (elle va essayer de te percuter)',rw:['bdes',3,'PLANCHE « ULTRAVIOLET »']},
  {n:'LÉMAN FLAT SESSION',g:'style',lv:3,wl:2,goal:2000,flat:1,d:'Freestyle sur du plat · 2 000 pts',rw:['sdes',3,'VOILE « SUNSET ’86 »']},
  {n:'TROPHÉE DU LÉMAN',g:'race',lv:3,wl:1,ai:[0,1,1,2,2],k:.84,need:2,d:'Régate · top 2',rw:['sdes',4,'VOILE « LIGHTNING ’87 »']},
  {n:'WISSANT WAVE CLASSIC',g:'style',lv:1,wl:2,goal:3000,d:'Freestyle dans les vagues · 3 000 pts',rw:['boards',2,'PLANCHE PIPELINE 78 WAVE']},
@@ -1248,8 +1274,8 @@ const STORY=[
  [['DANNY','Le Miami Jam, c\'est du freestyle. Sauts, loops, surf. Les juges aiment le spectacle. Lâche-toi !']],
  [['DANNY','(lettre) Je sors dans un mois. Fais gaffe : on dit que les sponsors de Vex arrosent les juges. Gagne assez large pour que ça ne se discute pas.']],
  [['VEX','(à la télé) Le gamin de Miami ? Il finira comme son copain. Sur un brancard.'],['DANNY','Ne réponds pas. Réponds sur l\'eau. Le chrono du port de Concarneau t\'attend.']],
- [['NARRATEUR','Cap des tempêtes. La compétition devait commencer… mais l\'orage tombe d\'un coup. Épreuve annulée, tout le monde rentre.'],['DANNY','(à la radio) Ne reste pas au large ! Rentre au port par le Goulet des Corsaires : digues, rochers, ferries amarrés, tremplins.'],['DANNY','Tu as 3 vies et 2 checkpoints. Si tu tombes, prends le temps de respirer avant de repartir.']],
- [['NARRATEUR','Le lendemain, l\'orage gronde toujours. Les organisateurs maintiennent une battle freestyle au Cap des tempêtes.'],['VEX','M\'affronter, toi ? Commence par battre ma copine. Roxy « VIPER » Valentine. Elle ne fait pas de cadeaux.'],['VIPER','Vic m\'a parlé de toi, le gamin de Miami. Je vais te couler. Surveille tes arrières.'],['DANNY','Viper joue aussi sale que Vex : quand elle fonce sur toi, esquive ! Si elle te touche, tu lâches la voile, mais il lui faut du temps pour revenir. Marque plus de points qu\'elle.']],
+ [['NARRATEUR','Côte ouest de l\'Écosse. La compétition devait commencer… mais la tempête tombe d\'un coup. Épreuve annulée.'],['DANNY','(à la radio) Ne reste pas au large ! Rentre sur la plage par les fjords, par tous les moyens : rochers partout, bateaux de pêche, passages étroits.'],['DANNY','Le vent va tourner et souffler par rafales, écoute les alertes. Tu as 3 vies et 2 checkpoints. Les rochers plats au milieu, tu peux les sauter avec les tremplins.']],
+ [['NARRATEUR','Après la tempête, le circuit s\'envole pour Hawaï. Grand soleil, grosses vagues : battle freestyle sur le North Shore.'],['VEX','M\'affronter, toi ? Commence par battre ma copine. Roxy « VIPER » Valentine. Elle ne fait pas de cadeaux.'],['VIPER','Vic m\'a parlé de toi, le gamin de Miami. Je vais te couler. Surveille tes arrières.'],['DANNY','Viper joue aussi sale que Vex : quand elle fonce sur toi, esquive ! Si elle te touche, tu lâches la voile, mais il lui faut du temps pour revenir. Marque plus de points qu\'elle.']],
  [['NARRATEUR','Viper est battue ! Vex a balancé sa voile de rage devant les caméras.'],['DANNY','JE SORS ! Je viens te voir au Léman, en béquilles. Montre-moi ce freestyle sur le plat.']],
  [['DANNY','(sur le ponton) J\'ai vu Vex traîner près du bateau des juges. Gagne ce Trophée du Léman, et que ça se voie.']],
  [['DANNY','Wissant, les vraies vagues. Vex est bon dans les vagues. Montre-lui que tu l\'es plus.']],
@@ -1286,7 +1312,7 @@ function campResult(ok){const c=S.camp;if(!c||!ok)return null;const st=CAREER[c.
  if(st.rw&&!SAVE[st.rw[0]].includes(st.rw[1])&&!avail(st.rw[0]).includes(st.rw[1])){avail(st.rw[0]).push(st.rw[1]);rw=st.rw[2];}
  saveGame();return rw;}
 const unlocked=()=>CFG.all?CAREER.length:SAVE.career;
-function spotOpen(i){const L=LEVELS[i];if(i===0||CFG.all||S.dev)return true;if(L.id==='storm')return unlocked()>8;if(L.id==='hawaii')return unlocked()>10;return CAREER.some((c,k)=>k<unlocked()&&c.lv===i);}
+function spotOpen(i){const L=LEVELS[i];if(i===0||CFG.all||S.dev)return true;if(L.id==='storm')return unlocked()>8;return CAREER.some((c,k)=>k<unlocked()&&c.lv===i);}
 function modeOpen(g){if(g==='free'||g==='tuto'||CFG.all||S.dev)return true;return CAREER.some((c,k)=>k<unlocked()&&c.g===g);}
 
 /* ---------- parcours (boss) ---------- */
