@@ -115,7 +115,7 @@ h1.big{font-size:clamp(34px,15vh,92px)}
   <div class="sub">SIMULATION DE PLANCHE À VOILE</div>
   <h1 class="big">WIND RIDER '86</h1>
   <div class="blink">TOUCHE L'ÉCRAN POUR COMMENCER</div>
-  <div id="ver">v4.5 · si tu ne vois pas « v4.5 » ici, c'est l'ancienne version en cache</div>
+  <div id="ver">v4.6 · si tu ne vois pas « v4.6 » ici, c'est l'ancienne version en cache</div>
 </div>
 
 <div id="menu" class="ov">
@@ -780,9 +780,13 @@ const endP=(e,c)=>{PT.delete(e.pointerId);for(const s of['L','R']){const h=H[s];
 hud.addEventListener('pointerup',e=>endP(e,false));hud.addEventListener('pointercancel',e=>endP(e,true));
 for(const ev of['touchstart','touchmove','contextmenu'])hud.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 function scanThumbs(dt){if(MAN.on||KEY.lHold||KEY.rHold)return;const W=innerWidth,Hh=innerHeight;
+ /* chaque pouce est rattaché à la moitié d'écran où il se trouve MAINTENANT (vue du joueur) : plus de liaison périmée après un retournement */
+ {const ord=[...PT.entries()].map(([id,p])=>[id,viewXY(p)[0]]).sort((a,b)=>a[1]-b[1]);let nL=null,nR=null;
+  if(ord.length>=2){nL=ord[0][0];nR=ord[ord.length-1][0];}else if(ord.length===1){if(ord[0][1]<W/2)nL=ord[0][0];else nR=ord[0][0];}
+  for(const[s,id]of[['L',nL],['R',nR]]){const h=H[s];if(id!=null&&h.pid!==id){h.pid=id;h.swp=1;}else if(id==null&&h.pid!=null&&PT.has(h.pid))h.pid=null;}}
  for(const s of['L','R']){const h=H[s],p=h.pid!=null?PT.get(h.pid):null;
   if(p){const[x,y]=viewXY(p),tr=clamp(1-(y-Hh*.12)/(Hh*.76),0,1),cx=s==='L'?W*.25:W*.75,tl=clamp((x-cx)/(W*.18),-1,1);
-   if(h.raw&&dt>0){h.vr=(tr-h.tr)/dt;h.vl=(tl-h.tl)/dt;}else h.vr=h.vl=0;h.tr=tr;h.tl=tl;h.x=x;h.y=y;h.raw=true;h.relT=0;}
+   if(h.raw&&dt>0&&!h.swp){h.vr=(tr-h.tr)/dt;h.vl=(tl-h.tl)/dt;}else h.vr=h.vl=0;h.swp=0;h.tr=tr;h.tl=tl;h.x=x;h.y=y;h.raw=true;h.relT=0;}
   else{if(h.raw){h.lost=h.cancel?2.5:0;if(h.lost)S.lostMsg=1;}h.raw=false;h.pid=null;h.relT+=dt;h.vr=h.vl=0;}}
  const L=H.L,R2=H.R;if(!L.raw&&!R2.raw&&L.relT<.5&&R2.relT<.5&&Math.abs(L.endT-R2.endT)<120&&!L.lost){L.lost=R2.lost=2.5;S.lostMsg=1;}
  if(S.lostMsg&&S.rig.st==='up'){S.lostMsg=0;pop('CONTACT PERDU — REPOSE TES POUCES');}S.lostMsg=0;
@@ -798,7 +802,7 @@ function keyboardHands(dt){if(!(KEY.lHold||KEY.rHold))return;
 /* ---------- capteurs ---------- */
 function scrAngle(){const a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);return a*Math.PI/180;}
 function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;SENS.got=true;SENS.ok=true;SENS.gd=[g.x,g.y,g.z];}
-function setViewFlip(b){if(SENS.viewFlip===b)return;SENS.viewFlip=b;document.body.classList.toggle('flip',b);const t=H.L.pid;H.L.pid=H.R.pid;H.R.pid=t;H.L.raw=H.R.raw=false;}
+function setViewFlip(b){if(SENS.viewFlip===b)return;SENS.viewFlip=b;document.body.classList.toggle('flip',b);H.L.swp=H.R.swp=1;}
 function sensorsUpdate(dt){if(!SENS.ok)return;
  const k=1-Math.exp(-dt/.07),g=SENS.gl;for(let i=0;i<3;i++)g[i]+=(SENS.gd[i]-g[i])*k;
  const m=Math.hypot(g[0],g[1]);
@@ -959,8 +963,8 @@ let Fu=V.dot(Fs,F0);const Fv=V.dot(Fs,R0);if(S.md===1&&S.forcing>0&&rs==='up'&&!
   if(!S.air){
    wt=-steer*1.05*bd.turn*S.p*Math.min(1,sp/7);kc=120+520*S.p;
    if(!SENS.ok&&MAN.steer==null&&!KEY.ArrowLeft&&!KEY.ArrowRight&&rs==='up'){const fh=frontKey(),front=HA(fh);wt+=(front.held?front.l:0)*(thumbOf(fh)==='R'?1:-1)*S.side*.75*bd.turn*S.p*(S.md===1?-1:1);}
-   if(rs==='up'){const rk=clamp(S.rig.phi/.3,-1,1),nearW=Math.abs(sdot)<.45&&V.dot(F0,S.wind)<0?1:0;tau+=S.wsRaw*rk*(95*(1-Math.min(1,sp/4.5))+nearW*160+(S.md===1?130:0));
-    const piv=clamp(1-sp/2.6,0,1);if(piv>0)tau+=S.wsRaw*rk*300*piv;}
+   if(rs==='up'){const rk=clamp(S.rig.phi/.3,-1,1),nearW=Math.abs(sdot)<.45&&V.dot(F0,S.wind)<0?1:0;tau+=S.wsRaw*rk*(170*(1-Math.min(1,sp/6))+nearW*180+(S.md===1?150:0));
+    const piv=clamp(1-sp/4,0,1);if(piv>0)tau+=S.wsRaw*rk*620*piv;}
   }
   tau+=kc*(wt-S.omega)-(200+35*sp)*S.omega*(S.air?.2:1);
   S.omega+=tau/(IYAW0*sl.yaw)*dt;S.yaw+=S.omega*dt;}
