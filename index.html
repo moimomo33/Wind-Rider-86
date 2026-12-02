@@ -131,7 +131,7 @@ h1.big{font-size:clamp(34px,15vh,92px)}
   <div class="sub">SIMULATION DE PLANCHE À VOILE</div>
   <h1 class="big">WIND RIDER '86</h1>
   <div class="blink">TOUCHE L'ÉCRAN POUR COMMENCER</div>
-  <div id="ver">v5.6 · si tu ne vois pas « v5.6 » ici, c'est l'ancienne version en cache</div>
+  <div id="ver">v5.7 · si tu ne vois pas « v5.7 » ici, c'est l'ancienne version en cache</div>
 </div>
 
 <div id="menu" class="ov">
@@ -1164,6 +1164,10 @@ function raceStartTick(dt){ // ligne de départ du joueur
 /* maillages d'un concurrent : corps (côté +x au vent) et gréement séparés */
 const AIGEO={foot:[0,.13,.35],m:V.norm([.1,1,-.12]),b:V.norm([-.42,0,-.9])};
 const AIPT=(u,v)=>V.add(V.add(AIGEO.foot,V.mul(AIGEO.m,u)),V.mul(AIGEO.b,v));
+const AIBODY_F=(()=>{const g=new GB(),w=[1,1,1],sk=hx('#d98a5b'),dk=hx('#22103a'),hr=hx('#3a2018');
+ const st=[[-1.12,.2],[-.6,.3],[.3,.3],[.9,.2],[1.2,.05]];for(let i=0;i<st.length-1;i++){const[a,wa]=st[i],[b,wb]=st[i+1];g.quad([-wa,.12,a],[wa,.12,a],[wb,.12+(i>2?.08:0),b],[-wb,.12+(i>2?.08:0),b],w);g.quad([-wa,0,a],[wa,0,a],[wb,0,b],[-wb,0,b],dk);}
+ const hip=[.42,.86,-.35],neck=[.7,1.33,-.33];g.box([.1,.13,-.15],[.3,.5,-.2],.11,.11,sk);g.box([.3,.5,-.2],hip,.13,.13,sk);g.box([.1,.13,-.6],[.32,.5,-.5],.11,.11,sk);g.box([.32,.5,-.5],hip,.13,.13,sk);
+ g.box(hip,V.lerp(hip,neck,.45),.3,.2,w);g.box(V.lerp(hip,neck,.45),neck,.27,.22,w);g.box(neck,V.add(neck,[.09,.22,0]),.18,.18,sk);g.box(V.add(neck,[.02,.2,0]),V.add(neck,[-.12,-.18,0]),.2,.12,hr);return g.mesh();})();
 const AIBODY=(()=>{const g=new GB(),w=[1,1,1],sk=hx('#d98a5b'),dk=hx('#22103a');
  const st=[[-1.12,.2],[-.6,.3],[.3,.3],[.9,.2],[1.2,.05]];for(let i=0;i<st.length-1;i++){const[a,wa]=st[i],[b,wb]=st[i+1];g.quad([-wa,.12,a],[wa,.12,a],[wb,.12+(i>2?.08:0),b],[-wb,.12+(i>2?.08:0),b],w);g.quad([-wa,0,a],[wa,0,a],[wb,0,b],[-wb,0,b],dk);}
  const hip=[.42,.86,-.35],neck=[.72,1.36,-.33];g.box([.1,.13,-.15],[.3,.5,-.2],.13,.13,sk);g.box([.3,.5,-.2],hip,.15,.15,sk);g.box([.1,.13,-.6],[.32,.5,-.5],.13,.13,sk);g.box([.32,.5,-.5],hip,.15,.15,sk);
@@ -1229,7 +1233,7 @@ const CAREER=[
  {n:'WISSANT CUP',g:'race',lv:1,wl:1,ai:[0,0,1,1,2],k:.78,need:3,d:'Régate · finis sur le podium',rw:['boards',1,'PLANCHE BULLET 115 SLALOM']},
  {n:'CHRONO DU PORT',g:'chrono',lv:2,wl:1,goal:220,d:'Chrono à Concarneau · moins de 3:40',rw:['bdes',6,'PLANCHE « RAINBOW ’84 »']},
  {n:'RETOUR PAR LE GOULET',g:'parc',lv:LVI('goulet'),wl:1,storm:1,d:'Tempête · rentre au port par le Goulet · 3 vies, 2 checkpoints',rw:['bdes',4,'PLANCHE « OR MASSIF »']},
- {n:'BOSS : SHARK AU CAP DES TEMPÊTES',g:'style',lv:LVI('gauntlet'),wl:2,storm:1,boss:1,rival:2600,rname:'SHARK',ram:1,d:'Battle freestyle sous l\'orage · bats Shark (il va essayer de te percuter)',rw:['bdes',3,'PLANCHE « ULTRAVIOLET »']},
+ {n:'BOSS : VIPER AU CAP DES TEMPÊTES',g:'style',lv:LVI('gauntlet'),wl:2,storm:1,boss:1,rival:2600,rname:'VIPER',rfem:1,ram:1,d:'Battle freestyle sous l\'orage · bats Viper (elle va essayer de te percuter)',rw:['bdes',3,'PLANCHE « ULTRAVIOLET »']},
  {n:'LÉMAN FLAT SESSION',g:'style',lv:3,wl:2,goal:2000,flat:1,d:'Freestyle sur du plat · 2 000 pts',rw:['sdes',3,'VOILE « SUNSET ’86 »']},
  {n:'TROPHÉE DU LÉMAN',g:'race',lv:3,wl:1,ai:[0,1,1,2,2],k:.84,need:2,d:'Régate · top 2',rw:['sdes',4,'VOILE « LIGHTNING ’87 »']},
  {n:'WISSANT WAVE CLASSIC',g:'style',lv:1,wl:2,goal:3000,d:'Freestyle dans les vagues · 3 000 pts',rw:['boards',2,'PLANCHE PIPELINE 78 WAVE']},
@@ -1245,8 +1249,8 @@ const STORY=[
  [['DANNY','(lettre) Je sors dans un mois. Fais gaffe : on dit que les sponsors de Vex arrosent les juges. Gagne assez large pour que ça ne se discute pas.']],
  [['VEX','(à la télé) Le gamin de Miami ? Il finira comme son copain. Sur un brancard.'],['DANNY','Ne réponds pas. Réponds sur l\'eau. Le chrono du port de Concarneau t\'attend.']],
  [['NARRATEUR','Cap des tempêtes. La compétition devait commencer… mais l\'orage tombe d\'un coup. Épreuve annulée, tout le monde rentre.'],['DANNY','(à la radio) Ne reste pas au large ! Rentre au port par le Goulet des Corsaires : digues, rochers, ferries amarrés, tremplins.'],['DANNY','Tu as 3 vies et 2 checkpoints. Si tu tombes, prends le temps de respirer avant de repartir.']],
- [['NARRATEUR','Le lendemain, l\'orage gronde toujours. Les organisateurs maintiennent une battle freestyle au Cap des tempêtes.'],['VEX','M\'affronter, toi ? Commence par battre mon pote Shark.'],['SHARK','Je vais te couler, gamin. Surveille tes arrières.'],['DANNY','Shark joue sale : quand il fonce sur toi, esquive ! S\'il te touche, tu lâches la voile, mais il lui faut du temps pour revenir. Marque plus de points que lui.']],
- [['NARRATEUR','Shark est battu ! Vex a balancé sa voile de rage devant les caméras.'],['DANNY','JE SORS ! Je viens te voir au Léman, en béquilles. Montre-moi ce freestyle sur le plat.']],
+ [['NARRATEUR','Le lendemain, l\'orage gronde toujours. Les organisateurs maintiennent une battle freestyle au Cap des tempêtes.'],['VEX','M\'affronter, toi ? Commence par battre ma copine. Roxy « VIPER » Valentine. Elle ne fait pas de cadeaux.'],['VIPER','Vic m\'a parlé de toi, le gamin de Miami. Je vais te couler. Surveille tes arrières.'],['DANNY','Viper joue aussi sale que Vex : quand elle fonce sur toi, esquive ! Si elle te touche, tu lâches la voile, mais il lui faut du temps pour revenir. Marque plus de points qu\'elle.']],
+ [['NARRATEUR','Viper est battue ! Vex a balancé sa voile de rage devant les caméras.'],['DANNY','JE SORS ! Je viens te voir au Léman, en béquilles. Montre-moi ce freestyle sur le plat.']],
  [['DANNY','(sur le ponton) J\'ai vu Vex traîner près du bateau des juges. Gagne ce Trophée du Léman, et que ça se voie.']],
  [['DANNY','Wissant, les vraies vagues. Vex est bon dans les vagues. Montre-lui que tu l\'es plus.']],
  [['RADIO','Vex disqualifié d\'une régate pour obstruction ! Il jure de se venger sur « le gamin de Miami ».'],['DANNY','Concentre-toi. Le chrono du Léman, et ensuite c\'est la Grande Régate.']],
@@ -1257,7 +1261,7 @@ const ENDING=[['NARRATEUR','Le score tombe : tu as battu Vex ! Le public envahit
 /* ---------- le rival en battle freestyle ---------- */
 const RIV={on:false,score:0,target:0,x:0,z:0,y:0,yaw:0,side:1,sS:1,tilt:0,next:6,trick:null,a:0,last:'',lastT:0};
 const RTRICKS=[['SAUT',300],['FRONTLOOP',1400],['BACKLOOP',1150],['AIR JIBE',800],['SURF',450]];
-function rivalReset(){const st=stage();RIV.on=!!(st&&st.rival&&S.game==='style');if(!RIV.on)return;Object.assign(RIV,{name:st.rname||'VEX',ram:!!st.ram,ramCD:22,chase:0,score:0,target:st.rival,next:7,trick:null,a:0,last:'',lastT:0,y:0,tilt:0,x:S.pos[0]+20,z:S.pos[2],yaw:S.yaw});}
+function rivalReset(){const st=stage();RIV.on=!!(st&&st.rival&&S.game==='style');if(!RIV.on)return;Object.assign(RIV,{name:st.rname||'VEX',fem:!!st.rfem,ram:!!st.ram,ramCD:22,chase:0,score:0,target:st.rival,next:7,trick:null,a:0,last:'',lastT:0,y:0,tilt:0,x:S.pos[0]+20,z:S.pos[2],yaw:S.yaw});}
 function rivalTick(dt){if(!RIV.on||S.count>0)return;const F=[Math.sin(S.yaw),0,Math.cos(S.yaw)],R=[-Math.cos(S.yaw),0,Math.sin(S.yaw)];RIV.a+=dt*.35;
  let tx=S.pos[0]+R[0]*24*Math.cos(RIV.a*.4)+F[0]*(14+10*Math.sin(RIV.a)),tz=S.pos[2]+R[2]*24*Math.cos(RIV.a*.4)+F[2]*(14+10*Math.sin(RIV.a));
  if(RIV.ram){if(RIV.chase>0){RIV.chase-=dt;tx=S.pos[0];tz=S.pos[2];const d=Math.hypot(RIV.x-S.pos[0],RIV.z-S.pos[2]);
@@ -1380,23 +1384,26 @@ function drawRig(B,G){
  for(const s of[-1,1]){let prev=G.arm(s,0);for(let i=1;i<=4;i++){const q=G.arm(s,i/4);seg(prev,q,.045,.045,C.boom);prev=q;}}
 }
 function drawSailor(B,G,fps){
- const r=S.rig,P=S.P,f=P.facing,sR=P.sR,td=P.tdir,hip=P.hip,neck=P.neck,lk=SAVE.look;SEGEM=.22;
+ const r=S.rig,P=S.P,f=P.facing,sR=P.sR,td=P.tdir,hip=P.hip,neck=P.neck,lk=SAVE.look,fem=lk.g===1;SEGEM=.22;
+ const lw=fem?.17:.2,lw2=fem?.125:.14,aw=fem?.12:.15,aw2=fem?.1:.115,shw=fem?.24:.29;
  const hipF=V.madd(hip,B.Fb,.11),hipB=V.madd(hip,B.Fb,-.11);
  for(const[h,ft]of[[hipF,P.footF],[hipB,P.footB]]){const[kn2,fe]=ikArm(h,ft,.48,.48,V.add(f,V.mul(B.Fb,.2)));
-  draw(TAPER,segM(kn2,h,.2,.2),C.skin,1,SEGEM);draw(TAPER,segM(ft,kn2,.14,.14),C.skin2,1,SEGEM);seg(ft,V.madd(ft,f,.22),.1,.06,C.skin2);}
- sego(V.madd(hip,td,-.13),V.madd(hip,td,.05),sR,.36,.25,C.sp);
- const shR=V.madd(V.madd(neck,td,-.07),sR,.29),shL=V.madd(V.madd(neck,td,-.07),sR,-.29);
- if(!fps){sego(V.madd(hip,td,.04),V.madd(neck,td,-.04),sR,.6,.27,C.skin,1);
-  sego(V.madd(V.madd(neck,td,-.2),f,.1),V.madd(V.madd(neck,td,-.06),f,.12),sR,.44,.1,C.skin2);
-  sego(V.madd(neck,td,-.05),V.madd(neck,td,.06),sR,.16,.16,C.skin2);
-  for(const sh of[shR,shL])sego(V.madd(sh,td,-.09),V.madd(sh,td,.08),sR,.19,.2,C.skin);
-  const h0=V.madd(neck,td,.05);sego(h0,V.madd(h0,td,.27),sR,.21,.23,C.skin);
-  sego(V.madd(h0,td,.19),V.madd(h0,td,.245),sR,.235,.25,C.band);
+  draw(TAPER,segM(kn2,h,lw,lw),C.skin,1,SEGEM);draw(TAPER,segM(ft,kn2,lw2,lw2),C.skin2,1,SEGEM);seg(ft,V.madd(ft,f,fem?.19:.22),.1,.06,C.skin2);}
+ sego(V.madd(hip,td,-.13),V.madd(hip,td,.05),sR,fem?.4:.36,.25,C.sp);
+ const shR=V.madd(V.madd(neck,td,-.07),sR,shw),shL=V.madd(V.madd(neck,td,-.07),sR,-shw);
+ if(!fps){if(fem){sego(V.madd(hip,td,.04),V.madd(hip,td,.2),sR,.36,.22,C.skin,1);sego(V.madd(hip,td,.2),V.madd(neck,td,-.04),sR,.46,.24,C.skin,1);
+   sego(V.madd(V.madd(neck,td,-.27),f,.09),V.madd(V.madd(neck,td,-.13),f,.13),sR,.42,.14,C.sp);}
+  else{sego(V.madd(hip,td,.04),V.madd(neck,td,-.04),sR,.6,.27,C.skin,1);
+   sego(V.madd(V.madd(neck,td,-.2),f,.1),V.madd(V.madd(neck,td,-.06),f,.12),sR,.44,.1,C.skin2);}
+  sego(V.madd(neck,td,-.05),V.madd(neck,td,.06),sR,fem?.13:.16,fem?.13:.16,C.skin2);
+  for(const sh of[shR,shL])sego(V.madd(sh,td,-.09),V.madd(sh,td,.08),sR,fem?.15:.19,fem?.16:.2,C.skin);
+  const hr=fem?.19:.21,h0=V.madd(neck,td,.05);sego(h0,V.madd(h0,td,.26),sR,hr,hr+.02,C.skin);
+  sego(V.madd(h0,td,.19),V.madd(h0,td,.245),sR,hr+.025,hr+.04,C.band);
   if(lk.gl)sego(V.madd(V.madd(h0,td,.15),f,.11),V.madd(V.madd(h0,td,.2),f,.11),sR,.2,.04,C.dark);
-  const sw=V.mul(V.norm(V.add(S.va,[0,.01,0])),.02*Math.min(12,V.len(S.va))),top=V.madd(V.madd(h0,td,.3),f,-.03),hs=lk.style;
-  if(hs===3)sego(V.madd(V.madd(h0,td,.24),f,.08),V.madd(V.madd(h0,td,.36),f,-.14),sR,.06,.16,C.hair);else sego(V.madd(top,td,-.06),V.madd(top,td,.03),sR,.25,.25,C.hair);
-  if(hs<2){const back=V.add(V.madd(V.madd(neck,td,hs?-.12:-.3),f,-.2),sw);sego(V.madd(top,f,-.1),back,sR,hs?.2:.27,.07,C.hair2);}
-  if(hs===0)for(const s of[-1,1]){const a=V.madd(V.madd(h0,td,.22),sR,s*.115),b=V.add(V.madd(V.madd(neck,td,-.16),sR,s*.15),V.mul(sw,.7));sego(a,b,f,.06,.07,C.hair);}}
+  const sw=V.mul(V.norm(V.add(S.va,[0,.01,0])),.02*Math.min(12,V.len(S.va))),top=V.madd(V.madd(h0,td,.29),f,-.03),hs=lk.style;
+  if(hs===3)sego(V.madd(V.madd(h0,td,.24),f,.08),V.madd(V.madd(h0,td,.36),f,-.14),sR,.06,.16,C.hair);else sego(V.madd(top,td,-.06),V.madd(top,td,.03),sR,hr+.04,hr+.04,C.hair);
+  if(hs<2){const back=V.add(V.madd(V.madd(neck,td,hs?-.12:(fem?-.42:-.3)),f,-.2),sw);sego(V.madd(top,f,-.1),back,sR,hs?.2:(fem?.24:.27),.07,C.hair2);}
+  if(hs===0)for(const s of[-1,1]){const a=V.madd(V.madd(h0,td,.22),sR,s*.115),b=V.add(V.madd(V.madd(neck,td,fem?-.3:-.16),sR,s*.15),V.mul(sw,.7));sego(a,b,f,.06,.07,C.hair);}}
  for(const[s,sh]of[['R',shR],['L',shL]]){let tgt,held=false;const h=HA(s);
   if(r.st==='up'&&h.held){tgt=s===P.frontH?G.grip[0]:G.grip[1];held=true;}
   else if(r.st==='uphaul')tgt=V.madd(G.foot,G.m,lerp(.6,1.3,ease(r.t/1.5))+(s===P.frontH?.05:-.15));
@@ -1404,13 +1411,13 @@ function drawSailor(B,G,fps){
   else tgt=V.add(V.madd(sh,B.Ub,-.55),V.mul(f,.12));
   if(S.handPos[s])tgt=V.lerp(S.handPos[s],tgt,held&&S.handHeld&&S.handHeld[s]?.85:.3);S.handPos[s]=tgt;(S.handHeld=S.handHeld||{})[s]=held;
   const el=ikArm(sh,tgt,.33,.33,V.norm(V.add(V.mul(B.Ub,-1),V.mul(sR,s==='R'?.55:-.55))))[0];
-  if(!fps)draw(TAPER,segM(el,sh,.15,.15),C.skin,1,SEGEM);draw(TAPER,segM(tgt,el,.115,.115),C.skin2,1,SEGEM);seg(tgt,V.madd(tgt,V.norm(V.sub(tgt,el)),.07),.09,.07,C.skin);}
+  if(!fps)draw(TAPER,segM(el,sh,aw,aw),C.skin,1,SEGEM);draw(TAPER,segM(tgt,el,aw2,aw2),C.skin2,1,SEGEM);seg(tgt,V.madd(tgt,V.norm(V.sub(tgt,el)),.07),.09,.07,C.skin);}
  SEGEM=0;
 }
 function aiMats(x,y,z,yaw,sS,tilt,rot){let F=[Math.sin(yaw),0,Math.cos(yaw)],U2=UP;const R=[-Math.cos(yaw),0,Math.sin(yaw)];if(rot){const c=Math.cos(rot),s=Math.sin(rot);F=[F[0]*c,s,F[2]*c];U2=[-Math.sin(yaw)*s,c,-Math.cos(yaw)*s];}const UPx=U2,sg=sS>=0?1:-1,ss=Math.abs(sS)<.2?sg*.2:sS,a=-tilt*1.45*sg,c=Math.cos(a),s=Math.sin(a);
  const X=V.add(V.mul(R,c),V.mul(UPx,s)),Y=V.sub(V.mul(UPx,c),V.mul(R,s)),p=[x,y,z];const body=basisM(V.mul(R,sg),UPx,F,p).slice();return{body,rig:basisM(V.mul(X,ss),Y,F,p).slice(),F,R,sg,X:V.mul(X,ss),Y,p,U:UPx};}
 function drawRider(a,col,al,vic){const M=aiMats(a.pos?a.pos[0]:a.x,(a.y||0)+(vic?Math.abs(Math.sin(a.finT*7))*.2:0),a.pos?a.pos[2]:a.z,a.yaw+(a.spin||0),a.sS==null?a.side:a.sS,a.tilt||0,a.rot||0);
- draw(AIBODY,M.body,col,al,.15);draw(AIRIG,M.rig,col,al,.15);
+ draw(a.fem?AIBODY_F:AIBODY,M.body,col,al,.15);draw(AIRIG,M.rig,col,al,.15);
  const W2=(v,m)=>V.add(V.add(V.add(M.p,V.mul(m?M.X:V.mul(M.R,M.sg),v[0])),V.mul(m?M.Y:M.U,v[1])),V.mul(M.F,v[2])),sk=hx('#d98a5b');
  [[.6,1.28,-.2,AIPT(1.33,.35)],[.6,1.28,-.45,AIPT(1.3,.95)]].forEach(([x,y,z,g],i)=>{const sh=W2([x,y,z]);let t;
   if(vic)t=V.add(sh,[Math.sin(a.finT*9+i*2)*.15,.6,0]);else if((a.tilt||0)>.3)t=V.add(sh,[0,-.55,0]);else t=W2(g,1);draw(BOX,segM(sh,t,.09,.09),sk,al,.15);});}
@@ -1442,7 +1449,7 @@ function render(){
  if(racing)L.course.forEach((c,i)=>draw(BUOY,trM([c[0],waveH(c[0],c[1],T),c[1]],1.3),i<S.cp?[.35,.3,.45]:[1,1,1]));
  if(S.game==='race'&&play)for(const c of L.line)draw(BUOY2,trM([c[0],waveH(c[0],c[1],T),c[1]],1),[1,1,1],1,.25);
  for(const a of AI)drawRider(a,a.col,1,a.st==='fin');
- if(RIV.on&&play){const k=RIV.trick;drawRider({x:RIV.x,z:RIV.z,y:RIV.y,yaw:RIV.yaw,sS:RIV.sS,rot:k?k.rot:0,spin:k?k.spin:0},[1,.12,.15],1,false);SEGEM=1;seg([RIV.x,RIV.y+5.2,RIV.z],[RIV.x,RIV.y+5.7,RIV.z],.5,.5,hx('#d9576a'));SEGEM=0;}
+ if(RIV.on&&play){const k=RIV.trick;drawRider({x:RIV.x,z:RIV.z,y:RIV.y,yaw:RIV.yaw,sS:RIV.sS,rot:k?k.rot:0,spin:k?k.spin:0,fem:RIV.fem},RIV.fem?[1,.2,.6]:[1,.12,.15],1,false);SEGEM=1;seg([RIV.x,RIV.y+5.2,RIV.z],[RIV.x,RIV.y+5.7,RIV.z],.5,.5,hx('#d9576a'));SEGEM=0;}
  if(L.ramps)for(const rp of L.ramps){const F=[rp.dx,0,rp.dz];draw(RAMP,basisM(V.cross(F,UP),UP,F,[rp.x,0,rp.z]),[1,1,1],1,.35);}
  if(L.ferry)for(const f of L.ferry){const q=ferryPos(f,T),F=[f.T[0],0,f.T[1]],s=.62;if(FERRY)draw(FERRY,basisM(V.cross(F,UP),UP,F,[q[0],waveH(q[0],q[1],T)*.4,q[1]]),[1,1,1],1,.1);else draw(CARGO,basisM(V.mul(V.cross(F,UP),s),V.mul(UP,s),V.mul(F,s),[q[0],waveH(q[0],q[1],T)*.4,q[1]]),[1,1,1],1,.12);}
  for(const c of CARGOS){const F=[c.dx,0,c.dz];draw(CARGO,basisM(V.cross(F,UP),UP,F,[c.x,waveH(c.x,c.z,T)*.4,c.z]),[1,1,1],1,.12);}
@@ -1931,10 +1938,10 @@ $('#bOpt2').onclick=()=>openOpt('#pause');
 $('#bOptClose').onclick=()=>{if(optFrom==='#pause'){go('#pause');}else go('#menu');};
 $('#bHelpClose').onclick=()=>go('#opt');
 /* éditeur du rider */
-function riderText(){const l=SAVE.look,T=(id,t)=>{$('#'+id).textContent=t;};T('e_skin','TEINT '+(l.skin+1));T('e_hair','COULEUR '+(l.hair+1));T('e_style',HSTY[l.style]);T('e_sp','COULEUR '+(l.sp+1));T('e_gl',l.gl?'OUI':'NON');}
+function riderText(){const l=SAVE.look,T=(id,t)=>{$('#'+id).textContent=t;};T('e_g',l.g?'FEMME':'HOMME');T('e_skin','TEINT '+(l.skin+1));T('e_hair','COULEUR '+(l.hair+1));T('e_style',HSTY[l.style]);T('e_sp','COULEUR '+(l.sp+1));T('e_gl',l.gl?'OUI':'NON');}
 const cycN=(v,n,d)=>(v+d+n)%n;
-[['skin','PEAU',d=>{SAVE.look.skin=cycN(SAVE.look.skin,SKINS.length,d);}],['hair','CHEVEUX',d=>{SAVE.look.hair=cycN(SAVE.look.hair,HAIRS.length,d);}],['style','COUPE',d=>{SAVE.look.style=cycN(SAVE.look.style,4,d);}],
- ['sp','MOULE-BITE',d=>{SAVE.look.sp=cycN(SAVE.look.sp,SPEEDOS.length,d);}],['gl','LUNETTES',d=>{SAVE.look.gl=SAVE.look.gl?0:1;}]]
+[['g','SILHOUETTE',d=>{SAVE.look.g=SAVE.look.g?0:1;if(SAVE.look.g&&SAVE.look.style>1)SAVE.look.style=0;}],['skin','PEAU',d=>{SAVE.look.skin=cycN(SAVE.look.skin,SKINS.length,d);}],['hair','CHEVEUX',d=>{SAVE.look.hair=cycN(SAVE.look.hair,HAIRS.length,d);}],['style','COUPE',d=>{SAVE.look.style=cycN(SAVE.look.style,4,d);}],
+ ['sp','MAILLOT',d=>{SAVE.look.sp=cycN(SAVE.look.sp,SPEEDOS.length,d);}],['gl','LUNETTES',d=>{SAVE.look.gl=SAVE.look.gl?0:1;}]]
  .forEach(([k,lab,fn],idx)=>edRow('#editList','e_'+k,lab,fn,()=>{saveGame();applyLook();riderText();},idx));
 
 /* éditeur de matos : on ne fait défiler que ce qui est débloqué */
@@ -1964,7 +1971,7 @@ function gearText(){const g=SAVE.gear,sd=SAIL_DES[g.sdes],bd=BOARD_DES[g.bdes],T
 let storyQ=[],storyDone=null,storyTyped=0,storyFull='';
 function story(lines,done){storyQ=lines.slice();storyDone=done;go('#story');storyNext();}
 function storyNext(){if(!storyQ.length){show('#story',0);const d=storyDone;storyDone=null;d&&d();return;}const[who,txt]=storyQ.shift();
- $('#stWho').textContent=who;$('#stWho').className='who '+(who==='VEX'||who==='SHARK'?'vex':who==='DANNY'?'danny':who==='RADIO'?'radio':'nar');$('#stPic').textContent=who==='SHARK'?'🦈':who==='VEX'?'😈':who==='DANNY'?'🤕':who==='RADIO'?'📻':'🌴';
+ $('#stWho').textContent=who;$('#stWho').className='who '+(who==='VEX'||who==='VIPER'?'vex':who==='DANNY'?'danny':who==='RADIO'?'radio':'nar');$('#stPic').textContent=who==='VIPER'?'🐍':who==='VEX'?'😈':who==='DANNY'?'🤕':who==='RADIO'?'📻':'🌴';
  storyFull=txt;storyTyped=0;$('#stTxt').textContent='';sfxBlip();}
 setInterval(()=>{if(storyTyped<storyFull.length&&$('#story').style.display!=='none'){storyTyped=Math.min(storyFull.length,storyTyped+2);$('#stTxt').textContent=storyFull.slice(0,storyTyped);}},22);
 $('#story').addEventListener('pointerdown',e=>{e.preventDefault();if(e.target.id==='stSkip'){storyQ=[];storyNext();return;}if(storyTyped<storyFull.length){storyTyped=storyFull.length;$('#stTxt').textContent=storyFull;}else storyNext();});
