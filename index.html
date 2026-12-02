@@ -131,7 +131,7 @@ h1.big{font-size:clamp(34px,15vh,92px)}
   <div class="sub">SIMULATION DE PLANCHE À VOILE</div>
   <h1 class="big">WIND RIDER '86</h1>
   <div class="blink">TOUCHE L'ÉCRAN POUR COMMENCER</div>
-  <div id="ver">v5.5 · si tu ne vois pas « v5.5 » ici, c'est l'ancienne version en cache</div>
+  <div id="ver">v5.6 · si tu ne vois pas « v5.6 » ici, c'est l'ancienne version en cache</div>
 </div>
 
 <div id="menu" class="ov">
@@ -769,9 +769,16 @@ function beachDist(x,z){const b=LVL.beach;return b?b.n[0]*x+b.n[1]*z-b.off:1e4;}
 /* ---------- vent ---------- */
 function gustsOn(){return S.game==='free'||S.game==='race'||S.game==='style'||S.game==='surv';}
 function varOn(){return LVL.id==='leman'||stormy()||gustsOn();}
+/* orage : bascules de vent et rafales annoncées */
+const SQ={t:20,a:0,m:1,ta:0,tm:1,warn:0,sgn:1};
+function squallTick(dt){if(!stormy()||S.mode!=='play'||S.count>0){SQ.a=damp(SQ.a,0,.5,dt);SQ.m=damp(SQ.m,1,.5,dt);return;}SQ.t-=dt;
+ if(SQ.t<=3&&!SQ.warn){SQ.warn=1;SQ.sgn=Math.random()<.5?-SQ.sgn:SQ.sgn;SQ.nta=SQ.sgn*(.3+Math.random()*.45);SQ.ntm=Math.random()<.55?1.25+Math.random()*.3:.7+Math.random()*.12;
+  const dir=SQ.nta-SQ.ta>0?'À DROITE':'À GAUCHE';pop('⚠ DANS 3 S : LE VENT TOURNE '+dir+(SQ.ntm>1?' + RAFALE':' + MOLLISSE'),true);sfxBeep(660);vib([30,60,30]);}
+ if(SQ.t<=0){SQ.ta=SQ.nta;SQ.tm=SQ.ntm;SQ.warn=0;SQ.t=22+Math.random()*20;if(SQ.tm>1){S.flash=.5;sfxThunder();}}
+ SQ.a=damp(SQ.a,SQ.ta,.9,dt);SQ.m=damp(SQ.m,SQ.tm,1.2,dt);}
 function windBase(t){const L=LVL,w=WINDS[S.wl];let a=0,m=1;
  if(varOn()){const v=L.var,sd=L.seed;m=1+v.a*(.6*Math.sin(t*.083+sd)+.4*Math.sin(t*.031+1.7*sd));a=v.b*(.65*Math.sin(t*.057+2+sd)+.35*Math.sin(t*.137+sd*3));}
- const c=Math.cos(a),s=Math.sin(a);const fx=L.wf[0]*c-L.wf[1]*s,fz=L.wf[0]*s+L.wf[1]*c;return[-fx*w.s*m,0,-fz*w.s*m];}
+ if(stormy()){a+=SQ.a+.12*Math.sin(t*.21);m*=SQ.m*(1+.12*Math.sin(t*.43+1));}const c=Math.cos(a),s=Math.sin(a);const fx=L.wf[0]*c-L.wf[1]*s,fz=L.wf[0]*s+L.wf[1]*c;return[-fx*w.s*m,0,-fz*w.s*m];}
 function newGust(init,px,pz){const R=GR,w=LVL.wf,gk=LVL.gk||1;const k=R()<.72?1.2+R()*.28*gk:.66+R()*.14;const g={x:0,z:0,r:60+R()*70,k,da:(R()-.5)*(k>1?.4:.2)};
  if(init){g.x=px+(R()-.5)*700;g.z=pz+(R()-.5)*700;}else{const d=300+R()*120,l=(R()-.5)*600;g.x=px+w[0]*d-w[1]*l;g.z=pz+w[1]*d+w[0]*l;}return g;}
 function gustInit(){GR=rng(LVL.seed*13+S.wl*7+1);GUSTS.length=0;if(gustsOn()||stormy())for(let i=0;i<6;i++)GUSTS.push(newGust(true,S.pos[0],S.pos[2]));}
@@ -785,7 +792,7 @@ function windAt(x,z,shel){let m=1,da=0;
 function shelter(x,z){const ux=-WB[0]/WBm,uz=-WB[2]/WBm;let sh=0;for(let i=1;i<=6;i++){const d=i*28,h=landH(x+ux*d,z+uz*d);if(h>1.5)sh=Math.max(sh,clamp(h/(d*.22),0,1));}return 1-.72*sh;}
 function currentAt(x,z){if(LVL.chan&&LVL.chan.tan){const n=chanNear(x,z);if(!n||n.d>n.hw)return null;const v=LVL.chan.v*(1-.5*(n.d/n.hw)**2);return[n.T[0]*v,0,n.T[1]*v];}const c=LVL.current;if(!c)return null;const rx=x-c.x,rz=z-c.z,s=rx*c.dx+rz*c.dz,l=rx*c.dz-rz*c.dx;if(s<-12||s>c.len)return null;
  const v=c.v*Math.exp(-(l/c.w)*(l/c.w))*sst(-12,15,s)*(1-sst(c.len*.45,c.len,s));return v<.03?null:[c.dx*v,0,c.dz*v];}
-function worldTick(dt){WB=windBase(S.wt);WBm=Math.hypot(WB[0],WB[2])||1;const f=Math.pow(WBm/WINDS[S.wl].s,1.5);for(const w of WAVES)if(!w.sw)w.A=w.A0*f;gustUpdate(dt);
+function worldTick(dt){squallTick(dt);WB=windBase(S.wt);WBm=Math.hypot(WB[0],WB[2])||1;const f=Math.pow(WBm/WINDS[S.wl].s,1.5);for(const w of WAVES)if(!w.sw)w.A=w.A0*f;gustUpdate(dt);
  if(S.game==='surv'&&S.mode==='play'&&S.count<=0)cargoTick(dt);
  if(stormy()&&S.mode!=='menu'){S.lightT-=dt;if(S.lightT<=0){S.lightT=4+Math.random()*7;S.flash=.9;sfxThunder();}}}
 
@@ -1762,7 +1769,7 @@ const MODES=[['free','FREERIDE','Balade libre, vent vivant avec risées.'],['chr
  ['surv','SURVIE','Orage, rochers et cargos : atteins la plage par tous les moyens.'],['parc','PARCOURS','Le Goulet des Corsaires : canal étroit, digues, tremplins. Arrive au bout.'],['tuto','TUTORIEL','Apprends les commandes pas à pas (Miami).']];
 const FORCE_LV={tuto:0,surv:LVI('gauntlet'),parc:LVI('goulet')};
 function resetRun(){
- const stg=stage(),cst=!!stg&&S.game==='style';S.fest=cst;S.big=(cst&&!stg.flat)||(S.game==='style'&&!stg&&!LEVELS[S.lv].lake);S.huge=!!(stg&&stg.huge);S.stormFx=!!(stg&&stg.storm);S.crashes=0;S.respHold=0;S.freeze=false;if(TEACH.on){TEACH.on=false;}
+ const stg=stage(),cst=!!stg&&S.game==='style';S.fest=cst;S.big=(cst&&!stg.flat)||(S.game==='style'&&!stg&&!LEVELS[S.lv].lake);S.huge=!!(stg&&stg.huge);S.stormFx=!!(stg&&stg.storm);S.crashes=0;S.respHold=0;if(typeof SQ!=='undefined')Object.assign(SQ,{t:18,a:0,m:1,ta:0,tm:1,warn:0});S.freeze=false;if(TEACH.on){TEACH.on=false;}
  loadLevel(S.lv);const L=LVL,st=L.start,m=st.pos,off=S.game==='race'?26:14;
  S.pos=findFree(m[0]-L.lineD[0]*off,m[2]-L.lineD[1]*off,9);S.vel=[0,0,0];S.omega=0;S.air=false;S.airT=0;S.p=0;S.u=0;S.yaw=S.game==='race'?Math.atan2(L.lineT[0]*.55+L.lineD[0]*.83,L.lineT[1]*.55+L.lineD[1]*.83):st.yaw;
  if(S.game==='race'){const ln=L.line,mid=[(ln[0][0]+ln[1][0])/2,(ln[0][1]+ln[1][1])/2],WBr=windBase(S.wt||0),upA=Math.atan2(-WBr[0],-WBr[2]);let best=null,bv=-9;
