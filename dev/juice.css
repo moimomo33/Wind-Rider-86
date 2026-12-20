@@ -1,0 +1,5 @@
+.jucoin{position:absolute;font-size:22px;z-index:30;pointer-events:none;animation:jucoin 1.6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes jucoin{0%{transform:translate(0,0) scale(.3);opacity:0}15%{opacity:1;transform:translate(calc(var(--dx)*.3),calc(var(--dy)*.6)) scale(1.2)}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy)*-.2 + 30vh)) scale(.8) rotate(360deg);opacity:0}}
+.justar{display:inline-block;animation:justar .45s cubic-bezier(.3,1.6,.5,1) both;color:#6a5a7a}.justar.on{color:#ffd23a;text-shadow:0 0 10px #ffd23a}
+@keyframes justar{0%{transform:translateY(-40px) scale(2.2);opacity:0}100%{transform:none;opacity:1}}
+#mArt{transition:transform .08s linear,filter .08s linear;will-change:transform}
