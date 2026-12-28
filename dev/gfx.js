@@ -16,7 +16,7 @@ const PP_BLUR=`#version 300 es
 precision mediump float;in vec2 vU;out vec4 o;uniform sampler2D uT;uniform vec2 uD;
 void main(){vec3 c=texture(uT,vU).rgb*.227;c+=(texture(uT,vU+uD*1.385).rgb+texture(uT,vU-uD*1.385).rgb)*.316;c+=(texture(uT,vU+uD*3.231).rgb+texture(uT,vU-uD*3.231).rgb)*.070;o=vec4(c,1.);}`;
 const PP_COMP=`#version 300 es
-precision mediump float;in vec2 vU;out vec4 o;uniform sampler2D uT;uniform sampler2D uB;uniform float uBl,uTime,uVig,uGrain,uAb,uSat;
+precision highp float;in vec2 vU;out vec4 o;uniform sampler2D uT;uniform sampler2D uB;uniform float uBl,uTime,uVig,uGrain,uAb,uSat;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 d=vU-.5;float r2=dot(d,d);vec2 off=d*uAb*r2;
  vec3 c=vec3(texture(uT,vU+off).r,texture(uT,vU).g,texture(uT,vU-off).b);
@@ -24,10 +24,10 @@ void main(){vec2 d=vU-.5;float r2=dot(d,d);vec2 off=d*uAb*r2;
  /* étalonnage synthwave : ombres violettes, hautes lumières chaudes, contraste doux */
  float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,uSat);
  c=c+vec3(.035,.0,.06)*(1.-smoothstep(0.,.45,l));c=c*vec3(1.03,.99,1.0);
- c=c/(1.+c*.12);c=pow(c,vec3(.97));
+ c=max(c,vec3(0.));c=c/(1.+c*.12);c=pow(c+1e-5,vec3(.97));
  c*=1.-uVig*smoothstep(.18,.62,r2);
- c+=(h(vU*vec2(1931.,1213.)+uTime)-.5)*uGrain;
- o=vec4(c,1.);}`;
+ c+=(h(fract(vU*vec2(19.31,12.13))*100.+uTime)-.5)*uGrain;
+ o=vec4(clamp(c,0.,1.),1.);}`;
 function ppInit(){try{PP.quad=gl.createVertexArray();gl.bindVertexArray(PP.quad);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   PP.br=ppSh(PP_VS,PP_BRIGHT);PP.bl=ppSh(PP_VS,PP_BLUR);PP.co=ppSh(PP_VS,PP_COMP);for(const s of[PP.br,PP.bl,PP.co]){const l=gl.getAttribLocation(s.p,'aP');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);}
   gl.bindVertexArray(null);PP.samples=Math.min(4,gl.getParameter(gl.MAX_SAMPLES)||0);PP.ok=true;}catch(e){PP.ok=false;console.warn('post off',e);}}
