@@ -15,3 +15,4 @@
 #misCard .mc-stars span:nth-child(1){animation-delay:.5s}#misCard .mc-stars span:nth-child(2){animation-delay:.88s}#misCard .mc-stars span:nth-child(3){animation-delay:1.26s}
 #misCard .mc-cash{font-size:22px;font-weight:900;color:#ffd23a;margin:4px 0 12px}
 @keyframes mcpop{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
+#gl.t2vhs{filter:sepia(.35) saturate(.75) contrast(1.15) hue-rotate(-12deg) brightness(.95);transition:filter .3s}#gl{transition:filter .3s}
