@@ -14,15 +14,20 @@ function t2Ctrl(tw,sheetK,rake,gyro){const fk=frontKey(),F=HA(fk),B=HA(fk==='R'?
  const ta=Math.abs(t2Twa()),err=Math.abs(tw)-ta,sd=t2Twa()>=0?1:-1,l=thumbOf(fk)==='R'?1:-1;
  const R=typeof rake==='number'&&rake!==1&&rake!==0?rake:clamp(err*2.2,-1,1)*(rake===0?0:1);
  const Fh=[Math.sin(S.yaw),0,Math.cos(S.yaw)],Rh=[-Math.cos(S.yaw),0,Math.sin(S.yaw)],vx=S.va[0]*Rh[0]+S.va[2]*Rh[2],vz=S.va[0]*Fh[0]+S.va[2]*Fh[2],awa=Math.atan2(Math.abs(vx),-vz);
- const th=clamp((awa-.33)*(sheetK==null?1:sheetK),.03,1.5);F.tr=.45;B.tr=clamp((th+.05)/1.25,0,1);F.tl=B.tl=R*l;MAN.steer=gyro?clamp(-err*2.5,-1,1)*sd:0;}
+ const th=clamp((awa-.33)*(sheetK==null?1:sheetK),.03,1.5);F.tr=.45-.35*clamp(((sheetK==null?1:sheetK)-1)/1.5,0,1);B.tr=clamp((th+.05)/1.25,0,1);F.tl=B.tl=R*l;MAN.steer=gyro?clamp(-err*2.5,-1,1)*sd:0;}
+function t2Bw(brt){MAN.on=true;MAN.steer=0;for(const h of[H.L,H.R]){h.raw=h.touch=h.held=true;h.tl=0;}if(S.md!==1&&S.rig.st==='up'){if(flipSail())S.bwHold=true;}const fk=frontKey();HA(fk).tr=.45;HA(fk==='R'?'L':'R').tr=brt;}
 function t2CtrlOff(){MAN.on=false;MAN.steer=null;for(const h of[H.L,H.R]){h.raw=h.touch=h.held=false;h.tl=0;}}
 const t2Kn=()=>Math.max(0,S.u)*1.94;
+const t2Fwd=()=>S.vel[0]*Math.sin(S.yaw)+S.vel[2]*Math.cos(S.yaw);
 /* ---------- les étapes : 4 missions ---------- */
 TSTEPS.length=0;TSTEPS.push(
  {txt:()=>'👍  👍',anim:'two',fz:()=>H.L.raw&&H.R.raw,txt2:()=>'…',ok:()=>S.rig.st==='up'&&S.rig.grace<=0,enjoy:4},
  /* M1 VITESSE */
- {pre:()=>S.rig.st==='up',preTxt:'👍👍 TIENS LA VOILE',top:1,still:1,home:1,viz:1,init:()=>{TUT.hv=0;},txt:()=>'BORDE ⬇  PRENDS DE LA VITESSE',anim:'back',fz:()=>backH().raw&&backH().tr<.4,txt2:()=>'⛵ '+Math.round(t2Kn())+' / 10 NŒUDS',ok:()=>{if(t2Kn()>=10)TUT.hv+=1/60;return TUT.hv>1;},
-  demo:[{d:2.6,tw:1.57,k:.15,rake:0,cap:'VOILE OUVERTE : LE VENT GLISSE DESSUS, PAS DE POUSSÉE'},{d:5,tw:1.57,k:t=>.15+.85*Math.min(1,t/4),rake:0,cap:'ON FERME LA VOILE… LE VENT APPUIE : LA FLÈCHE DE POUSSÉE GRANDIT !'},{d:2.5,tw:1.57,k:1,rake:0,cap:'ÇA AVANCE !'}]},
+ {pre:()=>S.rig.st==='up',preTxt:'👍👍 TIENS LA VOILE',top:1,still:1,home:1,viz:1,lock:1,init:()=>{TUT.hv=0;},txt:()=>'BORDE ⬇  FERME LA VOILE : PRENDS DE LA VITESSE',anim:'back',fz:()=>backH().raw&&backH().tr<.4,txt2:()=>'⛵ '+Math.round(t2Kn())+' / 10 NŒUDS',ok:()=>{if(t2Kn()>=10)TUT.hv+=1/60;return TUT.hv>1;},
+  demo:[{d:2.6,tw:1.57,k:2.6,rake:0,cap:'VOILE OUVERTE : LE VENT GLISSE DESSUS, PAS DE POUSSÉE'},{d:5,tw:1.57,k:t=>2.6-1.6*Math.min(1,t/4),rake:0,cap:'ON FERME LA VOILE… LE VENT APPUIE : LA FLÈCHE DE POUSSÉE GRANDIT !'},{d:2.5,tw:1.57,k:1,rake:0,cap:'ÇA AVANCE !'}]},
+ {pre:()=>S.rig.st==='up',preTxt:'👍👍 TIENS LA VOILE',top:1,viz:1,lock:1,init:()=>{TUT.hv=0;},txt:()=>'CHOQUE ⬆  OUVRE LA VOILE : RALENTIS',txt2:()=>'⛵ '+Math.round(t2Kn())+' → MOINS DE 3 NŒUDS',ok:()=>{if(t2Kn()<3)TUT.hv+=1/60;return TUT.hv>1;},enjoy:4},
+ {pre:()=>S.rig.st==='up',preTxt:'👍👍 TIENS LA VOILE',top:1,viz:1,lock:1,bwStep:1,init:()=>{TUT.hb=0;},txt:()=>S.md===1?'VOILE À CONTRE ✔  POUSSE LA VOILE : POUCE ARRIÈRE TOUT EN HAUT ⬆':'MARCHE ARRIÈRE : APPUIE SUR ⇄ RETOURNER LA VOILE',txt2:()=>{const v=t2Fwd();return v<-.3?'⏪ MARCHE ARRIÈRE '+(-v*1.94).toFixed(1)+' NŒUDS':'⏪ RECULE !';},ok:()=>{if(t2Fwd()<-1.2&&S.md===1)TUT.hb+=1/60;return TUT.hb>1.2;},
+  demo:[{d:3.5,tw:1.57,k:2.6,rake:-.001,cap:'ON OUVRE LA VOILE, ON S\'ARRÊTE…'},{d:2.2,tw:1.57,bw:1,brt:.5,cap:'⇄ ON RETOURNE LA VOILE : LE VENT LA PREND À L\'ENVERS (À CONTRE)'},{d:4.5,tw:1.57,bw:1,brt:1,cap:'ON LA POUSSE : LA POUSSÉE S\'INVERSE ⏪ MARCHE ARRIÈRE !'}]},
  /* M2 LE COUPLE */
  {pre:()=>S.rig.st==='up',preTxt:'👍👍 RELÈVE LA VOILE',top:1,viz:2,init:()=>{TUT.h2=0;TUT.a0=Math.abs(t2Twa());},txt:()=>'MÂT EN ARRIÈRE  ↺  MONTE VERS LE VENT',anim:'slide',fz:()=>Math.abs(H.L.tl)>.35||Math.abs(H.R.tl)>.35,txt2:()=>'🧭 '+Math.round(Math.abs(t2Twa())*57.3)+'° → '+Math.round(Math.max(63,(TUT.a0-.45)*57.3))+'°',ok:()=>{const a=Math.abs(t2Twa());if((a<1.1||a<TUT.a0-.45)&&S.rig.st==='up')TUT.h2+=1/60;return TUT.h2>1;},
   demo:[{d:2.4,tw:1.57,k:1,rake:-.001,cap:'VOILE AU MILIEU : LA POUSSÉE PASSE PAR TOI, PAS DE ROTATION'},{d:4,tw:.9,k:1,rake:1,cap:'VOILE EN ARRIÈRE : LE COUPLE GRANDIT ↺ LA PLANCHE MONTE AU VENT'},{d:2,tw:1.2,k:1,rake:-.001,cap:'VOILE AU MILIEU : ÇA S\'ARRÊTE'},{d:4,tw:2.2,k:1,rake:1,cap:'VOILE EN AVANT : LE COUPLE S\'INVERSE ↻ LA PLANCHE DESCEND'}]},
@@ -41,12 +46,14 @@ TSTEPS.length=0;TSTEPS.push(
   $('#gl').classList.add('t2vhs');try{tone(220,180,.2,.05,'square');}catch(e){}return;}
  T2.toi=1.8;T2.flash=1;$('#gl').classList.remove('t2vhs');try{sfxDing();}catch(e){}return _ts.apply(this,arguments);};}
 {const _tu=tutUpdate;tutUpdate=function(dt){if(MS.card||T2.bonus)return;if(T2.demo){t2DemoTick(dt);return;}return _tu(dt);};}
-function t2DemoTick(dt){const D=T2.demo,ph=D.st.demo[D.i];if(!ph){const sv=D.sv;T2.demo=null;t2CtrlOff();if(sv){S.pos=sv.pos;S.vel=D.st.still?[0,0,0]:sv.vel;S.yaw=sv.yaw;S.side=sv.side;Object.assign(S.rig,sv.rig);if(S.cam){S.cam.eye=V.add(S.pos,[0,6,-9]);}}tutStart();return;}D.t+=dt;t2Ctrl(ph.tw,typeof ph.k==='function'?ph.k(D.t):ph.k,ph.rake==null?1:ph.rake,ph.gyro||0);D.cap=ph.cap;if(D.t>=ph.d){D.i++;D.t=0;}}
-tutDone=function(){if(TEACH.on)teachEnd(false);const st=TSTEPS[TUT.i],e=st&&st.enjoy||10;TUT.pr=e;TUT.live=false;T2.enjoy=e;T2.enjoyT=e;try{sfxDing();}catch(x){}gameUI();if(typeof juBurst==='function')juBurst(20,['#8fcfae','#ffd23a']);};
+function t2DemoTick(dt){const D=T2.demo,ph=D.st.demo[D.i];if(!ph){const sv=D.sv;T2.demo=null;t2CtrlOff();if(sv){S.pos=sv.pos;S.vel=D.st.still?[0,0,0]:sv.vel;S.yaw=sv.yaw;S.side=sv.side;Object.assign(S.rig,sv.rig);if(S.cam){S.cam.eye=V.add(S.pos,[0,6,-9]);}}tutStart();return;}D.t+=dt;if(ph.bw){t2Bw(ph.brt);}else t2Ctrl(ph.tw,typeof ph.k==='function'?ph.k(D.t):ph.k,ph.rake==null?1:ph.rake,ph.gyro||0);D.cap=ph.cap;if(D.t>=ph.d){D.i++;D.t=0;}}
+tutDone=function(){if(TEACH.on)teachEnd(false);const st0=TSTEPS[TUT.i];if(st0&&st0.bwStep&&S.md===1){S.bwHold=false;setTimeout(()=>{if(S.md===1&&S.rig.st==='up')flipSail();},900);}const e=st0&&st0.enjoy||10;TUT.pr=e;TUT.live=false;T2.enjoy=e;T2.enjoyT=e;try{sfxDing();}catch(x){}gameUI();if(typeof juBurst==='function')juBurst(20,['#8fcfae','#ffd23a']);};
 {const _s=start;start=function(){if(S.game==='tuto'){S.oldTuto=true;for(const st of TSTEPS)st._done=0;T2.demo=null;T2.bonus=null;$('#gl').classList.remove('t2vhs');}return _s.apply(this,arguments);};}
 {const _tm=toMenu;toMenu=function(){T2.demo=null;T2.bonus=null;$('#gl').classList.remove('t2vhs');const c=$('#misCard');if(c)c.style.display='none';if(typeof MS!=='undefined')MS.card=false;return _tm.apply(this,arguments);};}
 {const _u=update;update=function(dt){_u(dt);if(T2.toi>0)T2.toi-=dt;if(T2.flash>0)T2.flash-=dt*2.5;if(T2.enjoy>0)T2.enjoy-=dt;
- const st=S.game==='tuto'&&TSTEPS[TUT.i];T2.top=damp(T2.top,st&&st.top&&S.mode==='play'&&!T2.bonus?1:0,2.5,dt);t2Wind(dt);t2IslPhys();t2BonusTick(dt);};}
+ const st=S.game==='tuto'&&TSTEPS[TUT.i];T2.top=damp(T2.top,st&&st.top&&S.mode==='play'&&!T2.bonus?1:0,2.5,dt);t2Wind(dt);t2IslPhys();t2BonusTick(dt);
+ if(st&&st.lock&&S.mode==='play'){if(T2.lockI!==TUT.i){T2.lockI=TUT.i;T2.lockS=Math.sign(t2Twa())||1;}S.yaw=t2Up()+T2.lockS*1.5708;}else T2.lockI=-1;
+ if(st&&st.bwStep&&S.md===1&&S.rig.st==='up'&&(S.forcing||0)>.4&&S.mode==='play'){const v=t2Fwd();if(v>-3.2){const a=1.6*S.forcing*dt;S.vel[0]-=Math.sin(S.yaw)*a;S.vel[2]-=Math.cos(S.yaw)*a;}}};}
 /* ---------- l'île de Danny ---------- */
 function t2IslPlace(){const p=S.pos,F=[Math.sin(S.yaw),Math.cos(S.yaw)];T2.isl={x:p[0]-F[0]*17,z:p[2]-F[1]*17,r:11};T2.home={pos:p.slice(),yaw:S.yaw};}
 function t2IslPhys(){if(S.game!=='tuto'||!T2.isl||S.mode!=='play')return;const I=T2.isl,dx=S.pos[0]-I.x,dz=S.pos[2]-I.z,d=Math.hypot(dx,dz)||1;if(d<I.r+1.5){const n=[dx/d,dz/d],vn=S.vel[0]*n[0]+S.vel[2]*n[1];S.pos[0]=I.x+n[0]*(I.r+1.5);S.pos[2]=I.z+n[1]*(I.r+1.5);if(vn<0){S.vel[0]-=vn*n[0];S.vel[2]-=vn*n[1];}}}
@@ -60,8 +67,7 @@ function t2IslDraw(T){const I=T2.isl;if(!I||S.game!=='tuto')return;
 /* ---------- caméra vue du ciel ---------- */
 {const _c=updateCam;updateCam=function(dt){_c(dt);if(T2.top<.01||S.mode!=='play')return;
  const Rh=[-Math.cos(S.yaw),0,Math.sin(S.yaw)],wl=Math.hypot(S.wind[0],S.wind[2])||1,up=[-S.wind[0]/wl,0,-S.wind[2]/wl];
- if(T2.camK==null&&Math.abs(t2Twa())>.6&&Math.abs(t2Twa())<2.5)T2.camK=Math.sign((Rh[0]*up[0]+Rh[2]*up[2])*(S.side||1))||1;
- const k=(T2.camK||1)*(S.sS||S.side||1);let back=[Rh[0]*k,0,Rh[2]*k];const l=Math.hypot(back[0],back[2]);if(l<.35&&T2.lastBack)back=T2.lastBack;else{back[0]/=l;back[2]/=l;T2.lastBack=back;}
+ const dw=Rh[0]*up[0]+Rh[2]*up[2];if(T2.camS==null||Math.abs(dw)>.25)T2.camS=Math.sign(dw)||1;const back=[Rh[0]*T2.camS,0,Rh[2]*T2.camS];
  const eye=V.add(S.pos,[back[0]*7,13,back[2]*7]),tgt=V.add(S.pos,[-back[0]*3,0,-back[2]*3]),q=T2.top;
  S.cam.eye=V.lerp(S.cam.eye,eye,q*.3);S.cam.tgt=V.lerp(S.cam.tgt,tgt,q*.3);S.cam.roll*=1-q;};}
 /* ---------- particules de vent ---------- */
@@ -120,10 +126,10 @@ const T2TH={};
  ctx.restore();};}
 /* ---------- missions ---------- */
 const MISSIONS=[
- {n:'LA VITESSE',ic:'⛵',who:'DANNY',s:'Bienvenue sur mon île ! Le vent, c\'est ton moteur : ferme la voile et regarde la poussée grandir.',steps:[0,1],rew:50,goal:'👍👍  ·  ⬇ BORDE  ·  10 NŒUDS'},
- {n:'LE COUPLE',ic:'🧭',who:'DANNY',s:'Pas de gouvernail : avance ou recule la voile et la planche pivote.',steps:[2,3],rew:70,goal:'↺ MÂT EN ARRIÈRE  ·  ↻ MÂT EN AVANT'},
- {n:'LE GYROSCOPE',ic:'📱',who:'DANNY',s:'Une fois lancé, penche le téléphone pour carver. Et avec la voile en plus, ça vire encore plus fort !',steps:[4,5],rew:90,goal:'📱 PENCHE  ·  ⛵+📱 VIRE FORT'},
- {n:'DEMI-TOUR',ic:'↩',who:'DANNY',s:'Dernier test : fais demi-tour et repars dans l\'autre sens.',steps:[6],rew:120,goal:'↩ CHANGE DE BORD'}];
+ {n:'LA VITESSE',ic:'⛵',who:'DANNY',s:'Bienvenue sur mon île ! Le vent, c\'est ton moteur : ferme la voile et regarde la poussée grandir. Ouvre-la, tu ralentis. Et à l\'envers… tu recules !',steps:[0,1,2,3],rew:60,goal:'⬇ BORDE  ·  ⬆ CHOQUE  ·  ⏪ À CONTRE'},
+ {n:'LE COUPLE',ic:'🧭',who:'DANNY',s:'Pas de gouvernail : avance ou recule la voile et la planche pivote.',steps:[4,5],rew:70,goal:'↺ MÂT EN ARRIÈRE  ·  ↻ MÂT EN AVANT'},
+ {n:'LE GYROSCOPE',ic:'📱',who:'DANNY',s:'Une fois lancé, penche le téléphone pour carver. Et avec la voile en plus, ça vire encore plus fort !',steps:[6,7],rew:90,goal:'📱 PENCHE  ·  ⛵+📱 VIRE FORT'},
+ {n:'DEMI-TOUR',ic:'↩',who:'DANNY',s:'Dernier test : fais demi-tour et repars dans l\'autre sens.',steps:[8],rew:120,goal:'↩ CHANGE DE BORD'}];
 const MS={card:false,m:0};
 function misOf(i){return MISSIONS.findIndex(m=>m.steps.includes(i));}
 function misCard(kind,m,onGo,extra){MS.card=true;S.freeze=true;let c=$('#misCard');if(!c){c=document.createElement('div');c.id='misCard';document.body.appendChild(c);}
