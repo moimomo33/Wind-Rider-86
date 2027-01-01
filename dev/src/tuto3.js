@@ -21,7 +21,7 @@ function t2Begin(m){const go=()=>m>=5?misCard('start',5,()=>t2Race()):misCard('s
  if(m2!==m){SAVE.tutoP=m2;saveGame();TUT.live=false;misCard('done',m,()=>misCard('start',m2,fin?()=>t2Race():go));return;}
  go();};}
 /* sortie du tuto : directement vers la première épreuve */
-function t2Out(){ROX.on=false;T2.bonus=null;const camp=S.firstRun||S.camp;S.firstRun=false;try{chalEvent('TUTO');}catch(e){}if(camp){S.camp={i:0};campResult(true);SAVE.tutoDone=1;saveGame();S.from='#career';S.mode='menu';gameUI();launchStage(1);}else toMenu();}
+function t2Out(){ROX.on=false;T2.bonus=null;const camp=S.firstRun||S.camp;S.firstRun=false;try{chalEvent('TUTO');}catch(e){}if(camp){S.camp={i:0};campResult(true);SAVE.tutoDone=1;saveGame();S.from='#career';S.mode='menu';gameUI();playBrief('trim',()=>launchStage(1));}else toMenu();}
 /* ---------- 3. la course ---------- */
 function t2Race(){const I=T2.isl,wl=Math.hypot(S.wind[0],S.wind[2])||1,up=[-S.wind[0]/wl,-S.wind[2]/wl],F=[Math.sin(T2.home.yaw),Math.cos(T2.home.yaw)],H0=T2.home.pos,at=(f,u)=>[H0[0]+F[0]*f+up[0]*u,H0[2]+F[1]*f+up[1]*u];
  TUT.i=TSTEPS.length-1;TUT.live=false;TUT.pr=0;T2.enjoy=0;T2.demo=null;T2.toi=0;t2RampOff();
@@ -33,7 +33,7 @@ t2BonusTick=function(dt){const B=T2.bonus;if(!B||S.mode!=='play'||MS.card)return
  if(B.c>0){const a=Math.ceil(B.c);B.c-=dt;S.vel=[0,S.vel[1],0];S.u=0;S.p=0;S.yaw=T2.home.yaw;S.omega=0;S.pos[0]=T2.home2[0];S.pos[2]=T2.home2[1];if(Math.ceil(B.c)!==a){try{B.c>0?sfxBeep(660):sfxHorn();}catch(e){}if(B.c<=0)pop('GO !',true);}roxMove(dt,null,0);return;}
  B.t+=dt;const mine=t2Leg(B.cp,S.pos[0],S.pos[2]),hers=B.rfin?0:t2Leg(B.rcp,ROX.x,ROX.z),gap=mine-hers;B.pos=gap>0?2:1;
  /* Roxy s'adapte : elle attend un peu, ou se dépêche */
- if(!B.rfin){const g=B.P[B.rcp],base=6.3-clamp(gap,-40,60)*.055;roxMove(dt,g,clamp(base,3.2,8.2));if(Math.hypot(g[0]-ROX.x,g[1]-ROX.z)<(B.rcp===2?T2.isl.r+4:9)){if(B.rcp===2){B.rfin=B.t;pop('ROXY EST ARRIVÉE !');}else B.rcp++;}}else roxMove(dt,null,0);
+ if(!B.rfin){const g=B.P[B.rcp],base=(gap>0?4.2-clamp(gap,0,40)*.06:5.2+clamp(-gap-10,0,40)*.03);roxMove(dt,g,clamp(base,1.9,6.1));if(Math.hypot(g[0]-ROX.x,g[1]-ROX.z)<(B.rcp===2?T2.isl.r+4:9)){if(B.rcp===2){B.rfin=B.t;pop('ROXY EST ARRIVÉE !');}else B.rcp++;}}else roxMove(dt,null,0);
  const g=B.P[B.cp],d=Math.hypot(g[0]-S.pos[0],g[1]-S.pos[2]);
  if(B.cp<2&&d<12){B.cp++;try{sfxDing();}catch(e){}vib(40);juBurst(18,['#ffd23a','#ff2a8a']);pop(B.cp===2?'🏝 FONCE SUR L\'ÎLE !':'BOUÉE ✓ — DEMI-TOUR !',true);}
  else if(B.cp===2&&t2Isl()<T2.isl.r+3.5||B.t>150){const win=B.t<=150&&!B.rfin;MS.win=win;T2.bonus=null;ROX.on=false;if(win)juBurst(40,['#ffd23a','#ff2a8a','#18e0ff']);misCard('final',5,t2Out,win?250:80);}};

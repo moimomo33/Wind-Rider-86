@@ -911,16 +911,16 @@ const LEVELS = [{ id: "miami", name: "MIAMI", seed: 3, wf: [0, 1], sun: [0.25, 0
   return e.mesh();
 } }, { id: "sky", name: "LES ÎLES DU CIEL", only: "sky", seed: 44, wf: [0, -1], sun: [0.4, 0.35, 1], zone: 1e6, sky: ["#1b2f6a", "#3f6fc0", "#f0a8c8", "#ffe2c0"], water: ["#0d3a5a", "#1a7aa0", "#18e0ff"], fog: [0.72, 0.66, 0.82], fogR: [90, 520], waves: [[0, 30, 0.02, 0, 0], [1, 12, 0.01, 1, 0]], caps: [], var: { a: 0.05, b: 0.05 }, vents: [], marks: [], mobs: [], chan: (() => {
   const e = [], t = [];
-  for (let n = 0; n < 5; n++) {
+  for (let n = 0; n < 4; n++) {
     const s = n * 70, o = n % 2 ? -1 : 1;
     for (const a of [-110, -37, 37, 110]) e.push([a * o, s]), t.push(14);
-    if (n < 4) for (let a = 1; a < 5; a++) {
+    if (n < 3) for (let a = 1; a < 5; a++) {
       const i = -Math.PI / 2 + a * Math.PI / 5;
       e.push([o * (110 + 35 * Math.cos(i)), s + 35 + 35 * Math.sin(i)]), t.push(15);
     }
   }
   return { cl: e, hw: t, v: 0 };
-})(), start: { pos: [-104, 0, 0], yaw: Math.PI / 2 }, course: [[110, 280]], build() {
+})(), start: { pos: [-104, 0, 0], yaw: Math.PI / 2 }, course: [[-110, 210]], build() {
   const e = new GB(), t = this, n = rng(5), s = t.chan, o = s.cl, a = o.length;
   chanPrep(t);
   const i = hx("#1a6f96"), r = hx("#1f82ab"), c = hx("#dff6ff"), l = hx("#bfefff"), f = hx("#8fd8f0"), u = hx("#5a4a62"), p = hx("#3e3248"), b = hx("#5f8f52");
@@ -941,15 +941,15 @@ const LEVELS = [{ id: "miami", name: "MIAMI", seed: 3, wf: [0, 1], sun: [0.25, 0
       e.tri([d, 0, g + 35], [R[0], 0, R[1]], [x[0], 0, x[1]], r), e.quad([R[0], 0.02, R[1]], [x[0], 0.02, x[1]], [x[0], -20, x[1]], [R[0], -20, R[1]], v % 2 ? l : f), e.tri([R[0], -1, R[1]], [x[0], -1, x[1]], [d, -14, g + 35], p);
     }
   }
-  for (let h = 0; h < 5; h++) {
+  for (let h = 0; h < 4; h++) {
     const T = h % 2 ? -1 : 1;
     t.ramps.push({ x: -20 * T, z: h * 70 - 5, dx: T, dz: 0, boost: 1 });
   }
   t.boxes = [];
-  for (let h = 0; h < 5; h++) {
+  for (let h = 0; h < 4; h++) {
     const T = h % 2 ? -1 : 1;
     for (const d of [-8, 0, 8]) t.boxes.push({ x: -75 * T, z: h * 70 + d, t: 0 });
-    if (h < 4) for (const d of [-6, 6]) t.boxes.push({ x: T * 145, z: h * 70 + 35 + d, t: 0 });
+    if (h < 3) for (const d of [-6, 6]) t.boxes.push({ x: T * 145, z: h * 70 + 35 + d, t: 0 });
   }
   for (const [h, T] of [[o[0], s.tan[0]], [o[a - 1], s.tan[a - 1]]]) {
     const d = [T[1], -T[0]];
@@ -1033,8 +1033,11 @@ function loadLevel(e) {
     if (!t.chan) {
       const r = t.start.pos;
       t.course = t.course.map((c) => {
-        const l = [r[0] + (c[0] - r[0]) * 0.72, r[2] + (c[1] - r[2]) * 0.72];
-        return landD0(t, l[0], l[1]) > 16 ? l : c;
+        for (const k of t.cf ? [t.cf] : [0.54, 0.58, 0.5, 0.63, 0.72]) {
+          const l = [r[0] + (c[0] - r[0]) * k, r[2] + (c[1] - r[2]) * k];
+          if (landD0(t, l[0], l[1]) > 16) return l;
+        }
+        return c;
       });
     }
     const n = t.course[0], s = t.start.pos, o = n[0] - s[0], a = n[1] - s[2], i = Math.hypot(o, a);
@@ -1962,7 +1965,7 @@ function styleReset() {
 }
 function raceCnt() {
   const e = S.camp;
-  return e && e.i === 2 ? 18 : e ? 26 : 22;
+  return e && e.i === 2 ? 18 : e ? 20 : 20;
 }
 function styleBonus(e, t) {
   !(S.game === "race" && RACE.started || S.game === "chrono" && S.count <= 0) || S.mode !== "play" || (S.raceT = Math.max(0, S.raceT - e), S.bonusT = (S.bonusT || 0) + e, t && pop(t + "  −" + e.toFixed(1) + " s", true));
@@ -2694,7 +2697,7 @@ function drawHUD(e) {
     } else if (S.game === "race" && !RACE.started) ctx.font = "900 13px " + a, ctx.fillStyle = RACE.ocs ? "#d9576a" : "#efe2c4", ctx.fillText(RACE.ocs ? "DÉPART ANTICIPÉ — REPASSE DERRIÈRE LA LIGNE" : "GO ! FRANCHIS LA LIGNE ENTRE LES DEUX MÂTS LUMINEUX", f, 104);
     else if (S.cp < LVL.course.length && S.count <= 0) {
       const w = LVL.course[S.cp], A = LVL.course.length, M = Math.hypot(w[0] - u, w[1] - p);
-      if (ctx.font = "700 10px " + a, ctx.fillStyle = "#18e0ff", ctx.fillText((S.cp === A - 1 ? "ARRIVÉE" : "BOUÉE " + (S.cp + 1) + "/" + (A - 1)) + " · " + Math.round(M) + " m" + (S.game === "race" ? "   ·   " + RACE.rank + "e / " + (AI.length + 1) : ""), f, 104), !ARROW3) {
+      if (ctx.font = "700 10px " + a, ctx.fillStyle = "#18e0ff", ctx.fillText((S.cp === A - 1 ? "ARRIVÉE" : "BOUÉE " + (S.cp + 1) + "/" + (A - 1)) + " · " + Math.round(M) + " m" + (S.game === "race" ? "   ·   " + RACE.rank + (RACE.rank === 1 ? "er / " : "e / ") + (AI.length + 1) : ""), f, 104), !ARROW3) {
         const k = Math.atan2(w[0] - u, w[1] - p) - Math.atan2(i[0], i[2]);
         ctx.save(), ctx.translate(f, 126), ctx.rotate(-k), ctx.fillStyle = "rgba(24,224,255,.85)", ctx.beginPath(), ctx.moveTo(0, -10), ctx.lineTo(7, 6), ctx.lineTo(0, 2), ctx.lineTo(-7, 6), ctx.fill(), ctx.restore();
       }
@@ -2721,7 +2724,7 @@ function drawHUD(e) {
     }
     S.count > 0 && L(Math.ceil(S.count), "PASSE TOUTES LES PORTES — TREMPLINS : FONCE DROIT DESSUS");
   }
-  if (S.game === "chrono" && stage() && S.count <= 0 && (ctx.font = "700 9px " + a, ctx.fillStyle = S.raceT > stage().goal ? "#d9576a" : "#8fcfae", ctx.fillText("À BATTRE : " + fmt(stage().goal), f, 146)), o >= 2 && S.rig.st === "up" && (ctx.textAlign = "left", ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(255,255,255,.55)", ctx.fillText("DEBUG · " + ["NORMAL", "À CONTRE", "VOILE RETOURNÉE"][S.md || 0] + " · BRAS AVANT = " + (thumbOf(frontKey()) === "R" ? "DROITE" : "GAUCHE") + " · ÉCRAN " + (SENS.viewFlip ? "RETOURNÉ" : "NORMAL") + " · ROULIS " + Math.round((SENS.roll || 0) * 57.3) + "°", 12, s - 8), ctx.textAlign = "center"), ghostThumbs(ctx, n, s, a), mpHUD(ctx, n, s, a), skyHUD(ctx, n, s, a), S.respHold > 0 && (ctx.font = "900 30px " + a, ctx.fillStyle = "#efe2c4", ctx.shadowColor = "#ff2a8a", ctx.shadowBlur = GLOW * 8, ctx.fillText("REPARS DANS " + Math.ceil(S.respHold), f, s * 0.36), ctx.shadowBlur = 0, ctx.font = "700 10px " + a, ctx.fillStyle = "rgba(255,255,255,.75)", ctx.fillText("PRÉPARE TA VOILE ET VISE LA PROCHAINE PORTE", f, s * 0.36 + 20)), RIV.on && S.count <= 0) {
+  if (S.game === "chrono" && stage() && S.count <= 0 && (ctx.font = "700 9px " + a, ctx.fillStyle = S.raceT > stage().goal ? "#d9576a" : "#8fcfae", ctx.fillText("À BATTRE : " + fmt(stage().goal), f, 117)), o >= 2 && S.rig.st === "up" && (ctx.textAlign = "left", ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(255,255,255,.55)", ctx.fillText("DEBUG · " + ["NORMAL", "À CONTRE", "VOILE RETOURNÉE"][S.md || 0] + " · BRAS AVANT = " + (thumbOf(frontKey()) === "R" ? "DROITE" : "GAUCHE") + " · ÉCRAN " + (SENS.viewFlip ? "RETOURNÉ" : "NORMAL") + " · ROULIS " + Math.round((SENS.roll || 0) * 57.3) + "°", 12, s - 8), ctx.textAlign = "center"), ghostThumbs(ctx, n, s, a), mpHUD(ctx, n, s, a), skyHUD(ctx, n, s, a), S.respHold > 0 && (ctx.font = "900 30px " + a, ctx.fillStyle = "#efe2c4", ctx.shadowColor = "#ff2a8a", ctx.shadowBlur = GLOW * 8, ctx.fillText("REPARS DANS " + Math.ceil(S.respHold), f, s * 0.36), ctx.shadowBlur = 0, ctx.font = "700 10px " + a, ctx.fillStyle = "rgba(255,255,255,.75)", ctx.fillText("PRÉPARE TA VOILE ET VISE LA PROCHAINE PORTE", f, s * 0.36 + 20)), RIV.on && S.count <= 0) {
     ctx.textAlign = "right", ctx.font = "900 16px " + a, ctx.fillStyle = "#d9576a", ctx.fillText(RIV.name + "  " + Math.round(RIV.score), n - 160, 84), ctx.font = "700 9px " + a, ctx.fillStyle = ST.score >= RIV.score ? "#8fcfae" : "#d9576a", ctx.fillText(ST.score >= RIV.score ? "TU MÈNES !" : RIV.name + " MÈNE", n - 160, 102), RIV.lastT > 0 && (ctx.font = "700 11px " + a, ctx.fillStyle = "#ff8a8a", ctx.fillText(RIV.name + " : " + RIV.last, n - 160, 118)), ctx.textAlign = "center";
     const w = [RIV.x - u, RIV.z - p], A = w[0] * r[0] + w[1] * r[2], M = w[0] * i[0] + w[1] * i[2];
   }
@@ -3120,9 +3123,9 @@ function resetRun() {
   PT.clear(), kinematics();
   const c = [Math.sin(S.yaw), 0, Math.cos(S.yaw)];
   S.cam.eye = V.add(S.pos, [-c[0] * 8, 3, -c[2] * 8]), S.cam.tgt = S.pos.slice(), S.game === "race" && (pop("⚠ NE PASSE PAS LA LIGNE AVANT 0:00", true), setTimeout(() => {
-    S.mode === "play" && S.count > 0 && pop("STYLE = BONUS : sauts, loops, à contre font gagner du temps");
+    S.mode === "play" && S.game === "race" && S.count > 0 && !(S.camp && S.camp.i < 3) && pop("STYLE = BONUS : sauts, loops, à contre font gagner du temps");
   }, 2600)), S.game === "chrono" && setTimeout(() => {
-    S.mode === "play" && pop("STYLE = BONUS : sauts, loops, à contre font gagner du temps");
+    S.mode === "play" && S.game === "chrono" && !(S.camp && S.camp.i < 3) && pop("STYLE = BONUS : sauts, loops, à contre font gagner du temps");
   }, 3600), S.game === "parc" && pop(PARC.lives + " VIES · CHECKPOINT TOUTES LES 2 PORTES · ARRIVE AU BOUT", true);
 }
 function inputs(e) {
@@ -4670,7 +4673,7 @@ function skyInit() {
   for (const c of e.boxes || []) c.t = 0;
   const n = MP.on && MP.slots[MP.me] || 0, s = [0, -7, 7, -3.5, 3.5, -10][n % 6], o = chanAt(e, 0, 0.04);
   S.pos = [o.x + o.N[0] * s, 0, o.z + o.N[1] * s], S.yaw = Math.atan2(o.T[0], o.T[1]), SKY.hold = S.pos.slice(), SKY.yaw0 = S.yaw, S.vel = [0, 0, 0], AI.length = 0, RIV.on = false;
-  const a = CFG.botLv == null ? 1 : CFG.botLv, i = [5.7, 6.6, 7.5][a];
+  const a = CFG.botLv == null ? 1 : CFG.botLv, i = [5.6, 6.3, 7.3][a];
   if (SKY.bots = MP.on ? [] : [0, 1, 2].map((c) => {
     const l = [-7, 7, -3.5][c], f = chanAt(e, 0, 0.01);
     return { name: ["ZIGGY", "LOLA", "MAX"][c], col: SKYCOL[c + 1], lane: l, x: f.x + f.N[0] * l, z: f.z + f.N[1] * l, y: 0, yaw: S.yaw, prog: 0, seg: 0, lap: 0, spd: i + c * 0.3, item: null, useT: (a === 0 ? 6 : 3) + Math.random() * 4, slowT: 0, boostT: 0, shieldT: 0, jump: null, fall: 0, fin: null, rot: 0 };
@@ -5839,7 +5842,7 @@ function stageStars(e, t) {
   if (!t.ok) return 0;
   let n = 1;
   if (e.g === "race") t.rank === 1 && n++, t.rank === 1 && !(S.crashes > 0) && n++;
-  else if (e.g === "chrono") t.tm <= e.goal - 12 && n++, t.tm <= e.goal - 25 && (!e.pts || (S.cbPts || 0) >= e.pts * 1.5) && n++;
+  else if (e.g === "chrono") t.tm <= e.goal - 8 && n++, t.tm <= e.goal - 18 && (!e.pts || (S.cbPts || 0) >= e.pts * 1.5) && n++;
   else if (e.g === "style") {
     const s = e.rival ? Math.round(RIV.score) : e.goal;
     t.sc >= s * 1.25 && n++, t.sc >= s * 1.55 && n++;
@@ -5847,7 +5850,7 @@ function stageStars(e, t) {
   return Math.min(3, n);
 }
 function starHint(e) {
-  return e.g === "race" ? "★★ : gagne · ★★★ : gagne sans tomber" : e.g === "chrono" ? "★★ : 12 s sous le temps · ★★★ : 25 s sous le temps" + (e.pts ? " et 1,5× les points" : "") : e.g === "style" ? "★★ : +25 % · ★★★ : +55 % de points" : e.g === "parc" ? "★★ : finis avec 3 vies · ★★★ : sans perdre de vie" : e.g === "sky" ? "★★ : 2 s d'avance · ★★★ : 6 s d'avance" : "";
+  return e.g === "race" ? "★★ : gagne · ★★★ : gagne sans tomber" : e.g === "chrono" ? "★★ : 8 s sous le temps · ★★★ : 18 s sous le temps" + (e.pts ? " et 1,5× les points" : "") : e.g === "style" ? "★★ : +25 % · ★★★ : +55 % de points" : e.g === "parc" ? "★★ : finis avec 3 vies · ★★★ : sans perdre de vie" : e.g === "sky" ? "★★ : 2 s d'avance · ★★★ : 6 s d'avance" : "";
 }
 function awardStars(e, t) {
   const n = CAREER[e], s = SAVE.stars[e] || 0;

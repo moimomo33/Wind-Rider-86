@@ -1,6 +1,6 @@
 /* ===== SKY RACE 2 : le vent souffle TOUJOURS du même côté, et les circuits sont dessinés pour lui =====
    Repère des circuits : angle 0 = face au vent, 90 = travers, 180 = vent arrière (horaire). Le vent vient de −z (wf [0,-1]). */
-function skyPath(legs,sp){let x=0,y=0;const P=[[0,0]];for(const[a,L]of legs){const r=a*Math.PI/180;x+=Math.sin(r)*L;y+=Math.cos(r)*L;P.push([x,y]);}
+function skyPath(legs,sp){let x=0,y=0;const P=[[0,0]];for(let[a,L]of legs){const r=a*Math.PI/180;L=L*.8;x+=Math.sin(r)*L;y+=Math.cos(r)*L;P.push([x,y]);}
  /* fermeture exacte : on répartit le petit écart */const n=P.length-1,ex=P[n][0],ey=P[n][1];P.forEach((p,i)=>{p[0]-=ex*i/n;p[1]-=ey*i/n;});
  let Q=P.slice(0,-1);for(let k=0;k<2;k++){const R=[];for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];R.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}Q=R;}
  /* on démarre au milieu du premier bord, au travers */const m=[P[1][0]*.35,P[1][1]*.35];let b=0,bd=1e9;Q.forEach((q,i)=>{const d=Math.hypot(q[0]-m[0],q[1]-m[1]);if(d<bd&&q[0]>=m[0]-1){bd=d;b=i;}});Q=Q.slice(b).concat(Q.slice(0,b));Q.unshift(m);Q.push(m);
@@ -20,7 +20,7 @@ skyRebuild('sky2',{legs:[[90,190],[56,92],[0,34],[-57,172],[-90,132],[-138,92],[
 skyRebuild('sky3',{legs:[[90,120],[52,74],[0,26],[-54,74],[0,26],[52,74],[92,50],[142,112],[180,30],[-142,138],[-90,178],[-45,26],[0,22],[45,26]],hw:16,gaps:[.8],rocks:3,decor:'neon'});
 for(const l of LEVELS)if(l.only==='sky')l.magicWind=false;
 /* anciens records et fantômes : ils venaient des anciens tracés */
-if(SAVE.skyv!==2){SAVE.skyv=2;for(const id of['sky2','sky3']){delete SAVE.best['sky_'+id];try{LS.set('sky_gh_'+id,'null');}catch(e){}}saveGame();}
+if(SAVE.skyv!==3){SAVE.skyv=3;for(const id of['sky','sky2','sky3']){delete SAVE.best['sky_'+id];try{LS.set('sky_gh_'+id,'null');}catch(e){}}saveGame();}
 /* coup de pouce discret quand la piste remonte face au vent (surtout pour les circuits de l'éditeur) */
 function skyPush(dt){const q=chanNear(S.pos[0],S.pos[2]);if(!q||S.air||SKY.fallT>0||SKY.go>0)return;const a=chanAt(LVL,q.i,q.t),w=Math.hypot(S.wind[0],S.wind[2])||1,c=-(a.T[0]*S.wind[0]+a.T[1]*S.wind[2])/w,tw=Math.acos(clamp(c,-1,1));SKY.trk=tw;if(tw>.95)return;const k=clamp((.95-tw)/.5,0,1),v=S.vel[0]*a.T[0]+S.vel[2]*a.T[1];if(v<4.4){S.vel[0]+=a.T[0]*3.2*k*dt;S.vel[2]+=a.T[1]*3.2*k*dt;}}
 /* les bots subissent le même vent que toi */
