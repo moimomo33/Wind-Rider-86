@@ -1,4 +1,4 @@
-/* ================= TUTO EN 3 MISSIONS AUTOUR DE L'ÎLE DE DANNY =================
+/* ================= TUTO EN 3 MISSIONS AUTOUR DE L'ÎLE DE ROXY =================
    1 PARTIR (border la voile, la poussée grandit) · 2 SE DIRIGER (couple voile / centre de gravité) · 3 DEMI-TOUR (revenir vers l'île)
    puis bonus : 30 s pour revenir sur l'île. Démo « vidéo » (filtre + pouces qui suivent le rider) → À TOI ! → objectif → 10 s pour profiter. */
 const T2={sg:1,demo:null,toi:0,top:0,parts:[],hits:[],tipI:Math.floor(Math.random()*99),isl:null,enjoy:0,bonus:null,flash:0};
@@ -54,14 +54,14 @@ tutDone=function(){if(TEACH.on)teachEnd(false);const st0=TSTEPS[TUT.i];if(st0&&s
  const st=S.game==='tuto'&&TSTEPS[TUT.i];T2.top=0;t2Wind(dt);t2IslPhys();t2BonusTick(dt);
  if(st&&st.lock&&S.mode==='play'){if(T2.lockI!==TUT.i){T2.lockI=TUT.i;T2.lockS=Math.sign(t2Twa())||1;}S.yaw=t2Up()+T2.lockS*1.5708;}else T2.lockI=-1;
  if(st&&st.bwStep&&S.md===1&&S.rig.st==='up'&&(S.forcing||0)>.4&&S.mode==='play'){const v=t2Fwd();if(v>-3.2){const a=1.6*S.forcing*dt;S.vel[0]-=Math.sin(S.yaw)*a;S.vel[2]-=Math.cos(S.yaw)*a;}}};}
-/* ---------- l'île de Danny ---------- */
+/* ---------- l'île de Roxy ---------- */
 function t2IslPlace(){const p=S.pos,F=[Math.sin(S.yaw),Math.cos(S.yaw)];T2.isl={x:p[0]-F[0]*17,z:p[2]-F[1]*17,r:11};T2.home={pos:p.slice(),yaw:S.yaw};}
 function t2IslPhys(){if(S.game!=='tuto'||!T2.isl||S.mode!=='play')return;const I=T2.isl,dx=S.pos[0]-I.x,dz=S.pos[2]-I.z,d=Math.hypot(dx,dz)||1;if(d<I.r+1.5){const n=[dx/d,dz/d],vn=S.vel[0]*n[0]+S.vel[2]*n[1];S.pos[0]=I.x+n[0]*(I.r+1.5);S.pos[2]=I.z+n[1]*(I.r+1.5);if(vn<0){S.vel[0]-=vn*n[0];S.vel[2]-=vn*n[1];}}}
 function t2IslDraw(T){const I=T2.isl;if(!I||S.game!=='tuto')return;
  for(let k=0;k<3;k++){const r=I.r*(1-k*.28),h=.35+k*.35;draw(BOX,basisM([r*1.6,0,0],[0,h,0],[0,0,r*1.6],[I.x,-.3+k*.25,I.z-r*.8]),hx(k?'#f0d6a0':'#d9b483'),1,.35);}
  for(const[a,h]of[[.6,5.5],[2.4,4.6]]){const b=[I.x+Math.cos(a)*3,.6,I.z+Math.sin(a)*3],t=[b[0]+.5,b[1]+h,b[2]];seg(b,t,.22,.16,hx('#7a5230'));for(let i=0;i<6;i++){const q=i/6*6.283+a;seg(t,[t[0]+Math.cos(q)*2.2,t[1]-.8,t[2]+Math.sin(q)*2.2],.3,.04,hx('#3f9f5a'));}}
  const c=[I.x-2,1.75,I.z+1],wave=Math.sin(T*6)*.5;seg(c,[c[0],c[1]+.85,c[2]],.13,.17,hx('#18e0ff'),1,.2);seg([c[0]-.12,c[1]-.85,c[2]],[c[0]-.1,c[1],c[2]],.08,.1,hx('#c98a5a'));seg([c[0]+.12,c[1]-.85,c[2]],[c[0]+.1,c[1],c[2]],.08,.1,hx('#c98a5a'));
- draw(BOX,basisM([.28,0,0],[0,.3,0],[0,0,.28],[c[0],c[1]+1.03,c[2]-.14]),hx('#c98a5a'),1,.1);seg([c[0]+.2,c[1]+.75,c[2]],[c[0]+.45,c[1]+1.25,c[2]+wave*.4],.06,.07,hx('#c98a5a'));seg([c[0]-.2,c[1]+.75,c[2]],[c[0]-.35,c[1]+.25,c[2]],.06,.07,hx('#c98a5a'));
+ draw(BOX,basisM([.34,0,0],[0,.6,0],[0,0,.12],[c[0],c[1]+.95,c[2]-.2]),hx('#ff2a8a'),1,.3);draw(BOX,basisM([.28,0,0],[0,.3,0],[0,0,.28],[c[0],c[1]+1.03,c[2]-.14]),hx('#c98a5a'),1,.1);seg([c[0]+.2,c[1]+.75,c[2]],[c[0]+.45,c[1]+1.25,c[2]+wave*.4],.06,.07,hx('#c98a5a'));seg([c[0]-.2,c[1]+.75,c[2]],[c[0]-.35,c[1]+.25,c[2]],.06,.07,hx('#c98a5a'));
  skyRing(I.x,.05,I.z,I.r+2+Math.sin(T*2)*.3,hx('#efe2c4'),.5,T*.3);
  if(T2.bonus)skyRing(I.x,.1,I.z,I.r+3.5,hx('#ffd23a'),.6+.3*Math.sin(T*5),T);}
 /* ---------- caméra vue du ciel ---------- */
@@ -124,22 +124,22 @@ const T2TH={};
  if(S.game==='tuto'){const p0=mpProj(S.pos,w,h),p1=mpProj(V.add(S.pos,V.mul(V.norm([S.wind[0],0,S.wind[2]]),5)),w,h);
   if(p0&&p1){let dx=p1[0]-p0[0],dy=p1[1]-p0[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const cx=w*.13,cy=h*.3,L=34;ctx.save();ctx.translate(cx,cy);ctx.fillStyle='rgba(10,4,24,.5)';ctx.beginPath();ctx.arc(0,0,44,0,7);ctx.fill();ctx.strokeStyle='#dff6ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-dx*L,-dy*L);ctx.lineTo(dx*L,dy*L);ctx.stroke();
    ctx.fillStyle='#dff6ff';ctx.beginPath();ctx.moveTo(dx*(L+8),dy*(L+8));ctx.lineTo(dx*L-dy*9,dy*L+dx*9);ctx.lineTo(dx*L+dy*9,dy*L-dx*9);ctx.fill();ctx.font='900 9px '+OR;ctx.textAlign='center';ctx.fillText('🌬 VENT',0,58);ctx.restore();}
-  if(T2.isl){const q=mpProj([T2.isl.x,3,T2.isl.z],w,h);if(q&&q[0]>0&&q[0]<w&&q[1]>0&&q[1]<h){ctx.font='18px sans-serif';ctx.textAlign='center';ctx.fillText('🏝',q[0],q[1]);ctx.font='900 8px '+OR;ctx.fillStyle='#efe2c4';ctx.fillText('DANNY · '+Math.round(t2Isl())+' M',q[0],q[1]+12);}}}
- if(T2.bonus){const B=T2.bonus;ctx.textAlign='center';ctx.font='900 16px '+OR;ctx.lineWidth=5;ctx.strokeStyle='rgba(18,4,31,.8)';const t='🏝 RENTRE À L\'ÎLE, DANNY T\'ATTEND !';ctx.strokeText(t,w/2,h*.2);ctx.fillStyle='#ffd23a';ctx.fillText(t,w/2,h*.2);
+  if(T2.isl){const q=mpProj([T2.isl.x,3,T2.isl.z],w,h);if(q&&q[0]>0&&q[0]<w&&q[1]>0&&q[1]<h){ctx.font='18px sans-serif';ctx.textAlign='center';ctx.fillText('🏝',q[0],q[1]);ctx.font='900 8px '+OR;ctx.fillStyle='#efe2c4';ctx.fillText('ROXY · '+Math.round(t2Isl())+' M',q[0],q[1]+12);}}}
+ if(T2.bonus){const B=T2.bonus;ctx.textAlign='center';ctx.font='900 16px '+OR;ctx.lineWidth=5;ctx.strokeStyle='rgba(18,4,31,.8)';const t='🏝 RENTRE À L\'ÎLE, ROXY T\'ATTEND !';ctx.strokeText(t,w/2,h*.2);ctx.fillStyle='#ffd23a';ctx.fillText(t,w/2,h*.2);
   ctx.font='900 22px '+OR;ctx.fillStyle=B.t<8?'#ff3b4a':'#fff';ctx.fillText(Math.ceil(B.t)+' s',w/2,h*.2+26);ctx.font='700 10px '+OR;ctx.fillStyle='#efe2c4';ctx.fillText('🏝 '+Math.round(Math.max(0,t2Isl()-T2.isl.r-3.5))+' M',w/2,h*.2+42);}
  ctx.restore();};}
 /* ---------- missions ---------- */
 const MISSIONS=[
- {n:'LA VITESSE',ic:'⛵',who:'DANNY',s:'Bienvenue sur mon île ! Le vent, c\'est ton moteur : ferme la voile et regarde la poussée grandir. Ouvre-la, tu ralentis. Et à l\'envers… tu recules !',steps:[0,1,2,3],rew:60,goal:'⬇ BORDE  ·  ⬆ CHOQUE  ·  ⏪ À CONTRE'},
- {n:'LE COUPLE',ic:'🧭',who:'DANNY',s:'Pas de gouvernail : avance ou recule la voile et la planche pivote.',steps:[4,5],rew:70,goal:'↺ MÂT EN ARRIÈRE  ·  ↻ MÂT EN AVANT'},
- {n:'LE GYROSCOPE',ic:'📱',who:'DANNY',s:'Une fois lancé, penche le téléphone pour carver. Et avec la voile en plus, ça vire encore plus fort !',steps:[6,7],rew:90,goal:'📱 PENCHE  ·  ⛵+📱 VIRE FORT'},
- {n:'DEMI-TOUR',ic:'↩',who:'DANNY',s:'Dernier test : fais demi-tour et repars dans l\'autre sens.',steps:[8],rew:120,goal:'↩ CHANGE DE BORD'}];
+ {n:'LA VITESSE',ic:'⛵',who:'ROXY',s:'VEX a envoyé Danny à l\'hôpital. On va lui montrer qu\'on ne se laisse pas faire ! Ferme la voile : tu accélères. Ouvre-la : tu ralentis. À l\'envers : tu recules !',steps:[0,1,2,3],rew:60,goal:'⬇ BORDE  ·  ⬆ CHOQUE  ·  ⏪ À CONTRE'},
+ {n:'LE COUPLE',ic:'🧭',who:'ROXY',s:'Pas de gouvernail : avance ou recule la voile et la planche pivote.',steps:[4,5],rew:70,goal:'↺ MÂT EN ARRIÈRE  ·  ↻ MÂT EN AVANT'},
+ {n:'LE GYROSCOPE',ic:'📱',who:'ROXY',s:'Une fois lancé, penche le téléphone pour carver. Et avec la voile en plus, ça vire encore plus fort !',steps:[6,7],rew:90,goal:'📱 PENCHE  ·  ⛵+📱 VIRE FORT'},
+ {n:'DEMI-TOUR',ic:'↩',who:'ROXY',s:'Dernier test : fais demi-tour et repars dans l\'autre sens. Après, VEX n\'a qu\'à bien se tenir.',steps:[8],rew:120,goal:'↩ CHANGE DE BORD'}];
 const MS={card:false,m:0};
 function misOf(i){return MISSIONS.findIndex(m=>m.steps.includes(i));}
 function misCard(kind,m,onGo,extra){MS.card=true;S.freeze=true;let c=$('#misCard');if(!c){c=document.createElement('div');c.id='misCard';document.body.appendChild(c);}
  const M=MISSIONS[m],dots=MISSIONS.map((x,i)=>'<i class="'+(i<m+(kind==='done'?1:0)?'on':'')+'">'+x.ic+'</i>').join('');
  if(kind==='start')c.innerHTML='<div class="mc-in"><div class="mc-dots">'+dots+'</div><small>MISSION '+(m+1)+' / '+MISSIONS.length+'</small><h2>'+M.ic+' '+M.n+'</h2><p><b>'+M.who+' :</b> « '+M.s+' »</p><div class="mc-goal">'+M.goal+'</div><button class="mbig" id="mcGo">C\'EST PARTI ▸</button></div>';
- else if(kind==='final')c.innerHTML='<div class="mc-in done"><div class="mc-medal">'+(extra?'🏆':'🏁')+'</div><h2>'+(extra?'RETOUR SUR L\'ÎLE !':'TUTO TERMINÉ !')+'</h2><p><b>DANNY :</b> « '+(extra?'Trop fort ! Tiens, un petit bonus.':'Pas mal du tout ! Tu es prêt pour ta première course.')+' »</p>'+(extra?'<div class="mc-cash">+<b id="mcCash">0</b> $</div>':'')+'<button class="mbig" id="mcGo">🏁 EN ROUTE POUR LA MIAMI OPEN ▸</button></div>';
+ else if(kind==='final')c.innerHTML='<div class="mc-in done"><div class="mc-medal">'+(extra?'🏆':'🏁')+'</div><h2>'+(extra?'RETOUR SUR L\'ÎLE !':'TUTO TERMINÉ !')+'</h2><p><b>ROXY :</b> « '+(extra?'Trop fort ! Tiens, un petit bonus.':'Pas mal du tout !')+' VEX n\'a qu\'à bien se tenir : direction la Miami Open ! »</p>'+(extra?'<div class="mc-cash">+<b id="mcCash">0</b> $</div>':'')+'<button class="mbig" id="mcGo">🏁 EN ROUTE POUR LA MIAMI OPEN ▸</button></div>';
  else{const N=MISSIONS[m+1];c.innerHTML='<div class="mc-in done"><div class="mc-dots">'+dots+'</div><div class="mc-medal">🏅</div><h2>MISSION RÉUSSIE !</h2><div class="mc-stars"><span>★</span><span>★</span><span>★</span></div><div class="mc-cash">+<b id="mcCash">0</b> $</div><button class="mbig" id="mcGo">'+(N?'MISSION SUIVANTE : '+N.ic+' '+N.n+' ▸':'🏝 RENTRE À L\'ÎLE ▸')+'</button></div>';}
  if(kind!=='start'){const amt=kind==='final'?(extra||0):M.rew;confetti(110);try{sfxVictory();}catch(e){}vib([40,40,80]);if(amt){let k=0;const iv=setInterval(()=>{k=Math.min(amt,k+Math.ceil(amt/20));const el=$('#mcCash');if(el)el.textContent=k;try{tone(1200+k*3,1200+k*3,.05,.035,'triangle');}catch(e){}if(k>=amt)clearInterval(iv);},45);earn(amt,'',true);}
   if(kind==='done')[0,1,2].forEach(i=>setTimeout(()=>{try{tone(880*(1+i*.26),880*(1+i*.26),.25,.1,'triangle');}catch(e){}},500+i*380));}
@@ -148,7 +148,7 @@ function misCard(kind,m,onGo,extra){MS.card=true;S.freeze=true;let c=$('#misCard
 {const _tn=tutNext;tutNext=function(e){if(S.game!=='tuto')return _tn(e);const m=misOf(TUT.i),M=MISSIONS[m];T2.enjoy=0;
  if(M&&TUT.i===M.steps[M.steps.length-1]){SAVE.tutoM=m+1;saveGame();
   if(m+1<MISSIONS.length)misCard('done',m,()=>{misCard('start',m+1,()=>_tn(e));});
-  else misCard('done',m,()=>{T2.bonus={t:60,fin:()=>{TUT.i=TSTEPS.length-1;_tn(e);}};pop('🏝 RENTRE À L\'ÎLE, DANNY T\'ATTEND !',true);});return;}
+  else misCard('done',m,()=>{T2.bonus={t:60,fin:()=>{TUT.i=TSTEPS.length-1;_tn(e);}};pop('🏝 RENTRE À L\'ÎLE, ROXY T\'ATTEND !',true);});return;}
  return _tn(e);};}
 function t2BonusTick(dt){const B=T2.bonus;if(!B||S.mode!=='play'||MS.card)return;B.t-=dt;const ok=t2Isl()<T2.isl.r+3.5;
  if(ok||B.t<=0){T2.bonus=null;const amt=ok?Math.round(150+B.t*5):0;if(ok&&typeof juBurst==='function')juBurst(40,['#ffd23a','#ff2a8a','#18e0ff']);misCard('final',MISSIONS.length-1,()=>B.fin(),amt);}}

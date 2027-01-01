@@ -21,5 +21,6 @@ cineIntro=function(cb){preview();S.yaw=LVL.start.yaw;const fin=()=>{SAVE.intro=1
  cineStart({sail:7,skip:fin,done:fin,shots:[
   {k:'sky',dur:6,cap:'MIAMI BEACH · ÉTÉ 1986',sub:'Le soleil plonge dans l\'Atlantique…',fn:()=>{sfxGull(1.3);setTimeout(()=>say('Miami Beach. Été 1986. Le soleil plonge dans l\'Atlantique.'),500);}},
   {k:'skim',dur:4.6,cap:'UNE PLANCHE. UNE VOILE. LE VENT.',fn:()=>say('Une planche. Une voile. Le vent.')},
-  {k:'chase',dur:6,cap:'Ton pote Danny t\'attend sur son île.',sub:'Il a promis de faire de toi un vrai rider.',fn:()=>say('Ton pote Danny t\'attend sur son île. Il a promis de faire de toi un vrai rider.')},
+  {k:'chase',dur:5,cap:'Ton pote Danny est à l\'hôpital.',sub:'Et celui qui l\'a envoyé là-bas court toujours : VEX.'},
+  {k:'sky',dur:5,cap:'Roxy, sa meilleure amie, va t\'apprendre à rider.',sub:'On va montrer à VEX qu\'on ne se laisse pas faire.'},
   {k:'orbit',a0:1,dur:5.5,fn:()=>{cineCard('PRÉSENTE',"WIND RIDER '86","Le vent n'attend personne.");setTimeout(()=>say('Wind Rider 86. Le vent n\'attend personne.'),400);}}]});};
