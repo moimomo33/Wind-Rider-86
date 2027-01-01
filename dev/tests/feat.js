@@ -16,7 +16,7 @@ const {open}=require('./lib');const bot=require('./bot');
  const esc=()=>p.keyboard.press('Escape');await ev(()=>{toMenu();S.from='#menu';S.game='free';S.lv=0;start();});await esc();ok('retour → pause',await ev(()=>S.mode==='pause'));await esc();ok('retour → reprendre',await ev(()=>S.mode==='play'));
  await ev(()=>{toMenu();go('#opt');});await esc();ok('retour ferme les options',await ev(()=>getComputedStyle($('#opt')).display==='none'));await ev(()=>{go('#jour');jourUI();});await p.waitForTimeout(60);ok('journal',await ev(()=>document.querySelectorAll('#jour .jt').length===31));await esc();await p.waitForTimeout(60);ok('retour quitte le journal',await ev(()=>getComputedStyle($('#menu')).display!=='none'));
  // difficulté
- ok('difficulté',...(await ev(()=>{const r=[];for(const d of[0,1,2]){CFG.diff=d;toMenu();S.camp={i:1};S.lv=0;S.wl=1;S.game='race';start();r.push(+AI[3].p.sk.toFixed(3));}CFG.diff=1;S.camp=null;return [r[0]<r[1]&&r[1]<r[2],r.join(' ')];})));
+ ok('difficulté',...(await ev(()=>{const r=[];for(const d of[0,1,2]){CFG.diff=d;toMenu();S.camp={i:2};S.lv=0;S.wl=1;S.game='race';start();r.push(+AI[3].p.sk.toFixed(3));}CFG.diff=1;S.camp=null;return [r[0]<r[1]&&r[1]<r[2],r.join(' ')];})));
  // ambiances carrière puis retour menu
  ok('ambiance remise à zéro au menu',await ev(()=>{S.camp={i:16};S.lv=0;S.wl=1;S.game='race';start();const a=!!AMBLOOK&&AMBLOOK.night;toMenu();return a&&!AMBLOOK;}));
  // vieille sauvegarde

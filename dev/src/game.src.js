@@ -103,8 +103,9 @@ if (!gl) throw $("#err").style.display = "flex", new Error("no webgl2");
 const VS = `#version 300 es
 precision highp float;
 in vec3 aPos;in vec3 aCol;
-uniform mat4 uVP,uM;uniform float uWater,uTime;uniform vec4 uWv[4];uniform vec2 uWp[4];uniform vec4 uBeach;uniform vec3 uBD;uniform vec4 uGust[6];
-out vec3 vCol;out vec3 vWP;out vec2 vFo;out float vG;
+uniform mat4 uVP,uM;uniform float uWater,uTime;uniform vec4 uWv[4];uniform vec2 uWp[4];uniform vec4 uBeach;uniform vec3 uBD;uniform vec4 uGust[6];uniform vec4 uBig;
+out vec3 vCol;out vec3 vWP;out vec2 vFo;out float vG;out vec2 vB;
+float bigH(vec2 p){float s=p.x-uBig.x,q=p.y-uBig.y;float k=q<0.?mix(.55,1.,smoothstep(-130.,-14.,q)):mix(1.,.42,smoothstep(2.,46.,q));float f=s>0.?exp(-s*s/430.):exp(-s*s/2600.);float t=(s-44.)/13.;return uBig.z*(k*f-.07*exp(-t*t));}
 float waveH(vec2 p,out vec2 fo){
  float d=1e4,fade=1.,sh=1.,c=0.,brk=0.;
  if(uBeach.w>0.){d=dot(uBeach.xy,p)-uBeach.z;fade=smoothstep(0.,uBD.z,d);float q=1.-smoothstep(uBD.y,uBD.x,d);sh=mix(1.,uBeach.w,q);
@@ -114,9 +115,9 @@ float waveH(vec2 p,out vec2 fo){
   float a=w.w*mix(1.,sh,sw);float e=a*(s+c*sw*(s*s-.5));h+=e;hs+=e*sw;as+=a*sw;}
  fo=vec2(brk*smoothstep(.15,.7,hs/max(as,.01))*step(2.,d),uBeach.w>0.?1.-smoothstep(0.,7.,d):0.);
  return h*fade;}
-void main(){vec4 wp=uM*vec4(aPos,1.);vFo=vec2(0.);vG=0.;if(uWater>.5){wp.y=waveH(wp.xz,vFo);for(int i=0;i<6;i++){vec4 G=uGust[i];float dd=length(wp.xz-G.xy);vG+=G.w*(1.-smoothstep(G.z*.45,G.z,dd));}}vWP=wp.xyz;vCol=aCol;gl_Position=uVP*wp;}`, FS = `#version 300 es
+void main(){vec4 wp=uM*vec4(aPos,1.);vFo=vec2(0.);vG=0.;vB=vec2(0.);if(uWater>.5){wp.y=waveH(wp.xz,vFo);if(uBig.z>.01){float bh=bigH(wp.xz);wp.y+=bh;vB=vec2(bh/uBig.z,uBig.w);float s=wp.x-uBig.x,q=wp.z-uBig.y;vFo.x=max(vFo.x,smoothstep(-3.,5.,q)*smoothstep(-18.,-5.,s)*(1.-smoothstep(20.,31.,s))*(1.-smoothstep(60.,150.,q)*.5));vFo.x=max(vFo.x,(1.-smoothstep(0.,3.4,abs(s+1.5)))*smoothstep(-70.,-8.,q)*.9);}for(int i=0;i<6;i++){vec4 G=uGust[i];float dd=length(wp.xz-G.xy);vG+=G.w*(1.-smoothstep(G.z*.45,G.z,dd));}}vWP=wp.xyz;vCol=aCol;gl_Position=uVP*wp;}`, FS = `#version 300 es
 precision highp float;
-in vec3 vCol;in vec3 vWP;in vec2 vFo;in float vG;
+in vec3 vCol;in vec3 vWP;in vec2 vFo;in float vG;in vec2 vB;
 uniform vec3 uTint,uCam,uLight,uSun,uFog,uWc0,uWc1,uGrid;uniform vec2 uFogR,uWd;uniform float uAlpha,uEmis,uWater,uCap,uTime,uAmp,uLum;uniform vec3 uRefl;
 out vec4 o;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -135,9 +136,10 @@ void main(){
   float g=vG;
   c*=1.-.3*clamp(g*1.6,-.7,1.);
   vec3 r=reflect(vd,n);
-  float fr=pow(1.-max(dot(-vd,n),0.),3.);
+  if(vB.y>.5){float b=clamp(vB.x,0.,1.);c=mix(uWc0*1.5,uWc1*1.25,b*.8)*(.62+.6*dif);c=mix(c,vec3(.16,.86,.9),smoothstep(.45,1.,b)*.55);float st=abs(fract(vB.x*7.-uTime*.12)-.5);c+=vec3(.2,.75,1.)*(1.-smoothstep(.0,.07,st))*.28*smoothstep(.08,.3,b);}
+  float fr=pow(1.-max(dot(-vd,n),0.),3.)*(vB.y>.5?.45:1.);
   c=mix(c,mix(uFog*vec3(1.,.8,1.),uRefl,smoothstep(0.,.4,r.y)),fr*.58);
-  float rs=max(dot(r,uSun),0.);c+=vec3(1.,.75,.6)*pow(rs,70.)*.7;
+  float rs=max(dot(r,uSun),0.);c+=vec3(1.,.75,.6)*pow(rs,70.)*(vB.y>.5?.22:.7);
   if(d<170.&&rs>.6){vec2 gp=vWP.xz*1.6;vec2 gc=floor(gp);float gh=hash(gc+floor(uTime*5.+hash(gc)*9.));vec2 gf=abs(fract(gp)-.5);c+=vec3(1.,.86,.72)*step(.9,gh)*step(gf.x+gf.y*2.2,.38)*pow(rs,9.)*.85*(1.-smoothstep(70.,170.,d));}
   vec2 gq=abs(fract(vWP.xz/12.)-.5);vec2 fw=fwidth(vWP.xz/12.);
   float ln=max(1.-smoothstep(0.,fw.x*1.6,.5-gq.x),1.-smoothstep(0.,fw.y*1.6,.5-gq.y));
@@ -433,6 +435,8 @@ function draw(e, t, n, s = 1, o = 0, a = 0, i, r) {
   gl.uniformMatrix4fv(U.uM, false, t), gl.uniform3fv(U.uTint, n || [1, 1, 1]), gl.uniform1f(U.uAlpha, s), gl.uniform1f(U.uEmis, o), gl.uniform1f(U.uWater, a), gl.bindVertexArray(e.vao), e.ib ? gl.drawElements(gl.TRIANGLES, e.n, gl.UNSIGNED_INT, 0) : gl.drawArrays(gl.TRIANGLES, i || 0, r ?? e.n);
 }
 const seg = (e, t, n, s, o, a, i) => draw(BOX, segM(e, t, n, s), o, a, i ?? SEGEM), sego = (e, t, n, s, o, a, i) => draw(i ? TAPER : BOX, segMo(e, t, n, s, o), a, 1, SEGEM), WINDS = [{ s: 6.2, wf: 0.7, n: "LÉGER 12 nds" }, { s: 8.7, wf: 1.15, n: "MOYEN 17 nds" }, { s: 11.4, wf: 1.9, n: "FORT 22 nds" }];
+const QUIET = () => S.game === "tuto" || S.game === "tsu";
+const BIGW = { on: 0, x: 0, z: 0, a: 0, c: 0, vp: 0 };
 let LVL = null, WAVES = [], WB = [0, 0, -8.7], WBm = 8.7;
 const GUSTS = [];
 let GR = null, BUILD_ID = "";
@@ -595,7 +599,7 @@ function festBuild(e) {
   return t.mesh();
 }
 function skyLevel(e) {
-  return { magicWind: true, id: e.id, name: e.name, only: "sky", laps: e.laps || 1, night: e.night, seed: e.seed, wf: e.wf, sun: e.sun, zone: 1e6, sky: e.sky, water: e.night ? ["#060a2a", "#12226a", "#ff2a8a"] : ["#0d3a5a", "#1a7aa0", "#18e0ff"], fog: e.fog, fogR: [90, 520], waves: [[0, 30, 0.02, 0, 0], [1, 12, 0.01, 1, 0]], caps: [], var: { a: 0.05, b: 0.05 }, vents: [], marks: [], mobs: [], chan: { cl: e.pts, hw: e.pts.map(() => e.hw), v: 0 }, start: { pos: [e.pts[0][0], 0, e.pts[0][1]], yaw: 0 }, course: [e.pts[e.pts.length - 1]], build() {
+  return { magicWind: false, id: e.id, name: e.name, only: "sky", laps: e.laps || 1, night: e.night, seed: e.seed, wf: e.wf, sun: e.sun, zone: 1e6, sky: e.sky, water: e.night ? ["#060a2a", "#12226a", "#ff2a8a"] : ["#0d3a5a", "#1a7aa0", "#18e0ff"], fog: e.fog, fogR: [90, 520], waves: [[0, 30, 0.02, 0, 0], [1, 12, 0.01, 1, 0]], caps: [], var: { a: 0.05, b: 0.05 }, vents: [], marks: [], mobs: [], chan: { cl: e.pts, hw: e.pts.map(() => e.hw), v: 0 }, start: { pos: [e.pts[0][0], 0, e.pts[0][1]], yaw: 0 }, course: [e.pts[e.pts.length - 1]], build() {
     const n = new GB(), s = this, o = rng(e.seed), a = s.chan, i = a.cl, r = i.length;
     chanPrep(s);
     const c = Math.atan2(a.tan[0][0], a.tan[0][1]);
@@ -2389,7 +2393,7 @@ function render() {
   let v = 0;
   WAVES.forEach((M, k) => {
     _wv.set([M.dx, M.dz, M.k, M.A], k * 4), _wp[k * 2] = M.ph, _wp[k * 2 + 1] = M.sw, v += M.A;
-  }), gl.uniform4fv(U.uWv, _wv), gl.uniform2fv(U.uWp, _wp), gl.uniform1f(U.uAmp, v);
+  }), gl.uniform4fv(U.uWv, _wv), gl.uniform2fv(U.uWp, _wp), gl.uniform1f(U.uAmp, v), gl.uniform4f(U.uBig, BIGW.x, BIGW.z, BIGW.on ? BIGW.a : 0, BIGW.on ? 1 : 0);
   const m = e.beach;
   m ? (gl.uniform4f(U.uBeach, m.n[0], m.n[1], m.off, m.gain), gl.uniform3f(U.uBD, m.D[0], m.D[1], m.D[2])) : gl.uniform4f(U.uBeach, 0, 0, 0, 0), _g6.fill(0);
   for (let M = 0; M < 6; M++) {
@@ -2562,10 +2566,10 @@ function drawHUD(e) {
     ctx.lineWidth = 1;
   }
   const b = thumbOf(frontKey());
-  (o >= 2 && S.game !== "tuto") && (ctx.strokeStyle = "rgba(255,255,255,.08)", ctx.lineWidth = 1, ctx.beginPath(), ctx.moveTo(n / 2, s * 0.24), ctx.lineTo(n / 2, s * 0.95), ctx.stroke());
+  (o >= 2 && !QUIET()) && (ctx.strokeStyle = "rgba(255,255,255,.08)", ctx.lineWidth = 1, ctx.beginPath(), ctx.moveTo(n / 2, s * 0.24), ctx.lineTo(n / 2, s * 0.95), ctx.stroke());
   for (const w of ["L", "R"]) {
     const A = w === "L" ? n * 0.25 : n * 0.75, M = H[w];
-    (o >= 2 && S.game !== "tuto") && (ctx.strokeStyle = "rgba(24,224,255,.12)", ctx.beginPath(), ctx.moveTo(A, s * 0.14), ctx.lineTo(A, s * 0.88), ctx.moveTo(A - n * 0.18, s * 0.5), ctx.lineTo(A + n * 0.18, s * 0.5), ctx.stroke(), ctx.font = "700 9px " + a, ctx.textAlign = "center", ctx.fillStyle = "rgba(255,255,255,.42)", ctx.fillText("TENDRE ▲", A, s * 0.11)), o >= 1 && S.game !== "tuto" && S.rig.st === "up" && (ctx.font = "700 8px " + a, ctx.textAlign = "center", ctx.fillStyle = w === b ? "rgba(24,224,255,.55)" : "rgba(255,42,138,.55)", ctx.fillText(w === b ? "◀ BRAS AVANT · MÂT ▶" : "◀ BRAS ARRIÈRE · ÉCOUTE ▶", A, s * 0.95)), M.raw && (ctx.beginPath(), ctx.arc(M.x / t, M.y / t, 28, 0, 7), ctx.strokeStyle = M.held ? "rgba(255,42,138,.9)" : "rgba(239,226,196,.8)", ctx.lineWidth = 3, ctx.stroke(), ctx.fillStyle = M.held ? "rgba(255,42,138,.16)" : "rgba(239,226,196,.14)", ctx.fill());
+    (o >= 2 && !QUIET()) && (ctx.strokeStyle = "rgba(24,224,255,.12)", ctx.beginPath(), ctx.moveTo(A, s * 0.14), ctx.lineTo(A, s * 0.88), ctx.moveTo(A - n * 0.18, s * 0.5), ctx.lineTo(A + n * 0.18, s * 0.5), ctx.stroke(), ctx.font = "700 9px " + a, ctx.textAlign = "center", ctx.fillStyle = "rgba(255,255,255,.42)", ctx.fillText("TENDRE ▲", A, s * 0.11)), o >= 1 && !QUIET() && S.rig.st === "up" && (ctx.font = "700 8px " + a, ctx.textAlign = "center", ctx.fillStyle = w === b ? "rgba(24,224,255,.55)" : "rgba(255,42,138,.55)", ctx.fillText(w === b ? "◀ BRAS AVANT · MÂT ▶" : "◀ BRAS ARRIÈRE · ÉCOUTE ▶", A, s * 0.95)), M.raw && (ctx.beginPath(), ctx.arc(M.x / t, M.y / t, 28, 0, 7), ctx.strokeStyle = M.held ? "rgba(255,42,138,.9)" : "rgba(239,226,196,.8)", ctx.lineWidth = 3, ctx.stroke(), ctx.fillStyle = M.held ? "rgba(255,42,138,.16)" : "rgba(239,226,196,.14)", ctx.fill());
   }
   ctx.textAlign = "left", ctx.font = "900 25px " + a, ctx.fillStyle = "#fff", ctx.shadowColor = "#ff2a8a", ctx.shadowBlur = GLOW * 8, ctx.fillText(l.toFixed(1), 58, 26), ctx.shadowBlur = GLOW * 0, ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(24,224,255,.8)", ctx.fillText("NŒUDS", 60, 44);
   const h = S.rig.st === "up", T = S.air ? "AIR !" : h && (S.md === 1 || S.push > 0.4) ? "À CONTRE" : h && S.md === 2 ? "CLEW FIRST" : S.p > 0.6 ? "STRAPS" : "";
@@ -2574,7 +2578,7 @@ function drawHUD(e) {
     const w = Math.hypot(S.wind[0], S.wind[2]) * 1.944, A = V.len(S.va) * 1.944;
     ctx.fillStyle = "rgba(255,255,255,.8)", ctx.font = "700 9px " + a, ctx.fillText("VENT " + w.toFixed(0) + " · APPARENT " + A.toFixed(0) + " nds", 60, 66), ctx.fillText("VOILE " + Math.round(S.rig.th * 57.3) + "° · " + Math.round(FPSV) + " IPS", 60, 79);
   }
-  if (o >= 1 && S.game !== "tuto") {
+  if (o >= 1 && !QUIET()) {
     const w = Math.min(210, n * 0.26);
     ctx.fillStyle = "rgba(18,16,30,.35)", ctx.fillRect(f - w / 2, 6, w, 26), ctx.save(), ctx.beginPath(), ctx.rect(f - w / 2, 6, w, 26), ctx.clip();
     for (let N = -90; N <= 450; N += 15) {
@@ -2589,7 +2593,7 @@ function drawHUD(e) {
     const O = S.twa * 57.3;
     ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(255,255,255," + (o >= 2 ? 0.7 : 0.45) + ")", ctx.fillText((O < 40 ? "FACE AU VENT" : O < 70 ? "PRÈS" : O < 110 ? "TRAVERS" : O < 150 ? "LARGUE" : "VENT ARRIÈRE") + " · " + Math.round(O) + "°", f, 62);
   }
-  const d = Math.min(52, s * 0.15), g = S.game === "tuto" ? -999 : n - d - 12, y = d + 12, v = d / 210, m = (w, A) => {
+  const d = Math.min(52, s * 0.15), g = QUIET() ? -999 : n - d - 12, y = d + 12, v = d / 210, m = (w, A) => {
     const M = w - u, k = A - p;
     return [g + (M * r[0] + k * r[2]) * v, y - (M * i[0] + k * i[2]) * v];
   };
@@ -3679,7 +3683,7 @@ function assistTh(e) {
   return optTh(e);
 }
 function ghostThumbs(e, t, n, s) {
-  if (!CFG.ghostT || S.game === "tuto" || S.push > 0.2 || S.mode !== "play" || S.rig.st !== "up" || S.air || S.count > 0 || S.freeze) return;
+  if (!CFG.ghostT || QUIET() || S.push > 0.2 || S.mode !== "play" || S.rig.st !== "up" || S.air || S.count > 0 || S.freeze) return;
   const o = S.md || 0, a = optTh(o);
   let i = 0.5, r = 9;
   for (let E = 0; E <= 1.001; E += 0.05) {
@@ -4666,7 +4670,7 @@ function skyInit() {
   for (const c of e.boxes || []) c.t = 0;
   const n = MP.on && MP.slots[MP.me] || 0, s = [0, -7, 7, -3.5, 3.5, -10][n % 6], o = chanAt(e, 0, 0.04);
   S.pos = [o.x + o.N[0] * s, 0, o.z + o.N[1] * s], S.yaw = Math.atan2(o.T[0], o.T[1]), SKY.hold = S.pos.slice(), SKY.yaw0 = S.yaw, S.vel = [0, 0, 0], AI.length = 0, RIV.on = false;
-  const a = CFG.botLv == null ? 1 : CFG.botLv, i = [5.3, 5.9, 6.6][a];
+  const a = CFG.botLv == null ? 1 : CFG.botLv, i = [5.7, 6.6, 7.5][a];
   if (SKY.bots = MP.on ? [] : [0, 1, 2].map((c) => {
     const l = [-7, 7, -3.5][c], f = chanAt(e, 0, 0.01);
     return { name: ["ZIGGY", "LOLA", "MAX"][c], col: SKYCOL[c + 1], lane: l, x: f.x + f.N[0] * l, z: f.z + f.N[1] * l, y: 0, yaw: S.yaw, prog: 0, seg: 0, lap: 0, spd: i + c * 0.3, item: null, useT: (a === 0 ? 6 : 3) + Math.random() * 4, slowT: 0, boostT: 0, shieldT: 0, jump: null, fall: 0, fin: null, rot: 0 };
@@ -4676,7 +4680,7 @@ function skyInit() {
   }
   const r = e.name + (e.laps > 1 ? " · " + e.laps + " TOURS" : "") + (SKY.cup ? " · COUPE " + (SKY.cup.i + 1) + "/" + SKY.cup.list.length : "");
   pop("☁ " + r, true), setTimeout(() => {
-    SKY.on && S.mode === "play" && pop("🎁 Boîtes = objets · bouton rond en haut pour les utiliser · ne tombe pas !", true);
+    SKY.on && S.mode === "play" && pop("🎁 Boîtes = objets · bouton rond à droite pour les utiliser · ne tombe pas !", true);
   }, 2600), $("#itemBtn").style.display = "flex", skyItemUI();
 }
 function skyPlace() {
@@ -4820,21 +4824,21 @@ function skyBots(e) {
       continue;
     }
     i.prog = i.lap * s + i.seg;
-    const r = SKY.prog - i.prog, c = clamp(r * [0.3, 0.45, 0.6][a], -2.8 + a * 0.5, 0.7 + a * 0.3);
+    const r = SKY.prog - i.prog, c = clamp(r * [0.2, 0.24, 0.28][a], -1 + a * 0.1, 0.7 + a * 0.2);
     let l = 1;
     {
       const y = n.tan[Math.min(Math.floor(i.seg), n.tan.length - 1)];
       for (const v of t.currents || []) Math.hypot(i.x - v.x, i.z - v.z) < v.r && (l *= 1 + (y[0] * v.dx + y[1] * v.dz) * v.s * 0.2);
       for (const v of t.pads || []) v[3] && Math.hypot(i.x - v[0], i.z - v[1]) < v[2] && (l *= 1.25);
     }
-    const f = (i.spd + c) * l * (i.slowT > 0 ? 0.45 : 1) * (i.boostT > 0 ? 1.45 : 1), u = Math.min(Math.floor(i.seg), s - 1), p = Math.hypot(n.cl[u + 1][0] - n.cl[u][0], n.cl[u + 1][1] - n.cl[u][1]);
+    const f = (i.spd + c) * skyBotK(i) * l * (i.slowT > 0 ? 0.45 : 1) * (i.boostT > 0 ? 1.45 : 1), u = Math.min(Math.floor(i.seg), s - 1), p = Math.hypot(n.cl[u + 1][0] - n.cl[u][0], n.cl[u + 1][1] - n.cl[u][1]);
     if (i.seg += f * e / p, i.seg >= s && (o > 1 ? (i.seg -= s, i.lap++) : i.seg = s), o > 1 && i.lap >= o || o === 1 && i.seg >= s - 0.06) {
       i.fin = SKY.t - 3.5, SKY.fin.push(i.name), pop("🏁 " + i.name + " A FINI");
       continue;
     }
     const b = Math.min(Math.floor(i.seg), s - 1), h = i.seg - b, T = chanAt(t, b, h), d = T.x + T.N[0] * i.lane, g = T.z + T.N[1] * i.lane;
     i.jump || (i.yaw = Math.atan2(d - i.x, g - i.z) || i.yaw, i.x = d, i.z = g, i.y = skyGapAt(b, h) ? 3 * Math.sin(Math.PI * clamp((h - 0.3) / 0.5, 0, 1)) : 0), i.spin && (i.yaw += e * 12, i.spin -= e, i.spin < 0 && (i.spin = 0));
-    for (const y of skyShorts()) Math.hypot(i.x - y.A[0], i.z - y.A[1]) < 5 && i.didS !== y && (i.didS = y, Math.random() < [0.25, 0.5, 0.7][a] && (i.jump = { t: 0, d: 2.6, x0: i.x, z0: i.z, x1: y.B[0], z1: y.B[1], h: 6, loop: Math.random() < 0.35 }));
+    for (const y of skyShorts()) Math.hypot(i.x - y.A[0], i.z - y.A[1]) < 5 && !i.didS && (i.didS = y, Math.random() < [0.25, 0.5, 0.7][a] && (i.jump = { t: 0, d: 2.6, x0: i.x, z0: i.z, x1: y.B[0], z1: y.B[1], h: 6, loop: Math.random() < 0.35 }));
     if (i.item) {
       i.useT -= e;
       const y = S.pos[0] - i.x, v = S.pos[2] - i.z, m = Math.hypot(y, v), E = SKY.prog > i.prog;

@@ -27,7 +27,7 @@ function t2Race(){const I=T2.isl,wl=Math.hypot(S.wind[0],S.wind[2])||1,up=[-S.wi
  TUT.i=TSTEPS.length-1;TUT.live=false;TUT.pr=0;T2.enjoy=0;T2.demo=null;T2.toi=0;t2RampOff();
  const p0=at(0,0);S.air=false;S.omega=0;S.crashes=0;t2Respawn(true);S.pos=[p0[0],0,p0[1]];S.vel=[0,0,0];S.yaw=T2.home.yaw;try{S.cam.eye=V.add(S.pos,[-F[0]*8,4,-F[1]*8]);S.cam.tgt=V.add(S.pos,[0,1,0]);}catch(e){}
  T2.bonus={race:1,c:3.6,t:0,cp:0,P:[at(75,-8),at(8,-34),[I.x,I.z]],rcp:0,rfin:0,pos:1};
- const q=at(1,8);Object.assign(ROX,{on:true,race:1,x:q[0],z:q[1],yaw:T2.home.yaw,spd:0,side:S.side,sS:S.side,j:0,a:1,tag:'ROXY'});T2.home2=p0;gameUI();}
+ const q=at(1,8);Object.assign(ROX,{on:true,race:1,x:q[0],z:q[1],yaw:T2.home.yaw,spd:0,side:S.side,sS:S.side,j:0,a:1,tag:'ROXY'});T2.home2=p0;T2.raced=1;gameUI();}
 function t2Leg(cp,x,z){const P=T2.bonus.P;let d=0;for(let i=cp+1;i<P.length;i++)d+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);const g=P[Math.min(cp,P.length-1)];return d+Math.hypot(g[0]-x,g[1]-z);}
 t2BonusTick=function(dt){const B=T2.bonus;if(!B||S.mode!=='play'||MS.card)return;
  if(B.c>0){const a=Math.ceil(B.c);B.c-=dt;S.vel=[0,S.vel[1],0];S.u=0;S.p=0;S.yaw=T2.home.yaw;S.omega=0;S.pos[0]=T2.home2[0];S.pos[2]=T2.home2[1];if(Math.ceil(B.c)!==a){try{B.c>0?sfxBeep(660):sfxHorn();}catch(e){}if(B.c<=0)pop('GO !',true);}roxMove(dt,null,0);return;}
