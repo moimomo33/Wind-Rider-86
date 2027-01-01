@@ -51,7 +51,7 @@ tutDone=function(){if(TEACH.on)teachEnd(false);const st0=TSTEPS[TUT.i];if(st0&&s
 {const _s=start;start=function(){if(S.game==='tuto'){S.oldTuto=true;for(const st of TSTEPS)st._done=0;T2.demo=null;T2.bonus=null;$('#gl').classList.remove('t2vhs');}return _s.apply(this,arguments);};}
 {const _tm=toMenu;toMenu=function(){T2.demo=null;T2.bonus=null;$('#gl').classList.remove('t2vhs');const c=$('#misCard');if(c)c.style.display='none';if(typeof MS!=='undefined')MS.card=false;return _tm.apply(this,arguments);};}
 {const _u=update;update=function(dt){_u(dt);if(T2.toi>0)T2.toi-=dt;if(T2.flash>0)T2.flash-=dt*2.5;if(T2.enjoy>0)T2.enjoy-=dt;
- const st=S.game==='tuto'&&TSTEPS[TUT.i];T2.top=damp(T2.top,st&&st.top&&S.mode==='play'&&!T2.bonus?1:0,2.5,dt);t2Wind(dt);t2IslPhys();t2BonusTick(dt);
+ const st=S.game==='tuto'&&TSTEPS[TUT.i];T2.top=0;t2Wind(dt);t2IslPhys();t2BonusTick(dt);
  if(st&&st.lock&&S.mode==='play'){if(T2.lockI!==TUT.i){T2.lockI=TUT.i;T2.lockS=Math.sign(t2Twa())||1;}S.yaw=t2Up()+T2.lockS*1.5708;}else T2.lockI=-1;
  if(st&&st.bwStep&&S.md===1&&S.rig.st==='up'&&(S.forcing||0)>.4&&S.mode==='play'){const v=t2Fwd();if(v>-3.2){const a=1.6*S.forcing*dt;S.vel[0]-=Math.sin(S.yaw)*a;S.vel[2]-=Math.cos(S.yaw)*a;}}};}
 /* ---------- l'île de Danny ---------- */
@@ -88,11 +88,15 @@ function t2Arrow(a,b,w,col){seg(a,b,w,w,col,.95,1);const d=V.norm(V.sub(b,a)),s=
 function t2Arc(c,R,a0,dir,mag,col,y){const span=.35+mag*1.9;let prev=null;const w=.12+mag*.1;for(let i=0;i<=12;i++){const a=a0+dir*span*(i/12-.5),p=[c[0]+Math.sin(a)*R,y,c[2]+Math.cos(a)*R];if(prev)seg(prev,p,w,w,col,.95,1);prev=p;}
  const aE=a0+dir*span*.5,pE=[c[0]+Math.sin(aE)*R,y,c[2]+Math.cos(aE)*R],tg=[Math.cos(aE)*dir,0,-Math.sin(aE)*dir];t2Arrow(V.madd(pE,tg,-.9),V.madd(pE,tg,.25),w*1.25,col);}
 function t2Torque(){const m=S.force?Math.hypot(S.force[0],S.force[2]):0,ph=S.rig.phi||0;return{dir:Math.sign(ph)*(t2Twa()>=0?1:-1),mag:clamp(Math.abs(ph)/.42,0,1)*clamp(m/110,0,1)};}
-function t2Viz(T){const st=S.game==='tuto'&&TSTEPS[TUT.i];const lvl=st?(st.viz||0):0;if(!lvl||lvl===3||!S.G||S.rig.st!=='up')return;const G=S.G,y=.25;
- if(lvl===1){if(!S.force)return;const f=[S.force[0],0,S.force[2]],m=Math.hypot(f[0],f[2]),fn=m>1?[f[0]/m,0,f[2]/m]:[0,0,0],ce=[G.CE[0],y,G.CE[2]];
-  const wl=Math.hypot(S.wind[0],S.wind[2])||1,wd=[S.wind[0]/wl,0,S.wind[2]/wl];t2Arrow(V.madd(ce,wd,-4.5),V.madd(ce,wd,-1.2),.12,hx('#18e0ff'));
-  const L=Math.min(5,m/35);if(L>.15)t2Arrow(ce,V.madd(ce,fn,L),.2,hx('#ffd23a'));skyRing(ce[0],y,ce[2],.45,hx('#ffd23a'),.95,0);return;}
- const cg=[S.pos[0],y,S.pos[2]],tq=t2Torque();if(tq.mag>.06&&tq.dir)t2Arc(cg,2.6,S.yaw,tq.dir,tq.mag,hx('#ff2a8a'),y);
+function t2Viz(T){const st=S.game==='tuto'&&TSTEPS[TUT.i];const lvl=st?(st.viz||0):0;if(!lvl||lvl===3||!S.G||S.rig.st!=='up')return;const G=S.G,y=1.15;
+ const cg=[S.pos[0],y,S.pos[2]],Fh=[Math.sin(S.yaw),0,Math.cos(S.yaw)];
+ if(lvl===1){/* vitesse : une seule flèche dans l'axe de la planche, longueur = vitesse */
+  const v=t2Fwd(),L=clamp(Math.abs(v)*.55,0,7);if(L>.12){const s=Math.sign(v);t2Arrow(V.madd(cg,Fh,s*.5),V.madd(cg,Fh,s*(.5+L)),.3,hx(v>=0?'#ffd23a':'#ff8a3a'));}return;}
+ /* couple : axe du vent par le centre de gravité + vecteur perpendiculaire au vent = décalage du centre de poussée */
+ const wl=Math.hypot(S.wind[0],S.wind[2])||1,wd=[S.wind[0]/wl,0,S.wind[2]/wl],pp=[-wd[2],0,wd[0]];
+ for(let i=-6;i<6;i+=2)seg(V.madd(cg,wd,i*.8),V.madd(cg,wd,(i+1)*.8),.05,.05,hx('#18e0ff'),.7,1);
+ const off=(G.CE[0]-cg[0])*pp[0]+(G.CE[2]-cg[2])*pp[2],L=clamp(Math.abs(off)*3.2,0,6);
+ if(L>.15){const s=Math.sign(off);t2Arrow(cg,V.madd(cg,pp,s*L),.3,hx('#ff2a8a'));}
  const g=S.steerUsed||0;if(lvl===4&&Math.abs(g)>.1&&S.p>.25)t2Arc(cg,3.5,S.yaw,-Math.sign(g),clamp(Math.abs(g)*S.p,0,1),hx('#18e0ff'),y+.05);}
 {const _d=skyDraw;skyDraw=function(T){_d(T);t2IslDraw(T);const P=T2.parts;const strong=S.game==='tuto';
  for(const p of P){const l=strong?.09:.06,a=[p.x-p.vx*l,p.y,p.z-p.vz*l];const col=p.hit>0?hx('#ff2a8a'):hx('#dff6ff');seg(a,[p.x,p.y,p.z],strong?.07:.045,strong?.07:.045,col,strong?.85:.45,1);}
@@ -113,8 +117,8 @@ const T2TH={};
  if(T2.toi>0){const a=Math.min(1,T2.toi/0.4),s=1+.4*Math.max(0,T2.toi-1.4);ctx.save();ctx.translate(w/2,h*.42);ctx.scale(s,s);ctx.globalAlpha=a;ctx.font='900 34px '+OR;ctx.lineWidth=6;ctx.strokeStyle='rgba(18,4,31,.85)';ctx.strokeText('À TOI !',0,0);ctx.fillStyle='#ff2a8a';ctx.fillText('À TOI !',0,0);ctx.restore();}
  if(S.game==='tuto'&&T2.enjoy>0&&!T2.demo&&!MS.card){ctx.font='900 18px '+OR;ctx.lineWidth=5;ctx.strokeStyle='rgba(18,4,31,.8)';const t='✔ BIEN JOUÉ ! PROFITE…';ctx.strokeText(t,w/2,h*.24);ctx.fillStyle='#8fcfae';ctx.fillText(t,w/2,h*.24);
   ctx.font='700 10px '+OR;ctx.fillStyle='#fff';ctx.fillText('SUITE DANS '+Math.ceil(T2.enjoy)+' S',w/2,h*.24+16);ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(w/2-60,h*.24+22,120,3);ctx.fillStyle='#8fcfae';ctx.fillRect(w/2-60,h*.24+22,120*(T2.enjoy/(T2.enjoyT||10)),3);}
- const st=S.game==='tuto'&&TSTEPS[TUT.i];if(st&&st.viz&&S.rig.st==='up'){ctx.textAlign='left';ctx.font='900 9px '+OR;const L=st.viz===1?[['#18e0ff','➜ VENT'],['#ffd23a','➜ POUSSÉE DU VENT SUR LA VOILE']]:st.viz===2?[['#ff2a8a','↻ ROTATION DUE À LA VOILE (couple)']]:st.viz===4?[['#ff2a8a','↻ ROTATION DUE À LA VOILE (couple)'],['#18e0ff','↻ ROTATION DUE AU TÉLÉPHONE']]:[['#18e0ff','📱 TÉLÉPHONE PENCHÉ = CARVE']];
-  L.forEach(([c,t],i)=>{ctx.fillStyle='rgba(10,4,24,.55)';ctx.fillRect(w-200,h*.4+i*16-11,190,15);ctx.fillStyle=c;ctx.fillText(t,w-194,h*.4+i*16);});}
+ const st=S.game==='tuto'&&TSTEPS[TUT.i];if(st&&st.viz&&S.rig.st==='up'){ctx.textAlign='left';ctx.font='900 9px '+OR;const L=st.viz===1?[['#ffd23a','➜ VITESSE (plus elle est longue, plus ça va vite)']]:st.viz===2?[['#18e0ff','┆ AXE DU VENT'],['#ff2a8a','➜ DÉCALAGE DE LA POUSSÉE = ROTATION']]:st.viz===4?[['#ff2a8a','➜ DÉCALAGE DE LA POUSSÉE (voile)'],['#18e0ff','↻ ROTATION DUE AU TÉLÉPHONE']]:[['#18e0ff','📱 TÉLÉPHONE PENCHÉ = CARVE']];
+  L.forEach(([c,t],i)=>{ctx.fillStyle='rgba(10,4,24,.55)';ctx.fillRect(w-250,h*.4+i*16-11,240,15);ctx.fillStyle=c;ctx.fillText(t,w-244,h*.4+i*16);});}
  if(S.game==='tuto'&&((st&&st.viz===3)||(T2.demo&&T2.demo.st.demo[T2.demo.i]&&T2.demo.st.demo[T2.demo.i].gyro))){const g=S.steerUsed||0;ctx.save();ctx.translate(w*.9,h*.62);ctx.rotate(g*.45);ctx.fillStyle='rgba(10,4,24,.7)';ctx.strokeStyle='#18e0ff';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(-34,-17,68,34,6):ctx.rect(-34,-17,68,34);ctx.fill();ctx.stroke();ctx.fillStyle='#18e0ff';ctx.font='900 9px '+OR;ctx.textAlign='center';ctx.fillText('📱',0,4);ctx.restore();
   ctx.font='900 8px '+OR;ctx.textAlign='center';ctx.fillStyle='#18e0ff';ctx.fillText(Math.abs(g)<.1?'TÉLÉPHONE À PLAT':g<0?'◂ PENCHÉ':'PENCHÉ ▸',w*.9,h*.62+30);}
  if(S.game==='tuto'){const p0=mpProj(S.pos,w,h),p1=mpProj(V.add(S.pos,V.mul(V.norm([S.wind[0],0,S.wind[2]]),5)),w,h);
