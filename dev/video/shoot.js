@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const fs=require('fs'),{spawn}=require('child_process');
+(async()=>{const [,,name,mode]=process.argv;const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const p=await b.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n')[1]));await p.goto('file:///home/claude/v9/index.html');await p.waitForTimeout(1200);
+ await p.addScriptTag({path:'/home/claude/vid3/director.js'});const dur=await p.evaluate(n=>dirStart(n),name);const fps=30,dt=1/fps;
+ if(mode&&mode!=='full'){const ts=mode.split(',').map(Number);let k=0;const N=Math.ceil(Math.max(...ts)*fps)+1;const t0=Date.now();for(let i=0;i<N;i++){const t=i*dt;const hit=ts.find(x=>Math.abs(x-t)<dt/2+1e-6);if(hit!=null){const d=await p.evaluate(([t,dt])=>dirFrame(t,dt),[t,dt]);fs.writeFileSync('/home/claude/vid3/st_'+name+'_'+hit+'.jpg',Buffer.from(d.split(',')[1],'base64'));k++;}else if(ts.some(x=>x>t&&x-t<1.2)){await p.evaluate(([t,dt])=>{const r=render;render=()=>{};dirFrame(t,dt);render=r;},[t,dt]);}else await p.evaluate(dt=>{S.time+=dt*(DIR.slow||1);},dt);}
+  console.log('ok',k,Date.now()-t0);}
+ else{const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-r',''+fps,'-i','-','-c:v','libx264','-crf','16','-preset','veryfast','-pix_fmt','yuv420p','/home/claude/vid3/'+name+'_raw.part.mp4']);const N=Math.round(dur*fps),t0=Date.now();
+  for(let i=0;i<N;i++){const d=await p.evaluate(([t,dt])=>dirFrame(t,dt),[i*dt,dt]);if(!ff.stdin.write(Buffer.from(d.split(',')[1],'base64')))await new Promise(r=>ff.stdin.once('drain',r));if(i%100===0)console.log(name,i+'/'+N,((Date.now()-t0)/1000).toFixed(0)+'s');}
+  ff.stdin.end();await new Promise(r=>ff.on('close',r));fs.renameSync('/home/claude/vid3/'+name+'_raw.part.mp4','/home/claude/vid3/'+name+'_raw.mp4');console.log(name,'FINI');}
+ await b.close();})();
