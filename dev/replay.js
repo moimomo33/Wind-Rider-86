@@ -11,7 +11,7 @@ try{mnRender();}catch(e){}
 const VO={v:null};
 function voPick(){try{const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));VO.v=vs.find(v=>/thomas|male|homme|paul|henri/i.test(v.name))||vs.find(v=>/fr-FR/i.test(v.lang))||vs[0]||null;}catch(e){}}
 try{if(window.speechSynthesis){voPick();speechSynthesis.onvoiceschanged=voPick;}}catch(e){}
-function say(t){try{if(!window.speechSynthesis||CFG.voice===0)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(VO.v)u.voice=VO.v;u.rate=.9;u.pitch=.75;u.volume=1;speechSynthesis.speak(u);}catch(e){}}
+function say(t){return;try{if(!window.speechSynthesis||CFG.voice===0)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(VO.v)u.voice=VO.v;u.rate=.9;u.pitch=.75;u.volume=1;speechSynthesis.speak(u);}catch(e){}}
 const WAMB={src:null,g:null};
 function windAmb(on){try{if(!AU)return;const c=AU.ac;if(on&&!WAMB.src){const s=c.createBufferSource();s.buffer=AU.white;s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=.6;const f2=c.createBiquadFilter();f2.type='lowpass';f2.frequency.value=1400;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(f2);f2.connect(g);g.connect(AU.sfx);s.start();
   const t=c.currentTime;g.gain.linearRampToValueAtTime(.16,t+1.5);for(let i=0;i<14;i++){const tt=t+1.5+i*1.6;g.gain.linearRampToValueAtTime(.08+Math.random()*.16,tt+.8);f.frequency.linearRampToValueAtTime(300+Math.random()*450,tt+.8);}WAMB.src=s;WAMB.g=g;}
@@ -23,5 +23,3 @@ cineIntro=function(cb){preview();S.yaw=LVL.start.yaw;const fin=()=>{SAVE.intro=1
   {k:'skim',dur:4.6,cap:'UNE PLANCHE. UNE VOILE. LE VENT.',fn:()=>say('Une planche. Une voile. Le vent.')},
   {k:'chase',dur:6,cap:'Ton pote Danny t\'attend sur son île.',sub:'Il a promis de faire de toi un vrai rider.',fn:()=>say('Ton pote Danny t\'attend sur son île. Il a promis de faire de toi un vrai rider.')},
   {k:'orbit',a0:1,dur:5.5,fn:()=>{cineCard('PRÉSENTE',"WIND RIDER '86","Le vent n'attend personne.");setTimeout(()=>say('Wind Rider 86. Le vent n\'attend personne.'),400);}}]});};
-if(CFG.voice==null)CFG.voice=1;
-OPTS.splice(5,0,['voice','VOIX OFF (intro)',['NON','OUI']]);
