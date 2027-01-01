@@ -1507,7 +1507,7 @@ function dropSail(e, t) {
 }
 function updateRig(e) {
   const t = S.rig;
-  hmapUpdate();
+  t.st !== "up" && (S.push = 0), hmapUpdate();
   for (const a of ["L", "R"]) {
     const i = H[a];
     i.r = damp(i.r, i.tr, 9, e), i.l = damp(i.l, i.tl, 9, e), i.popT > 0 && (i.popT -= e), i.flkT > 0 && (i.flkT -= e), i.vr < -3.2 && i.raw && (i.popT = 0.17), Math.abs(i.vl) > 3 && i.raw && (i.flk = Math.sign(i.vl), i.flkT = 0.22);
@@ -1545,7 +1545,7 @@ function updateRig(e) {
       if (r.held && c.held) {
         t.lone = 0, b = 0.42 * (0.6 * r.l + 0.4 * c.l) * l;
         const T = clamp((0.5 + (c.r - r.r) + 0.25 * (r.r + c.r - 1) - 0.12) / 1.48, 0, 1);
-        u = sheetTh(f, T), CFG.assist && !S.sim && S.asT > 0 && (u = assistTh(f)), f === 1 ? (S.forcing = clamp((c.r - 0.9) / 0.1, 0, 1), p = -0.12 - 0.28 * r.r) : p = 0.32 * (1 - (r.r + c.r));
+        u = sheetTh(f, T), CFG.assist && !S.sim && S.asT > 0 && (u = assistTh(f)), S.push = 0, f === 0 && !S.air && !S.sim && (() => { const L = clamp(Math.abs(luffTheta()), 0.5, 1.75), z = S.bwEasy ? [0.5, 0.72] : [0.64, 0.86]; S.bwEasy && (u = Math.max(u, lerp(u, L, clamp((c.r - 0.84) / 0.1, 0, 1)))), S.push = clamp((c.r - r.r - z[0]) / (z[1] - z[0]), 0, 1) * clamp((c.r - 0.7) / 0.12, 0, 1), u = Math.min(2.45, lerp(u, L + 0.75, S.push)); })(), f === 1 ? (S.forcing = clamp((c.r - 0.9) / 0.1, 0, 1), p = -0.12 - 0.28 * r.r) : p = 0.32 * (1 - (r.r + c.r));
       } else if (r.held || t.grace > 0 && !c.held) {
         t.lone = 0;
         const T = r.held ? r : { r: 0.5, l: 0 };
@@ -1631,7 +1631,7 @@ function physStep(e) {
   v === "down" ? d = [0, 0, 0] : v === "uphaul" ? d = V.mul(d, 0.15) : v === "falling" ? d = V.mul(d, 0.4) : S.md === 1 ? d = V.mul(d, 0.8) : S.md === 2 && (d = V.mul(d, 0.7)), S.force = d, S.sa = g, S.fsgn = y;
   let E = V.dot(d, n);
   const R = V.dot(d, s);
-  S.md === 1 && S.forcing > 0 && v === "up" && !S.air && (E = lerp(E, -0.7 * V.len(d), S.forcing)), E < 0 && !S.air && (E *= v === "trans" ? 0.15 : S.md === 1 && S.forcing ? 1 : 0.6), v === "trans" && (d = V.mul(d, 0.6)), S.fvMax = Math.max(S.fvMax, Math.abs(R));
+  S.md === 1 && S.forcing > 0 && v === "up" && !S.air && (E = lerp(E, -0.7 * V.len(d), S.forcing)), E < 0 && !S.air && (E *= v === "trans" ? 0.15 : S.md === 1 && S.forcing ? 1 : S.push > 0.3 ? 1.25 : 0.6), v === "trans" && (d = V.mul(d, 0.6)), S.fvMax = Math.max(S.fvMax, Math.abs(R));
   const x = l > a.pu && m ? 1 : l < a.pu - 1.4 || !m ? 0 : S.p;
   S.p = damp(S.p, x, 1.8, e), S.preload = Math.max(S.preload - e * 1.3, S.trim > 0 ? S.trim : 0), v === "up" && !S.air && o.a > 7 && Math.abs(R) > 1e3 && H.L.held && H.R.held ? (S.ovr += e, S.ovr > 1 && (S.ovr = 0, crash("CATAPULTE !", "SURPUISSANCE — CHOQUE LA VOILE"))) : S.ovr = Math.max(0, S.ovr - e * 2);
   let L, D;
@@ -2562,19 +2562,19 @@ function drawHUD(e) {
     ctx.lineWidth = 1;
   }
   const b = thumbOf(frontKey());
-  (o >= 2 || S.game === "tuto") && (ctx.strokeStyle = "rgba(255,255,255,.08)", ctx.lineWidth = 1, ctx.beginPath(), ctx.moveTo(n / 2, s * 0.24), ctx.lineTo(n / 2, s * 0.95), ctx.stroke());
+  (o >= 2 && S.game !== "tuto") && (ctx.strokeStyle = "rgba(255,255,255,.08)", ctx.lineWidth = 1, ctx.beginPath(), ctx.moveTo(n / 2, s * 0.24), ctx.lineTo(n / 2, s * 0.95), ctx.stroke());
   for (const w of ["L", "R"]) {
     const A = w === "L" ? n * 0.25 : n * 0.75, M = H[w];
-    (o >= 2 || S.game === "tuto") && (ctx.strokeStyle = "rgba(24,224,255,.12)", ctx.beginPath(), ctx.moveTo(A, s * 0.14), ctx.lineTo(A, s * 0.88), ctx.moveTo(A - n * 0.18, s * 0.5), ctx.lineTo(A + n * 0.18, s * 0.5), ctx.stroke(), ctx.font = "700 9px " + a, ctx.textAlign = "center", ctx.fillStyle = "rgba(255,255,255,.42)", ctx.fillText("TENDRE ▲", A, s * 0.11)), o >= 1 && S.rig.st === "up" && (ctx.font = "700 8px " + a, ctx.textAlign = "center", ctx.fillStyle = w === b ? "rgba(24,224,255,.55)" : "rgba(255,42,138,.55)", ctx.fillText(w === b ? "◀ BRAS AVANT · MÂT ▶" : "◀ BRAS ARRIÈRE · ÉCOUTE ▶", A, s * 0.95)), M.raw && (ctx.beginPath(), ctx.arc(M.x / t, M.y / t, 28, 0, 7), ctx.strokeStyle = M.held ? "rgba(255,42,138,.9)" : "rgba(239,226,196,.8)", ctx.lineWidth = 3, ctx.stroke(), ctx.fillStyle = M.held ? "rgba(255,42,138,.16)" : "rgba(239,226,196,.14)", ctx.fill());
+    (o >= 2 && S.game !== "tuto") && (ctx.strokeStyle = "rgba(24,224,255,.12)", ctx.beginPath(), ctx.moveTo(A, s * 0.14), ctx.lineTo(A, s * 0.88), ctx.moveTo(A - n * 0.18, s * 0.5), ctx.lineTo(A + n * 0.18, s * 0.5), ctx.stroke(), ctx.font = "700 9px " + a, ctx.textAlign = "center", ctx.fillStyle = "rgba(255,255,255,.42)", ctx.fillText("TENDRE ▲", A, s * 0.11)), o >= 1 && S.game !== "tuto" && S.rig.st === "up" && (ctx.font = "700 8px " + a, ctx.textAlign = "center", ctx.fillStyle = w === b ? "rgba(24,224,255,.55)" : "rgba(255,42,138,.55)", ctx.fillText(w === b ? "◀ BRAS AVANT · MÂT ▶" : "◀ BRAS ARRIÈRE · ÉCOUTE ▶", A, s * 0.95)), M.raw && (ctx.beginPath(), ctx.arc(M.x / t, M.y / t, 28, 0, 7), ctx.strokeStyle = M.held ? "rgba(255,42,138,.9)" : "rgba(239,226,196,.8)", ctx.lineWidth = 3, ctx.stroke(), ctx.fillStyle = M.held ? "rgba(255,42,138,.16)" : "rgba(239,226,196,.14)", ctx.fill());
   }
   ctx.textAlign = "left", ctx.font = "900 25px " + a, ctx.fillStyle = "#fff", ctx.shadowColor = "#ff2a8a", ctx.shadowBlur = GLOW * 8, ctx.fillText(l.toFixed(1), 58, 26), ctx.shadowBlur = GLOW * 0, ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(24,224,255,.8)", ctx.fillText("NŒUDS", 60, 44);
-  const h = S.rig.st === "up", T = S.air ? "AIR !" : h && S.md === 1 ? "À CONTRE" : h && S.md === 2 ? "CLEW FIRST" : S.p > 0.6 ? "STRAPS" : "";
+  const h = S.rig.st === "up", T = S.air ? "AIR !" : h && (S.md === 1 || S.push > 0.4) ? "À CONTRE" : h && S.md === 2 ? "CLEW FIRST" : S.p > 0.6 ? "STRAPS" : "";
   if (T && (ctx.fillStyle = "#efe2c4", ctx.fillText(T, 104, 44)), ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(143,207,174,.75)", ctx.fillText("💰 " + Math.round(SAVE.cash || 0), 60, 56), S.ovr > 0.15) ctx.fillStyle = "#d9576a", ctx.font = "900 11px " + a, ctx.fillText("SURPUISSANCE — CHOQUE !", 60, 66);
   else if (o >= 2) {
     const w = Math.hypot(S.wind[0], S.wind[2]) * 1.944, A = V.len(S.va) * 1.944;
     ctx.fillStyle = "rgba(255,255,255,.8)", ctx.font = "700 9px " + a, ctx.fillText("VENT " + w.toFixed(0) + " · APPARENT " + A.toFixed(0) + " nds", 60, 66), ctx.fillText("VOILE " + Math.round(S.rig.th * 57.3) + "° · " + Math.round(FPSV) + " IPS", 60, 79);
   }
-  if (o >= 1) {
+  if (o >= 1 && S.game !== "tuto") {
     const w = Math.min(210, n * 0.26);
     ctx.fillStyle = "rgba(18,16,30,.35)", ctx.fillRect(f - w / 2, 6, w, 26), ctx.save(), ctx.beginPath(), ctx.rect(f - w / 2, 6, w, 26), ctx.clip();
     for (let N = -90; N <= 450; N += 15) {
@@ -2589,7 +2589,7 @@ function drawHUD(e) {
     const O = S.twa * 57.3;
     ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(255,255,255," + (o >= 2 ? 0.7 : 0.45) + ")", ctx.fillText((O < 40 ? "FACE AU VENT" : O < 70 ? "PRÈS" : O < 110 ? "TRAVERS" : O < 150 ? "LARGUE" : "VENT ARRIÈRE") + " · " + Math.round(O) + "°", f, 62);
   }
-  const d = Math.min(52, s * 0.15), g = n - d - 12, y = d + 12, v = d / 210, m = (w, A) => {
+  const d = Math.min(52, s * 0.15), g = S.game === "tuto" ? -999 : n - d - 12, y = d + 12, v = d / 210, m = (w, A) => {
     const M = w - u, k = A - p;
     return [g + (M * r[0] + k * r[2]) * v, y - (M * i[0] + k * i[2]) * v];
   };
@@ -2725,7 +2725,7 @@ function drawHUD(e) {
     const w = stage() ? stage().goal : 0;
     S.count > 0 ? L(Math.ceil(S.count), "ÉCHAUFFEMENT — LE CHRONO DÉMARRE À ZÉRO") : ST.t <= 15 ? (ctx.globalAlpha = 0.85, L(Math.ceil(ST.t), ""), ctx.globalAlpha = 1) : (ctx.font = "900 22px " + a, ctx.fillStyle = "#efe2c4", ctx.shadowColor = "#ff2a8a", ctx.shadowBlur = GLOW * 10, ctx.fillText(Math.round(ST.score) + " PTS", f, 84), ctx.shadowBlur = GLOW * 0, ctx.font = "700 10px " + a, ctx.fillStyle = ST.t < 10 ? "#d9576a" : "#18e0ff", ctx.fillText("TEMPS " + fmt(ST.t).slice(0, 4) + (RIV.on ? "   ·   BATS " + RIV.name : w ? "   ·   OBJECTIF " + w : "") + (ST.combo > 1 ? "   ·   COMBO ×" + ST.combo : ""), f, 104), ST.combo > 1 && (ctx.fillStyle = "rgba(239,226,196,.8)", ctx.fillRect(f - 50, 112, 100 * clamp(ST.comboT / 7, 0, 1), 3)), ST.contT > 0 && (ctx.font = "700 13px " + a, ctx.fillStyle = "#efe2c4", ctx.fillText(ST.cont + " …", f, 128)));
   }
-  if (S.game === "tuto" && TUT.i < TSTEPS.length && !TEACH.on) {
+  if (S.game === "tuto" && TUT.i < TSTEPS.length && !TEACH.on && !window.T2HIDE) {
     const w = TSTEPS[TUT.i];
     if (TUT.pr > 0) ctx.font = "700 10px " + a, ctx.fillStyle = "rgba(255,255,255,.75)", ctx.fillText("ÉTAPE SUIVANTE · " + Math.ceil(TUT.pr), f, 118), ctx.fillStyle = "rgba(24,224,255,.7)", ctx.fillRect(f - 40, 126, 80 * (1 - TUT.pr / TUT_PRACT), 2);
     else {
@@ -3679,7 +3679,7 @@ function assistTh(e) {
   return optTh(e);
 }
 function ghostThumbs(e, t, n, s) {
-  if (!CFG.ghostT || S.mode !== "play" || S.rig.st !== "up" || S.air || S.count > 0 || S.freeze) return;
+  if (!CFG.ghostT || S.game === "tuto" || S.push > 0.2 || S.mode !== "play" || S.rig.st !== "up" || S.air || S.count > 0 || S.freeze) return;
   const o = S.md || 0, a = optTh(o);
   let i = 0.5, r = 9;
   for (let E = 0; E <= 1.001; E += 0.05) {

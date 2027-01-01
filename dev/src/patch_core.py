@@ -1,0 +1,65 @@
+g=open('/home/claude/rd/gp.js').read()
+def R(a,b,n=1):
+    global g
+    c=g.count(a)
+    if c!=n: raise Exception((a[:70],c))
+    g=g.replace(a,b)
+R('"3 VIES · CHECKPOINTS AU 1/3 ET AUX 2/3 · ARRIVE AU BOUT"','PARC.lives + " VIES · CHECKPOINT TOUTES LES 2 PORTES · ARRIVE AU BOUT"')
+R('Tu as 3 vies et 2 checkpoints.','Tu as 5 vies et un checkpoint toutes les 2 portes.')
+R('Math.max(0, 3 - PARC.lives)','Math.max(0, 5 - PARC.lives)')
+R('PARC.lives = Math.max(PARC.lives, 4)','PARC.lives = 6')
+R('"VEX MÈNE"','RIV.name + " MÈNE"')
+g=g.replace('Roxy « VIPER » Valentine','Vanessa « VIPER » Valentine')
+R('{ n: "ROXY", sk: 0.5','{ n: "SPLASH", sk: 0.5')
+R('parc: "💀" }, stage','parc: "💀", sky: "☁", tsu: "🌊" }, stage')
+R('n = i ? t.boss ? "CHAMPION DU MONDE !"','n = i ? t.boss ? t.rname ? t.rname + " EST BATTUE !" : "CHAMPION DU MONDE !"')
+R('  if (PARC.over) return;\n  if (PARC.lives--','  if (PARC.over || !LVL.chan) return;\n  if (PARC.lives--')
+R('  show("#pause", 0), resetRun(), S.mode = "play", gameUI();\n}, $("#bAgain")','  show("#pause", 0), start();\n}, $("#bAgain")')
+R('  show("#finish", 0), resetRun(), S.mode = "play", gameUI();\n}','  show("#finish", 0), start();\n}')
+# ---- ambiances
+R('look = () => S.stormFx ? STORMLOOK : LVL;','look = () => S.stormFx ? STORMLOOK : window.AMBLOOK || LVL;')
+# ---- eau : reflet du ciel, paillettes, luminosité d'ambiance
+R('uniform float uAlpha,uEmis,uWater,uCap,uTime,uAmp;','uniform float uAlpha,uEmis,uWater,uCap,uTime,uAmp,uLum;uniform vec3 uRefl;')
+R(' vec3 c=base*(amb+sunc*dif*.85);',' vec3 c=base*(amb+sunc*dif*.85)*uLum;')
+R('c=mix(uWc0,uWc1,h)*(.75+.5*dif);','c=mix(uWc0,uWc1,h)*(.75+.5*dif)*mix(1.,uLum,.5);')
+R('c=mix(c,uFog*vec3(1.,.8,1.),fr*.5);','c=mix(c,mix(uFog*vec3(1.,.8,1.),uRefl,smoothstep(0.,.4,r.y)),fr*.58);')
+R('c+=vec3(1.,.75,.6)*pow(max(dot(r,uSun),0.),70.)*.7;','''float rs=max(dot(r,uSun),0.);c+=vec3(1.,.75,.6)*pow(rs,70.)*.7;
+  if(d<170.&&rs>.6){vec2 gp=vWP.xz*1.6;vec2 gc=floor(gp);float gh=hash(gc+floor(uTime*5.+hash(gc)*9.));vec2 gf=abs(fract(gp)-.5);c+=vec3(1.,.86,.72)*step(.9,gh)*step(gf.x+gf.y*2.2,.38)*pow(rs,9.)*.85*(1.-smoothstep(70.,170.,d));}''')
+R('gl.uniform2f(U.uFogR, t.fogR[0], t.fogR[1]), (!window.DBG','gl.uniform2f(U.uFogR, t.fogR[0], t.fogR[1]), gl.uniform1f(U.uLum, t.lum || 1), gl.uniform3fv(U.uRefl, t.skyC[1]), (!window.DBG')
+R(' c=mix(c,base,uEmis);',' if(uWater<.5&&uLum<.95){float sx=max(base.r,max(base.g,base.b))-min(base.r,min(base.g,base.b));c=mix(c,base*1.1,smoothstep(.42,.62,sx)*(1.-uLum)*2.2);}\n c=mix(c,base,uEmis);')
+# ---- ciel : nuages striés, étoiles scintillantes, aurore, étoiles filantes
+R('precision highp float;\nin vec2 vUV;uniform vec3 uR,uU,uF,uSun,uZ,uMd,uPk,uHz;uniform vec2 uTan;out vec4 o;\nvoid main(){','''precision highp float;
+in vec2 vUV;uniform vec3 uR,uU,uF,uSun,uZ,uMd,uPk,uHz;uniform vec2 uTan;uniform float uT,uNt,uCl;out vec4 o;
+float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+void main(){''')
+R(' if(e>.12){vec3 q=floor(d*170.);',''' if(uCl>0.&&e>.015&&e<.7){vec2 q=d.xz/(e+.1);q=vec2(q.x*.55+uT*.012,q.y*1.5);float n=vn(q)*.55+vn(q*2.3+7.)*.3+vn(q*5.1+3.)*.15;
+  float cl=smoothstep(.5,.74,n)*smoothstep(.015,.1,e)*(1.-smoothstep(.3,.68,e))*uCl;float lit=.5+.5*exp(-sd*1.6);vec3 cc=mix(uMd*1.15,mix(uPk,uHz,.55),lit*(1.-smoothstep(.05,.42,e)*.6));c=mix(c,cc,cl*.5);}
+ if(uNt>0.&&e>.05){float an=atan(d.x,d.z);float w=vn(vec2(an*2.2+uT*.05,uT*.06))*.26+vn(vec2(an*6.-uT*.09,3.))*.07;float y=e-.16-w;float band=smoothstep(0.,.015,y)*exp(-y*7.);
+  float ray=.55+.45*vn(vec2(an*46.+uT*.5,uT*.25));c+=mix(vec3(.1,.95,.72),vec3(.85,.16,.75),clamp(y*4.,0.,1.))*band*ray*.42*uNt;
+  float k=floor(uT/5.);float ph=fract(uT/5.)*6.;if(ph<1.){float a0=h1(vec2(k,1.))*6.28;vec3 s0=normalize(vec3(cos(a0),.55+.3*h1(vec2(k,2.)),sin(a0)));vec3 dr=normalize(vec3(-sin(a0),-.35,cos(a0)));vec3 hp=normalize(s0+dr*ph*.5);vec3 dl=d-hp;float al=-dot(dl,dr);float pr=length(dl+dr*al);c+=vec3(1.,.95,1.)*step(0.,al)*exp(-al*14.)*exp(-pr*420.)*sin(ph*3.14);}}
+ if(e>.12){vec3 q=floor(d*170.);''')
+R('min(1.,(e-.12)*3.);}\n o=vec4(c,1.);','min(1.,(e-.12)*3.)*(.65+.35*sin(uT*3.+h*900.))*(1.+uNt*.8);}\n o=vec4(c,1.);')
+R('gl.uniform3fv(SU.uHz, t.skyC[3]);','gl.uniform3fv(SU.uHz, t.skyC[3]), gl.uniform1f(SU.uT, a % 3600), gl.uniform1f(SU.uNt, t.aur || 0), gl.uniform1f(SU.uCl, CFG.q === 1 ? 0 : 1);')
+# ---- embruns : gouttes étirées dans leur mouvement au lieu de gros carrés
+R('''    const k = (1 - M.t / M.life) * 0.85, O = V.mul(g, M.s), N = V.mul(y, M.s);
+    pbQuad(V.sub(V.sub(M.p, O), N), V.sub(V.add(M.p, O), N), V.add(V.add(M.p, O), N), V.add(V.sub(M.p, O), N), k);''','''    const k = (1 - M.t / M.life) * 0.8, sp = V.len(M.v) || 1, dr = V.mul(M.v, 1 / sp), O = V.mul(V.norm(V.cross(dr, V.sub(M.p, r))), M.s * 0.55), N = V.mul(dr, M.s * (0.9 + sp * 0.16));
+    pbQuad(V.sub(M.p, N), V.add(M.p, O), V.add(M.p, N), V.sub(M.p, O), k);''')
+R('S.spray.length > 130 && S.spray.splice(0, S.spray.length - 130)','S.spray.length > 240 && S.spray.splice(0, S.spray.length - 240)')
+R('Math.random() < t * e * 1.8 && spawnSpray(1, false)','Math.random() < t * e * 2.4 && spawnSpray(QP > 0.6 ? 2 : 1, false)')
+# ---- difficulté
+R('c.sk *= a * 0.72;','c.sk *= a * 0.72 * [0.88, 1, 1.16][CFG.diff == null ? 1 : CFG.diff];')
+R('target: e.rival,','target: Math.round(e.rival * [0.7, 1, 1.5][CFG.diff == null ? 1 : CFG.diff]),')
+# ---- v9.1 : voile à contre en poussant (pouce voile en haut + pouce mât en bas), sans tourner autour
+R('u = sheetTh(f, T), CFG.assist && !S.sim && S.asT > 0 && (u = assistTh(f)),','u = sheetTh(f, T), CFG.assist && !S.sim && S.asT > 0 && (u = assistTh(f)), S.push = 0, f === 0 && !S.air && !S.sim && (() => { const L = clamp(Math.abs(luffTheta()), 0.5, 1.75), z = S.bwEasy ? [0.5, 0.72] : [0.64, 0.86]; S.bwEasy && (u = Math.max(u, lerp(u, L, clamp((c.r - 0.84) / 0.1, 0, 1)))), S.push = clamp((c.r - r.r - z[0]) / (z[1] - z[0]), 0, 1) * clamp((c.r - 0.7) / 0.12, 0, 1), u = Math.min(2.45, lerp(u, L + 0.75, S.push)); })(),')
+R('S.md === 1 && S.forcing ? 1 : 0.6)','S.md === 1 && S.forcing ? 1 : S.push > 0.3 ? 1.25 : 0.6)')
+R('const t = S.rig;\n  hmapUpdate();','const t = S.rig;\n  t.st !== "up" && (S.push = 0), hmapUpdate();')
+R('h && S.md === 1 ? "À CONTRE"','h && (S.md === 1 || S.push > 0.4) ? "À CONTRE"')
+# ---- v9.1 : écran du tuto épuré
+R('const d = Math.min(52, s * 0.15), g = n - d - 12,','const d = Math.min(52, s * 0.15), g = S.game === "tuto" ? -999 : n - d - 12,')
+g=g.replace('(o >= 2 || S.game === "tuto")','(o >= 2 && S.game !== "tuto")')
+R('o >= 1 && S.rig.st === "up" && (ctx.font = "700 8px "','o >= 1 && S.game !== "tuto" && S.rig.st === "up" && (ctx.font = "700 8px "')
+R('if (!CFG.ghostT || S.mode !== "play"','if (!CFG.ghostT || S.game === "tuto" || S.push > 0.2 || S.mode !== "play"')
+R('  if (o >= 1) {\n    const w = Math.min(210, n * 0.26);','  if (o >= 1 && S.game !== "tuto") {\n    const w = Math.min(210, n * 0.26);')
+R('if (S.game === "tuto" && TUT.i < TSTEPS.length && !TEACH.on) {','if (S.game === "tuto" && TUT.i < TSTEPS.length && !TEACH.on && !window.T2HIDE) {')
+open('game.src.js','w').write(g)

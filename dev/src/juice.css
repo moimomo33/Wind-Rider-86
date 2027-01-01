@@ -16,3 +16,5 @@
 #misCard .mc-cash{font-size:22px;font-weight:900;color:#ffd23a;margin:4px 0 12px}
 @keyframes mcpop{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
 #gl.t2vhs{filter:sepia(.35) saturate(.75) contrast(1.15) hue-rotate(-12deg) brightness(.95);transition:filter .3s}#gl{transition:filter .3s}
+
+#misCard .mbig{display:block;margin:6px auto 0;text-align:center}
