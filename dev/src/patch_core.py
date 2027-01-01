@@ -62,4 +62,12 @@ R('o >= 1 && S.rig.st === "up" && (ctx.font = "700 8px "','o >= 1 && S.game !== 
 R('if (!CFG.ghostT || S.mode !== "play"','if (!CFG.ghostT || S.game === "tuto" || S.push > 0.2 || S.mode !== "play"')
 R('  if (o >= 1) {\n    const w = Math.min(210, n * 0.26);','  if (o >= 1 && S.game !== "tuto") {\n    const w = Math.min(210, n * 0.26);')
 R('if (S.game === "tuto" && TUT.i < TSTEPS.length && !TEACH.on) {','if (S.game === "tuto" && TUT.i < TSTEPS.length && !TEACH.on && !window.T2HIDE) {')
+# ---- v9.2 : la régate est maintenant la 2e étape
+R('e && e.i === 1 ? 18','e && e.i === 2 ? 18')
+# ---- v9.2 : Miami « eau libre » pour le tuto (mêmes décors de côte, aucun obstacle au large)
+R('[[-200, 150, 26, 9], [150, 170, 22, 8], [-250, -90, 26, 9], [215, -60, 22, 7]].forEach','(t.open ? [] : [[-200, 150, 26, 9], [150, 170, 22, 8], [-250, -90, 26, 9], [215, -60, 22, 7]]).forEach')
+R('[[-90, 95, 0.4, "yacht"], [95, 55, 1.2, "yacht"]','(t.open ? [] : [[-90, 95, 0.4, "yacht"], [95, 55, 1.2, "yacht"]')
+R('[200, 100, 0.8, "yacht"]].forEach','[200, 100, 0.8, "yacht"]]).forEach')
+R('[[-100, -30, 5, 3], [100, -20, 6, 3.5]','(t.open ? [] : [[-100, -30, 5, 3], [100, -20, 6, 3.5]')
+R('[-10, -95, 4, 2.5]].forEach','[-10, -95, 4, 2.5]]).forEach')
 open('game.src.js','w').write(g)

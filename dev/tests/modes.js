@@ -1,5 +1,5 @@
 const {open}=require('./lib');const bot=require('./bot');
-(async()=>{const {b,p,errs}=await open();await p.evaluate(()=>{SAVE.intro=1;SAVE.career=CAREER.length;});
+(async()=>{const {b,p,errs}=await open();await p.evaluate(()=>{SAVE.intro=1;window.NOBRIEF=1;SAVE.career=CAREER.length;});
  await p.mouse.click(400,200);await p.waitForTimeout(800);await p.evaluate(()=>{if(CINE.on&&CINE.skip)CINE.skip();});await p.evaluate(bot);
  await p.evaluate(()=>{window._r=render;render=()=>{};drawHUD=()=>{};CFG.mus=0;CFG.all=1;});
  console.log(await p.evaluate(()=>MODES.map(m=>m[0]).join()+' | '+LEVELS.map((l,i)=>i+l.id+(l.only?'('+l.only+')':'')).join()));

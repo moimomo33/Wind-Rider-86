@@ -1,6 +1,6 @@
 const {open}=require('./lib');const bot=require('./bot');
 (async()=>{const {b,p,errs}=await open();const ok=(n,c,x='')=>console.log((c?'✅':'❌')+' '+n+' '+x);
- await p.evaluate(()=>{SAVE.intro=1;SAVE.vids={crash:1,visite:1,lecon1:1,lecon2:1,lecon3:1,vex:1,retour:1};});await p.mouse.click(400,200);await p.waitForTimeout(700);await p.evaluate(()=>{if(CINE.on&&CINE.skip)CINE.skip();});await p.evaluate(bot);
+ await p.evaluate(()=>{SAVE.intro=1;window.NOBRIEF=1;SAVE.vids={crash:1,visite:1,lecon1:1,lecon2:1,lecon3:1,vex:1,retour:1};});await p.mouse.click(400,200);await p.waitForTimeout(700);await p.evaluate(()=>{if(CINE.on&&CINE.skip)CINE.skip();});await p.evaluate(bot);
  await p.evaluate(()=>{window._r=render;render=()=>{};CFG.mus=0;});
  const ev=f=>p.evaluate(f);
  // cassettes : présentes, atteignables, ramassables sur chaque spot

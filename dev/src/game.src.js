@@ -705,13 +705,13 @@ function skyOnL(e, t, n, s) {
 }
 const LEVELS = [{ id: "miami", name: "MIAMI", seed: 3, wf: [0, 1], sun: [0.25, 0.09, -1], zone: 300, sky: ["#0f0526", "#57126f", "#ff408f", "#ff8c52"], water: ["#170a3d", "#422185", "#ff29b3"], fog: [1, 0.55, 0.34], fogR: [70, 340], waves: [[0, 46, 0.26, 0, 1], [0.35, 27, 0.14, 1.3, 1], [-0.5, 15, 0.09, 2.1, 0], [1.2, 8, 0.04, 4, 0]], beach: { n: [0, 1], off: -250, gain: 1.3, D: [100, 35, 12] }, caps: [], var: { a: 0.1, b: 0.14 }, vents: [], marks: [[50, 78], [-60, 0], [60, -80], [-120, 120], [150, 40], [-200, -30]], mobs: [{ cx: 110, cz: 95, r: 34, w: 0.3, ph: 0 }, { cx: -110, cz: -185, r: 26, w: -0.36, ph: 2 }], start: { pos: [20, 0, -10], yaw: Math.PI / 2 }, course: [[-40, 150], [-170, 60], [-150, -120], [40, -150], [20, -10]], build() {
   const e = new GB(), t = this, n = rng(5);
-  [[-200, 150, 26, 9], [150, 170, 22, 8], [-250, -90, 26, 9], [215, -60, 22, 7]].forEach(([s, o, a, i], r) => {
+  (t.open ? [] : [[-200, 150, 26, 9], [150, 170, 22, 8], [-250, -90, 26, 9], [215, -60, 22, 7]]).forEach(([s, o, a, i], r) => {
     mIsle(e, s, o, a, i, 3 + r * 8, "isle"), t.caps.push([s, o, s, o, a * 0.93, i]);
     for (let c = 0; c < 2 + r % 3; c++) {
       const l = c * 2.1 + r;
       mPalm(e, s + Math.cos(l) * a * 0.25, i * 0.7, o + Math.sin(l) * a * 0.25, 7 + (r * 7 + c * 3) % 5, c % 2 ? 0.25 : -0.2);
     }
-  }), [[-90, 95, 0.4, "yacht"], [95, 55, 1.2, "yacht"], [-60, -40, 2.2, "speed"], [125, -125, 0.2, "yacht"], [60, 150, 2.8, "speed"], [-235, 10, 1.7, "yacht"], [-30, -205, 1.57, "speed"], [200, 100, 0.8, "yacht"]].forEach((s) => t.caps.push(mBoat(e, ...s))), [[-100, -30, 5, 3], [100, -20, 6, 3.5], [-20, 205, 6, 3], [240, 60, 7, 4], [-10, -95, 4, 2.5]].forEach(([s, o, a, i], r) => {
+  }), (t.open ? [] : [[-90, 95, 0.4, "yacht"], [95, 55, 1.2, "yacht"], [-60, -40, 2.2, "speed"], [125, -125, 0.2, "yacht"], [60, 150, 2.8, "speed"], [-235, 10, 1.7, "yacht"], [-30, -205, 1.57, "speed"], [200, 100, 0.8, "yacht"]]).forEach((s) => t.caps.push(mBoat(e, ...s))), (t.open ? [] : [[-100, -30, 5, 3], [100, -20, 6, 3.5], [-20, 205, 6, 3], [240, 60, 7, 4], [-10, -95, 4, 2.5]]).forEach(([s, o, a, i], r) => {
     mIsle(e, s, o, a, i, 90 + r, "rock"), t.caps.push([s, o, s, o, a * 0.95, i]);
   }), mBeach(e, t.beach, { seed: 9, len: 1300, step: 70, rows: [[26, -3.2], [2, -0.4], [-16, 1.3, 6], [-55, 2.6, 10], [-120, 5, 20], [-320, 9, 60], [-900, 14, 80]], cols: [["#c98a5e", "#c08157"], ["#ffc98a", "#ffbb7a"], ["#ffb067", "#ffa25e"], ["#2a0d44", "#22093a"], ["#1b0730", "#220a38"], ["#160528", "#1b0730"]] });
   for (let s = -850; s <= 850; s += 30 + n() * 26) {
@@ -1958,7 +1958,7 @@ function styleReset() {
 }
 function raceCnt() {
   const e = S.camp;
-  return e && e.i === 1 ? 18 : e ? 26 : 22;
+  return e && e.i === 2 ? 18 : e ? 26 : 22;
 }
 function styleBonus(e, t) {
   !(S.game === "race" && RACE.started || S.game === "chrono" && S.count <= 0) || S.mode !== "play" || (S.raceT = Math.max(0, S.raceT - e), S.bonusT = (S.bonusT || 0) + e, t && pop(t + "  −" + e.toFixed(1) + " s", true));

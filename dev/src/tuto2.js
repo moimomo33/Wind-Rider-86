@@ -83,7 +83,7 @@ tutDone=function(){if(TEACH.on)teachEnd(false);const st0=TSTEPS[TUT.i];if(st0&&s
   /* dans la première mission, la planche répond plus vite : on sent tout de suite ce que fait la voile */
   if(st.lock&&!S.air&&S.rig.st==='up'){const F=[Math.sin(S.yaw),Math.cos(S.yaw)],v=t2Fwd(),pu=S.push||0,sa=S.sa||0,k=1+(T2.ease||0);let a=0;if(pu>.15){if(v>-2.6)a=-(1.5+(v>0?2.6:0))*pu*k;}else if(sa<.13){a=-v*.95;}else if(sa<.62&&v<6.5)a=(v<0?2.4:.9)*k;S.vel[0]+=F[0]*a*dt;S.vel[2]+=F[1]*a*dt;}}};}
 /* ---------- l'île de Roxy ---------- */
-function t2IslPlace(){const sd=Math.sign(t2Twa())||1;S.yaw=t2Up()+sd*1.5708;const p=S.pos,F=[Math.sin(S.yaw),Math.cos(S.yaw)];T2.isl={x:p[0]-F[0]*17,z:p[2]-F[1]*17,r:11};T2.home={pos:p.slice(),yaw:S.yaw};T2.homeSide=sd;}
+function t2IslPlace(){const sd=Math.sign(t2Twa())||1;S.yaw=t2Up()+sd*1.5708;const p=S.pos,F=[Math.sin(S.yaw),Math.cos(S.yaw)];const wl=Math.hypot(S.wind[0],S.wind[2])||1,u=[-S.wind[0]/wl,-S.wind[2]/wl];T2.isl={x:p[0]-F[0]*110-u[0]*70,z:p[2]-F[1]*110-u[1]*70,r:11};T2.home={pos:p.slice(),yaw:S.yaw};T2.homeSide=sd;}
 /* chaque petit niveau repart du même endroit dégagé, au travers, dos à l'île */
 function t2Respawn(still){if(!T2.home)return;if(S.md===1)S.bwHold=false;const sd=T2.homeSide;S.pos=T2.home.pos.slice();S.yaw=t2Up()+sd*1.5708;const v=still?0:5;S.vel=[Math.sin(S.yaw)*v,0,Math.cos(S.yaw)*v];if(still){S.u=0;S.p=0;}if(S.rig.st==='up'&&S.side!==sd){S.bwHold=false;flipSail();}
  try{if(S.cam){S.cam.eye=V.add(S.pos,[-Math.sin(S.yaw)*8,4,-Math.cos(S.yaw)*8]);S.cam.tgt=V.add(S.pos,[0,1,0]);}}catch(e){}T2.lockI=-1;}
@@ -91,8 +91,8 @@ function t2IslPhys(){if(S.game!=='tuto'||!T2.isl||S.mode!=='play')return;const I
 function t2IslDraw(T){const I=T2.isl;if(!I||S.game!=='tuto')return;
  for(let k=0;k<3;k++){const r=I.r*(1-k*.28),h=.35+k*.35;draw(BOX,basisM([r*1.6,0,0],[0,h,0],[0,0,r*1.6],[I.x,-.3+k*.25,I.z-r*.8]),hx(k?'#f0d6a0':'#d9b483'),1,.35);}
  for(const[a,h]of[[.6,5.5],[2.4,4.6]]){const b=[I.x+Math.cos(a)*3,.6,I.z+Math.sin(a)*3],t=[b[0]+.5,b[1]+h,b[2]];seg(b,t,.22,.16,hx('#7a5230'));for(let i=0;i<6;i++){const q=i/6*6.283+a;seg(t,[t[0]+Math.cos(q)*2.2,t[1]-.8,t[2]+Math.sin(q)*2.2],.3,.04,hx('#3f9f5a'));}}
- const c=[I.x-2,1.75,I.z+1],wave=Math.sin(T*6)*.5;seg(c,[c[0],c[1]+.85,c[2]],.13,.17,hx('#18e0ff'),1,.2);seg([c[0]-.12,c[1]-.85,c[2]],[c[0]-.1,c[1],c[2]],.08,.1,hx('#c98a5a'));seg([c[0]+.12,c[1]-.85,c[2]],[c[0]+.1,c[1],c[2]],.08,.1,hx('#c98a5a'));
- draw(BOX,basisM([.34,0,0],[0,.6,0],[0,0,.12],[c[0],c[1]+.95,c[2]-.2]),hx('#ff2a8a'),1,.3);draw(BOX,basisM([.28,0,0],[0,.3,0],[0,0,.28],[c[0],c[1]+1.03,c[2]-.14]),hx('#c98a5a'),1,.1);seg([c[0]+.2,c[1]+.75,c[2]],[c[0]+.45,c[1]+1.25,c[2]+wave*.4],.06,.07,hx('#c98a5a'));seg([c[0]-.2,c[1]+.75,c[2]],[c[0]-.35,c[1]+.25,c[2]],.06,.07,hx('#c98a5a'));
+ if(!ROX.on){const c=[I.x-2,1.75,I.z+1],wave=Math.sin(T*6)*.5;seg(c,[c[0],c[1]+.85,c[2]],.13,.17,hx('#18e0ff'),1,.2);seg([c[0]-.12,c[1]-.85,c[2]],[c[0]-.1,c[1],c[2]],.08,.1,hx('#c98a5a'));seg([c[0]+.12,c[1]-.85,c[2]],[c[0]+.1,c[1],c[2]],.08,.1,hx('#c98a5a'));
+ draw(BOX,basisM([.34,0,0],[0,.6,0],[0,0,.12],[c[0],c[1]+.95,c[2]-.2]),hx('#ff2a8a'),1,.3);draw(BOX,basisM([.28,0,0],[0,.3,0],[0,0,.28],[c[0],c[1]+1.03,c[2]-.14]),hx('#c98a5a'),1,.1);seg([c[0]+.2,c[1]+.75,c[2]],[c[0]+.45,c[1]+1.25,c[2]+wave*.4],.06,.07,hx('#c98a5a'));seg([c[0]-.2,c[1]+.75,c[2]],[c[0]-.35,c[1]+.25,c[2]],.06,.07,hx('#c98a5a'));}
  skyRing(I.x,.05,I.z,I.r+2+Math.sin(T*2)*.3,hx('#efe2c4'),.5,T*.3);
  if(T2.bonus)skyRing(I.x,.1,I.z,I.r+3.5,hx('#ffd23a'),.6+.3*Math.sin(T*5),T);}
 /* ---------- caméra vue du ciel ---------- */
@@ -119,7 +119,7 @@ function t2Arrow(a,b,w,col){seg(a,b,w,w,col,.95,1);const d=V.norm(V.sub(b,a)),s=
 function t2Arc(c,R,a0,dir,mag,col,y){const span=.35+mag*1.9;let prev=null;const w=.12+mag*.1;for(let i=0;i<=12;i++){const a=a0+dir*span*(i/12-.5),p=[c[0]+Math.sin(a)*R,y,c[2]+Math.cos(a)*R];if(prev)seg(prev,p,w,w,col,.95,1);prev=p;}
  const aE=a0+dir*span*.5,pE=[c[0]+Math.sin(aE)*R,y,c[2]+Math.cos(aE)*R],tg=[Math.cos(aE)*dir,0,-Math.sin(aE)*dir];t2Arrow(V.madd(pE,tg,-.9),V.madd(pE,tg,.25),w*1.25,col);}
 function t2Torque(){const m=S.force?Math.hypot(S.force[0],S.force[2]):0,ph=S.rig.phi||0;return{dir:Math.sign(ph)*(t2Twa()>=0?1:-1),mag:clamp(Math.abs(ph)/.42,0,1)*clamp(m/110,0,1)};}
-function t2Viz(T){const st=S.game==='tuto'&&TSTEPS[TUT.i];const lvl=st?(st.viz||0):0;if(!lvl||lvl===3||!S.G||S.rig.st!=='up')return;const G=S.G,y=1.15;
+function t2Viz(T){const st=S.game==='tuto'&&TSTEPS[TUT.i];const lvl=st&&!T2.bonus?(st.viz||0):0;if(!lvl||lvl===3||!S.G||S.rig.st!=='up')return;const G=S.G,y=1.15;
  const cg=[S.pos[0],y,S.pos[2]],Fh=[Math.sin(S.yaw),0,Math.cos(S.yaw)];
  if(lvl===1){/* vitesse : une seule flèche dans l'axe de la planche, longueur = vitesse */
   const v=t2Fwd(),L=clamp(Math.abs(v)*.55,0,7);if(L>.12){const s=Math.sign(v);t2Arrow(V.madd(cg,Fh,s*.5),V.madd(cg,Fh,s*(.5+L)),.3,hx(v>=0?'#ffd23a':'#ff8a3a'));}return;}
@@ -168,8 +168,6 @@ const T2TH={};
   if(p0&&p1){let dx=p1[0]-p0[0],dy=p1[1]-p0[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const cx=w*.075,cy=h*.36,L=26;ctx.save();ctx.translate(cx,cy);ctx.fillStyle='rgba(10,4,24,.5)';ctx.beginPath();ctx.arc(0,0,36,0,7);ctx.fill();ctx.strokeStyle='#dff6ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-dx*L,-dy*L);ctx.lineTo(dx*L,dy*L);ctx.stroke();
    ctx.fillStyle='#dff6ff';ctx.beginPath();ctx.moveTo(dx*(L+8),dy*(L+8));ctx.lineTo(dx*L-dy*9,dy*L+dx*9);ctx.lineTo(dx*L+dy*9,dy*L-dx*9);ctx.fill();ctx.font='900 9px '+OR;ctx.textAlign='center';ctx.fillText('🌬 VENT',0,48);ctx.restore();}
   if(T2.isl){const q=mpProj([T2.isl.x,3,T2.isl.z],w,h);if(q&&q[0]>0&&q[0]<w&&q[1]>0&&q[1]<h){ctx.font='18px sans-serif';ctx.textAlign='center';ctx.fillText('🏝',q[0],q[1]);ctx.font='900 8px '+OR;ctx.fillStyle='#efe2c4';ctx.fillText('ROXY · '+Math.round(t2Isl())+' M',q[0],q[1]+12);}}}
- if(T2.bonus){const B=T2.bonus;ctx.textAlign='center';ctx.font='900 16px '+OR;ctx.lineWidth=5;ctx.strokeStyle='rgba(18,4,31,.8)';const t='🏝 RENTRE À L\'ÎLE, ROXY T\'ATTEND !';ctx.strokeText(t,w/2,h*.2);ctx.fillStyle='#ffd23a';ctx.fillText(t,w/2,h*.2);
-  ctx.font='900 22px '+OR;ctx.fillStyle=B.t<8?'#ff3b4a':'#fff';ctx.fillText(Math.ceil(B.t)+' s',w/2,h*.2+26);ctx.font='700 10px '+OR;ctx.fillStyle='#efe2c4';ctx.fillText('🏝 '+Math.round(Math.max(0,t2Isl()-T2.isl.r-3.5))+' M',w/2,h*.2+42);}
  ctx.restore();};}
 /* ---------- missions ---------- */
 const MISSIONS=[
@@ -177,27 +175,22 @@ const MISSIONS=[
  {n:'TOURNER',ic:'🧭',who:'ROXY',s:'Pas de gouvernail ici ! Penche la voile d\'un côté, et la planche tourne.',steps:[5,6],rew:70,goal:'glisse tes deux pouces ⬅ ➡'},
  {n:'LE TÉLÉPHONE',ic:'📱',who:'ROXY',s:'Quand tu vas vite, ton téléphone devient un volant.',steps:[7,8],rew:80,goal:'prends de la vitesse, puis penche'},
  {n:'LE GRAND SAUT',ic:'🚀',who:'ROXY',s:'Bon, assez travaillé. Tu vois ce tremplin ? Fonce.',steps:[9],rew:100,goal:'à fond, tout droit !'},
- {n:'DEMI-TOUR',ic:'↩',who:'ROXY',s:'Dernier truc : savoir revenir. Après ça, Vex n\'a qu\'à bien se tenir.',steps:[10],rew:120,goal:'tourne jusqu\'à repartir de l\'autre côté'}];
+ {n:'DEMI-TOUR',ic:'↩',who:'ROXY',s:'Dernier truc : savoir revenir. Après ça, Vex n\'a qu\'à bien se tenir.',steps:[10],rew:120,goal:'tourne jusqu\'à repartir de l\'autre côté'},
+ {n:'COURSE CONTRE ROXY',ic:'🏁',who:'ROXY',s:'Allez, montre-moi ce que tu vaux. Deux bouées, et le premier sur l\'île a gagné !',steps:[],rew:0,goal:'suis les anneaux dorés'}];
 const MS={card:false,m:0};
 function misOf(i){return MISSIONS.findIndex(m=>m.steps.includes(i));}
 function misCard(kind,m,onGo,extra){MS.card=true;S.freeze=true;let c=$('#misCard');if(!c){c=document.createElement('div');c.id='misCard';document.body.appendChild(c);}
  const M=MISSIONS[m],dots=MISSIONS.map((x,i)=>'<i class="'+(i<m+(kind==='done'?1:0)?'on':'')+'">'+x.ic+'</i>').join('');
  if(kind==='start')c.innerHTML='<div class="mc-in"><div class="mc-dots">'+dots+'</div><small>MISSION '+(m+1)+' / '+MISSIONS.length+'</small><h2>'+M.ic+' '+M.n+'</h2><p><b>'+M.who+' :</b> « '+M.s+' »</p><div class="mc-goal">'+M.goal+'</div><button class="mbig" id="mcGo">C\'EST PARTI ▸</button></div>';
- else if(kind==='final'){SAVE.tutoP=MISSIONS.length;saveGame();c.innerHTML='<div class="mc-in done"><div class="mc-medal">'+(extra?'🏆':'🏁')+'</div><h2>'+(extra?'RETOUR SUR L\'ÎLE !':'TUTO TERMINÉ !')+'</h2><p><b>ROXY :</b> « '+(extra?'Trop fort ! Tiens, un petit bonus.':'Pas mal du tout !')+' VEX n\'a qu\'à bien se tenir : direction la Miami Open ! »</p>'+(extra?'<div class="mc-cash">+<b id="mcCash">0</b> $</div>':'')+'<button class="mbig" id="mcGo">🏁 EN ROUTE POUR LA MIAMI OPEN ▸</button></div>';}
- else{const N=MISSIONS[m+1];c.innerHTML='<div class="mc-in done"><div class="mc-dots">'+dots+'</div><div class="mc-medal">🏅</div><h2>MISSION RÉUSSIE !</h2><div class="mc-stars"><span>★</span><span>★</span><span>★</span></div><div class="mc-cash">+<b id="mcCash">0</b> $</div><button class="mbig" id="mcGo">'+(N?'MISSION SUIVANTE : '+N.ic+' '+N.n+' ▸':'🏝 RENTRE À L\'ÎLE ▸')+'</button></div>';}
+ else if(kind==='final'){SAVE.tutoP=MISSIONS.length;saveGame();const w=MS.win;c.innerHTML='<div class="mc-in done"><div class="mc-medal">'+(w?'🏆':'🏁')+'</div><h2>'+(w?'TU AS BATTU ROXY !':'ROXY GAGNE, DE PEU !')+'</h2><p><b>ROXY :</b> « '+(w?'Quoi ?! Bon… Danny avait raison sur toi. VEX va avoir une mauvaise surprise.':'Pas mal du tout pour un début ! Une revanche, ou on file à ta première épreuve ?')+' »</p>'+(extra?'<div class="mc-cash">+<b id="mcCash">0</b> $</div>':'')+'<div style="display:flex;gap:10px;justify-content:center"><button class="mbig alt" id="mcRe" style="min-width:0">↻ REVANCHE</button><button class="mbig" id="mcGo" style="min-width:0">'+(S.firstRun||S.camp?'⏱ PREMIÈRE ÉPREUVE ▸':'MENU ▸')+'</button></div></div>';}
+ else{const N=MISSIONS[m+1];c.innerHTML='<div class="mc-in done"><div class="mc-dots">'+dots+'</div><div class="mc-medal">🏅</div><h2>MISSION RÉUSSIE !</h2><div class="mc-stars"><span>★</span><span>★</span><span>★</span></div><div class="mc-cash">+<b id="mcCash">0</b> $</div><button class="mbig" id="mcGo">'+(N?'MISSION SUIVANTE : '+N.ic+' '+N.n+' ▸':'SUITE ▸')+'</button></div>';}
  if(kind!=='start'){const amt=kind==='final'?(extra||0):M.rew;confetti(110);try{sfxVictory();}catch(e){}vib([40,40,80]);if(amt){let k=0;const iv=setInterval(()=>{k=Math.min(amt,k+Math.ceil(amt/20));const el=$('#mcCash');if(el)el.textContent=k;try{tone(1200+k*3,1200+k*3,.05,.035,'triangle');}catch(e){}if(k>=amt)clearInterval(iv);},45);earn(amt,'',true);}
   if(kind==='done')[0,1,2].forEach(i=>setTimeout(()=>{try{tone(880*(1+i*.26),880*(1+i*.26),.25,.1,'triangle');}catch(e){}},500+i*380));}
  c.style.display='flex';c.classList.remove('show');void c.offsetWidth;c.classList.add('show');
+ if($('#mcRe')&&kind==='final')$('#mcRe').onclick=()=>{c.style.display='none';MS.card=false;S.freeze=false;t2Race();};
  $('#mcGo').onclick=()=>{try{sfxUI('ok');}catch(e){}c.style.display='none';MS.card=false;S.freeze=!!TEACH.on;onGo&&onGo();};}
-{const _tn=tutNext;tutNext=function(e){if(S.game!=='tuto')return _tn(e);if(T2.demo&&!e){T2.demo=null;T2.sg=null;t2CtrlOff();tutStart();return;}t2RampOff();const m=misOf(TUT.i),M=MISSIONS[m];T2.enjoy=0;
- if(M&&TUT.i===M.steps[M.steps.length-1]){SAVE.tutoP=m+1;saveGame();
-  if(m+1<MISSIONS.length)misCard('done',m,()=>{misCard('start',m+1,()=>_tn(e));});
-  else misCard('done',m,()=>{T2.bonus={t:60,fin:()=>{TUT.i=TSTEPS.length-1;_tn(e);}};pop('🏝 RENTRE À L\'ÎLE, ROXY T\'ATTEND !',true);});return;}
- return _tn(e);};}
-function t2BonusTick(dt){const B=T2.bonus;if(!B||S.mode!=='play'||MS.card)return;B.t-=dt;const ok=t2Isl()<T2.isl.r+3.5;
- if(ok||B.t<=0){T2.bonus=null;const amt=ok?Math.round(150+B.t*5):0;if(ok&&typeof juBurst==='function')juBurst(40,['#ffd23a','#ff2a8a','#18e0ff']);misCard('final',MISSIONS.length-1,()=>B.fin(),amt);}}
-{const _s=start;start=function(){const r=_s.apply(this,arguments);if(S.game==='tuto'){T2.isl=null;t2IslPlace();const m=(SAVE.tutoP||0)>=MISSIONS.length?0:SAVE.tutoP||0;t2RampOff();T2.stuck=T2.ease=0;T2.rox=null;TUT.i=MISSIONS[m].steps[0];MS.card=true;setTimeout(()=>{if(S.game==='tuto'&&S.mode==='play')misCard('start',m,null);},400);}return r;};}
-{const _h=skyHUD;skyHUD=function(ctx,w,h,OR){_h(ctx,w,h,OR);if(S.game!=='tuto'||S.mode!=='play'||T2.demo)return;const m=Math.max(0,misOf(TUT.i));ctx.save();ctx.textAlign='left';ctx.font='900 9px '+OR;ctx.fillStyle='#ff2a8a';ctx.fillText('MISSION '+(m+1)+'/'+MISSIONS.length+' · '+MISSIONS[m].n,12,h-14);
+{const _s=start;start=function(){const r=_s.apply(this,arguments);if(S.game==='tuto'){T2.isl=null;t2IslPlace();const m=(SAVE.tutoP||0)>=MISSIONS.length?0:SAVE.tutoP||0;t2RampOff();T2.stuck=T2.ease=0;T2.rox=null;T2.fast=0;TUT.i=MISSIONS[m].steps[0]||0;MS.card=true;setTimeout(()=>{if(S.game==='tuto'&&S.mode==='play')t2Begin(m);},400);}return r;};}
+{const _h=skyHUD;skyHUD=function(ctx,w,h,OR){_h(ctx,w,h,OR);if(S.game!=='tuto'||S.mode!=='play'||T2.demo)return;const m=T2.bonus?5:Math.max(0,misOf(TUT.i));ctx.save();ctx.textAlign='left';ctx.font='900 9px '+OR;ctx.fillStyle='#ff2a8a';ctx.fillText('MISSION '+(m+1)+'/'+MISSIONS.length+' · '+MISSIONS[m].n,12,h-14);
  for(let i=0;i<MISSIONS.length;i++){ctx.fillStyle=i<m?'#ffd23a':i===m?'#ff2a8a':'rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(16+i*14,h-30,4.5,0,7);ctx.fill();}ctx.restore();};}
 /* ---------- astuces avec le vocabulaire de la voile ---------- */
 const TIPS=['BORDER = tirer la voile vers soi (pouce arrière en bas).','CHOQUER = relâcher la voile (pouce arrière en haut).','LOFER = tourner vers le vent (mât en arrière).','ABATTRE = s\'éloigner du vent (mât en avant).','LE PRÈS = remonter contre le vent, à ~45°.','LE TRAVERS = vent sur le côté : l\'allure la plus rapide.','LE LARGUE = vent de trois quarts arrière.','VENT ARRIÈRE = le vent dans le dos : instable !','FASEYER = la voile bat car elle n\'est pas assez bordée.','DÉCROCHER = trop bordée, l\'air ne glisse plus : on ralentit.','VIREMENT DE BORD = changer de côté en passant face au vent.','EMPANNAGE = changer de côté en passant vent arrière.','RISÉE = zone de vent plus fort, l\'eau y est plus sombre.','PLANING = la planche glisse sur l\'eau, pieds dans les straps.','LA VOILE SE RÈGLE PAR RAPPORT AU VENT, PAS À LA PLANCHE.','VENT APPARENT = le vent que tu ressens en avançant.','CENTRE DE POUSSÉE = le point de la voile où le vent appuie.','COUPLE = la voile pousse à côté de ton centre de gravité : la planche pivote.'];

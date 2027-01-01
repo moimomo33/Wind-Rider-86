@@ -1,5 +1,5 @@
 const {open}=require('./lib');
-(async()=>{const {b,p,errs}=await open();await p.evaluate(()=>{SAVE.intro=1;SAVE.career=CAREER.length;SAVE.cash=99999;SAVE.vids={crash:1,lecon1:1};});
+(async()=>{const {b,p,errs}=await open();await p.evaluate(()=>{SAVE.intro=1;window.NOBRIEF=1;SAVE.career=CAREER.length;SAVE.cash=99999;SAVE.vids={crash:1,lecon1:1};});
  await p.mouse.click(400,200);await p.waitForTimeout(1000);await p.evaluate(()=>{if(CINE.on&&CINE.skip)CINE.skip();window.open=()=>null;window.confirm=()=>false;window.alert=()=>{};window.prompt=()=>null;});
  const check=async(name)=>{const r=await p.evaluate(()=>{const out=[];const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden';};
    for(const e of document.querySelectorAll('body *')){if(e.children.length===0&&vis(e)){const t=e.textContent.trim();if(/undefined|NaN|\[object|null/.test(t)&&!/SCRIPT|STYLE/.test(e.tagName))out.push('TXT '+t.slice(0,80));const r=e.getBoundingClientRect();if(t&&r.left<innerWidth&&(r.right>innerWidth+3)&&!/SCRIPT|STYLE/.test(e.tagName))out.push('DÉBORDE '+t.slice(0,40)+' '+Math.round(r.right));}}
