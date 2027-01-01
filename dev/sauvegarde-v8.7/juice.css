@@ -1,0 +1,18 @@
+.jucoin{position:absolute;font-size:22px;z-index:30;pointer-events:none;animation:jucoin 1.6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes jucoin{0%{transform:translate(0,0) scale(.3);opacity:0}15%{opacity:1;transform:translate(calc(var(--dx)*.3),calc(var(--dy)*.6)) scale(1.2)}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy)*-.2 + 30vh)) scale(.8) rotate(360deg);opacity:0}}
+.justar{display:inline-block;animation:justar .45s cubic-bezier(.3,1.6,.5,1) both;color:#6a5a7a}.justar.on{color:#ffd23a;text-shadow:0 0 10px #ffd23a}
+@keyframes justar{0%{transform:translateY(-40px) scale(2.2);opacity:0}100%{transform:none;opacity:1}}
+#mArt{transition:transform .08s linear,filter .08s linear;will-change:transform}
+#misCard{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(10,3,24,.55)}
+#misCard .mc-in{background:linear-gradient(160deg,#2a0f4a,#12041f);border:2px solid #ff2a8a;box-shadow:0 0 30px rgba(255,42,138,.5);border-radius:14px;padding:16px 22px;text-align:center;max-width:min(520px,88vw);transform:scale(.6);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+#misCard.show .mc-in{transform:none;opacity:1}
+#misCard h2{margin:4px 0 6px;font-size:22px;letter-spacing:.06em;color:#fff;text-shadow:0 0 12px #ff2a8a}
+#misCard small{font-size:9px;letter-spacing:.25em;color:#18e0ff}#misCard p{font-family:'Trebuchet MS',sans-serif;font-size:13px;margin:4px 0 10px;color:#efe2c4}
+#misCard .mc-goal{font-weight:900;font-size:15px;margin:6px 0 12px;color:#18e0ff}
+#misCard .mc-dots{display:flex;gap:8px;justify-content:center;margin-bottom:6px}#misCard .mc-dots i{font-style:normal;opacity:.3;font-size:16px}#misCard .mc-dots i.on{opacity:1;filter:drop-shadow(0 0 6px #ffd23a)}
+#misCard .mc-medal{font-size:46px;animation:mcpop .6s cubic-bezier(.3,1.8,.5,1) both}
+#misCard .mc-stars span{display:inline-block;font-size:30px;color:#ffd23a;text-shadow:0 0 12px #ffd23a;animation:justar .45s cubic-bezier(.3,1.6,.5,1) both}
+#misCard .mc-stars span:nth-child(1){animation-delay:.5s}#misCard .mc-stars span:nth-child(2){animation-delay:.88s}#misCard .mc-stars span:nth-child(3){animation-delay:1.26s}
+#misCard .mc-cash{font-size:22px;font-weight:900;color:#ffd23a;margin:4px 0 12px}
+@keyframes mcpop{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
+#gl.t2vhs{filter:sepia(.35) saturate(.75) contrast(1.15) hue-rotate(-12deg) brightness(.95);transition:filter .3s}#gl{transition:filter .3s}
