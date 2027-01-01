@@ -24,3 +24,5 @@ cineIntro=function(cb){preview();S.yaw=LVL.start.yaw;const fin=()=>{SAVE.intro=1
   {k:'chase',dur:5,cap:'Ton pote Danny est à l\'hôpital.',sub:'Et celui qui l\'a envoyé là-bas court toujours : VEX.'},
   {k:'sky',dur:5,cap:'Roxy, sa meilleure amie, va t\'apprendre à rider.',sub:'On va montrer à VEX qu\'on ne se laisse pas faire.'},
   {k:'orbit',a0:1,dur:5.5,fn:()=>{cineCard('PRÉSENTE',"WIND RIDER '86","Le vent n'attend personne.");setTimeout(()=>say('Wind Rider 86. Le vent n\'attend personne.'),400);}}]});};
+/* cinématiques : voile gonflée (pas de physique pendant les plans, on simule une voile bien réglée) */
+{const _ct=cineTick;cineTick=function(e){_ct.apply(this,arguments);if(CINE.on&&S.mode!=='play'&&S.rig.st==='up'){const wl=Math.hypot(S.wind[0],S.wind[2])||1;S.sa=.45;S.force=[S.wind[0]/wl*380,0,S.wind[2]/wl*380];S.rig.psi=damp(S.rig.psi,.22,2,e);}};}
