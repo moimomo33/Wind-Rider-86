@@ -158,4 +158,8 @@ R('100 * Math.min(t, CAREER.length) / CAREER.length + "%", $("#cTxt").textConten
 R('show("#finish", 0), launchStage(S.camp.i + 1);','show("#finish", 0);\n  const e = S.camp.i + 1;\n  launchStage(e < SAVE.career && (SAVE.stars || {})[e] > 0 && SAVE.career < CAREER.length ? SAVE.career : e);')
 # v10.6 : le nouveau matos se montre sur le présentoir de la plage
 R('if (S.mode === "menu" && (S.editCam === 1 || S.editCam === 2) && !S.showcase) beachScene(n);','if (S.mode === "menu" && (S.editCam === 1 || S.editCam === 2 || S.showcase)) beachScene(n);')
+# v10.7 : une erreur dans une image ne fige plus le jeu
+R('if (last = e, S.mode !== "pause" && S.mode !== "finish") update(t * slowFactor(t));','try { if (last = e, S.mode !== "pause" && S.mode !== "finish") update(t * slowFactor(t));')
+R('$("#rotate").style.display = portT > 1.5 ? "flex" : "none", requestAnimationFrame(frame);','$("#rotate").style.display = portT > 1.5 ? "flex" : "none"; } catch (n) { frameErr(n); }\n  requestAnimationFrame(frame);')
+R('function frame(e) {','function frameErr(e) { frameErr.n = (frameErr.n || 0) + 1, frameErr.n < 6 && console.error("image " + e.message + " " + (e.stack || "").split("\\n")[1]); try { gl.depthMask(true), gl.disable(gl.BLEND); } catch {} }\nfunction frame(e) {')
 open('game.src.js','w').write(g)

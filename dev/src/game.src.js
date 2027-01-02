@@ -3226,14 +3226,16 @@ function perfTick(e) {
   FPSV = 1 / t, perfT = 0, perfN = 0, autoQ && (t > 0.0215 ? (perfGood = 0, DCAP > 0.72 ? (perfCeil = Math.min(perfCeil, DCAP * 0.97), DCAP = Math.max(0.7, DCAP * 0.86), resize()) : QP > 0.5 && (QP = 0.5)) : t < 0.0155 ? (perfGood++, perfGood >= 4 && (perfGood = 0, QP < 0.8 && DCAP >= 0.95 ? QP = 0.8 : DCAP < Math.min(1.4, perfCeil) && (devicePixelRatio || 1) > DCAP && (DCAP = Math.min(1.4, perfCeil, DCAP * 1.06), resize()))) : perfGood = 0);
 }
 let perfGood = 0, perfCeil = 9, last = performance.now();
+function frameErr(e) { frameErr.n = (frameErr.n || 0) + 1, frameErr.n < 6 && console.error("image " + e.message + " " + (e.stack || "").split("\n")[1]); try { gl.depthMask(true), gl.disable(gl.BLEND); } catch {} }
 function frame(e) {
   const t = Math.min(0.05, (e - last) / 1e3);
-  if (last = e, S.mode !== "pause" && S.mode !== "finish") update(t * slowFactor(t));
+  try { if (last = e, S.mode !== "pause" && S.mode !== "finish") update(t * slowFactor(t));
   else if (sensorsUpdate(t), updateCam(0), updateAudio(t), S.mode === "finish") {
     S.time += t;
     for (const n of AI) n.st === "fin" && (n.finT += t);
   }
-  render(), drawHUD(t), perfTick(t), Hh > W && S.mode === "play" && matchMedia("(pointer:coarse)").matches ? portT += t : portT = 0, $("#rotate").style.display = portT > 1.5 ? "flex" : "none", requestAnimationFrame(frame);
+  render(), drawHUD(t), perfTick(t), Hh > W && S.mode === "play" && matchMedia("(pointer:coarse)").matches ? portT += t : portT = 0, $("#rotate").style.display = portT > 1.5 ? "flex" : "none"; } catch (n) { frameErr(n); }
+  requestAnimationFrame(frame);
 }
 function show(e, t) {
   $(e).style.display = t ? "flex" : "none";

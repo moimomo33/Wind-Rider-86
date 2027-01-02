@@ -1,0 +1,13 @@
+// enchaîne toutes les étapes avec les vrais boutons, sans repasser par le menu
+const {open}=require('./lib');(async()=>{const {b,p,errs}=await open({width:640,height:300});
+await p.evaluate(()=>{SAVE.intro=1;SAVE.news=999;SAVE.career=24;SAVE.manOffer=1;SAVE.sponsor='spd';SAVE.cv=2;SAVE.cash=0;CFG.mus=1;for(const v of VIDS)SAVE.vids[v.id]=1;for(const k in BRIEFS)SAVE.brief[k]=1;});await p.mouse.click(300,150);await p.waitForTimeout(800);
+const clickSkip=()=>p.evaluate(()=>{if($('#story').style.display!=='none'&&$('#story').style.display){const e=$('#stSkip');for(const t of['pointerdown','pointerup'])e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}));e.click();}else if(CINE.on&&$('#cineSkip').offsetParent){$('#cineSkip').click();}});
+await p.evaluate(()=>{if(CINE.on&&CINE.skip)CINE.skip();PP.off=true;toMenu();S.from='#career';launchStage(1);});let bad=0;
+for(let i=1;i<24;i++){let ok=false;for(let k=0;k<40;k++){await p.waitForTimeout(200);if(await p.evaluate(()=>S.mode==='play')){ok=true;break;}await clickSkip();}
+ const r=await p.evaluate(()=>new Promise(r=>{TEACH.on&&teachEnd(false);S.freeze=false;const t0=S.time;let n=0;const f=()=>{if(++n<8)requestAnimationFrame(f);else r({mode:S.mode,game:S.game,lv:LVL.id,sky:SKY.on,tsu:TSU.on,i:S.camp&&S.camp.i,dt:+(S.time-t0).toFixed(2),mus:MUS.src});};setTimeout(f,700);}));
+ const c=await p.evaluate(i=>({g:CAREER[i].g,lv:LEVELS[CAREER[i].lv].id,boss:!!CAREER[i].boss}),i);const good=ok&&r.i===i&&r.game===c.g&&r.lv===c.lv&&r.dt>0&&r.sky===(c.g==='sky')&&r.tsu===(c.g==='tsu')&&(r.mus==='t:miao_expedition')===c.boss&&!errs.length;if(!good)bad++;
+ console.log(good?'✓':'✗',i,c.g,c.lv,c.boss?'BOSS '+r.mus:'',good?'':JSON.stringify(r)+' '+errs.splice(0).slice(0,2).join(' / '));if(i===23)break;
+ await p.evaluate(g=>{S.count=0;if(g==='sky'){S.rRank=1;try{SKY.place=1;skyFinish();}catch(e){console.error('sky '+e.message);}}else if(g==='tsu'){TSU.t=200;TSU.hp=1;tsuDie('TEST');}else if(g==='parc'){PARC.lives=5;PARC.gate=99;finishGame();}else{S.raceT=40;S.cbPts=99999;RACE.rank=1;RACE.started=true;S.rRank=1;ST.score=99999;finishGame();}},c.g);
+ for(let k=0;k<30;k++){await p.waitForTimeout(200);if(await p.evaluate(()=>S.mode==='finish'))break;}await p.waitForTimeout(i%2?300:2600);/* une fois sur deux, on attend l'écran de déblocage */
+ await p.evaluate(i=>{const u=$('#unlock');if(u.style.display==='flex'&&i%4)$('#ucLater').click();},i);await p.waitForTimeout(150);const vis=await p.evaluate(()=>$('#bNext').style.display!=='none'&&S.mode);if(!vis){console.log('  pas de bouton suivant, mode',await p.evaluate(()=>S.mode+' '+$('#fT').textContent));await p.evaluate(i=>launchStage(i+1),i);}else await p.evaluate(()=>$('#bNext').click());}
+console.log('problèmes',bad);await b.close();})();
