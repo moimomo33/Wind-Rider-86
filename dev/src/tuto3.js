@@ -7,7 +7,7 @@ function t2Begin(m){const go=()=>m>=5?misCard('start',5,()=>t2Race()):misCard('s
  if(m>0){go();return;}
  MS.card=true;S.freeze=true;let c=$('#misCard');if(!c){c=document.createElement('div');c.id='misCard';document.body.appendChild(c);}
  const b=(id,ic,t,d)=>'<button class="t3ch" id="'+id+'"><i>'+ic+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>';
- c.innerHTML='<div class="mc-in"><small>ROXY</small><h2>T\'AS DÉJÀ RIDÉ ?</h2>'+b('t3a','🌱','JAMAIS','On y va pas à pas. 3 minutes, et c\'est un jeu.')+b('t3b','🏄','JE FAIS DE LA PLANCHE','Juste les commandes, en 1 minute.')+b('t3c','🎮','JE SAIS DÉJÀ JOUER','Direct à la course contre moi !')+'</div>';
+ c.innerHTML='<div class="mc-in"><small>ROXY</small><h2>T\'AS DÉJÀ RIDÉ ?</h2>'+b('t3a','🌱','JAMAIS','3 minutes')+b('t3b','🏄','JE FAIS DE LA PLANCHE','1 minute')+b('t3c','🎮','JE SAIS DÉJÀ JOUER','La course, tout de suite')+'</div>';
  c.style.display='flex';c.classList.remove('show');void c.offsetWidth;c.classList.add('show');
  const pick=(id,fn)=>{$(id).onclick=()=>{try{sfxUI('ok');}catch(e){}T2.fast=id==='#t3b'?1:0;if(T2.fast)TSTEPS[1]._done=1;fn();};};
  pick('#t3a',go);pick('#t3b',go);pick('#t3c',()=>{SAVE.tutoP=5;saveGame();misCard('start',5,()=>t2Race());});}
