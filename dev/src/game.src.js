@@ -3241,7 +3241,7 @@ function frame(e) {
     S.time += t;
     for (const n of AI) n.st === "fin" && (n.finT += t);
   }
-  render(), drawHUD(t), perfTick(t), Hh > W && S.mode === "play" && matchMedia("(pointer:coarse)").matches ? portT += t : portT = 0, $("#rotate").style.display = portT > 1.5 ? "flex" : "none"; } catch (n) { frameErr(n); }
+  (S.mode === "finish" || S.mode === "pause") && MP.on && m2Idle(t), render(), drawHUD(t), perfTick(t), Hh > W && S.mode === "play" && matchMedia("(pointer:coarse)").matches ? portT += t : portT = 0, $("#rotate").style.display = portT > 1.5 ? "flex" : "none"; } catch (n) { frameErr(n); }
   requestAnimationFrame(frame);
 }
 function show(e, t) {

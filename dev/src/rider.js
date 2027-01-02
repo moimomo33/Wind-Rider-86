@@ -32,7 +32,7 @@ function hairBlow(va,t,k){const l=V.len(va),f=Math.min(1.5,l*.095)*(k??1),d=l>.1
 function gripHand(g,axis,sh){const d=V.norm(V.sub(sh,g));let y=V.madd(d,axis,-V.dot(d,axis));y=V.len(y)>.05?V.norm(y):UP;return{p:V.madd(g,y,.062),y,z:axis};}
 const _BP=new Float32Array(LBN*16);
 drawSailor=function(e,t,n){const o=S.P,d=playerDef(),T=S.time,dt=clamp(T-(MOOD.t||0),0,.06);MOOD.t=T;moodTick(dt);
- if(o.stand!=null){const nr=S.editCam===1,J=poseStand(S.pos,o.stand,T,{fem:d.fem,gL:'hip',gR:S.showcase?'point':null,face:Object.assign({},FACE0,{smile:.55,eye:blink(T,0),lx:Math.sin(T*.6)*.5}),turn:Math.sin(T*.45)*.22,tilt:Math.sin(T*.7)*.2,hairV:hairBlow([.8+Math.sin(T*.6)*.8,0,.5],T,1)});void nr;chDraw(chBones(J,CHD[d.fem?'f':'m'],d.fem,_BP),d,{openR:J.handR.open,harn:0});return;}
+ if(o.stand!=null){const nr=S.editCam===1,J=poseStand(S.pos,o.stand,T,{fem:d.fem,key:'stand',gL:'hip',gR:S.showcase?'point':null,face:Object.assign({},FACE0,{smile:.55,eye:blink(T,0),lx:Math.sin(T*.6)*.5}),turn:Math.sin(T*.45)*.22,tilt:Math.sin(T*.7)*.2,hairV:hairBlow([.8+Math.sin(T*.6)*.8,0,.5],T,1)});void nr;chDraw(chBones(J,CHD[d.fem?'f':'m'],d.fem,_BP),d,{openR:J.handR.open,harn:0});return;}
  const r=S.rig,F=o.facing,U=o.tdir,J={hip:o.hip,neck:o.neck,up:U,fwd:F,pf:V.norm(V.add(F,V.mul(e.Fb,.22))),pel:V.norm(V.add(V.mul(U,.55),V.mul(e.Ub,.45)))},up=r.st==='up';
  const ft=(p,a,b,k)=>({p:V.madd(p,e.Ub,-.005),f:V.norm(V.add(V.mul(F,a),V.mul(e.Fb,b))),u:e.Ub,k});const kp=V.add(V.mul(F,1),V.mul(e.Fb,.28));
  const A=ft(o.footF,.72,.70,V.add(V.mul(F,1),V.mul(e.Fb,.5))),B=ft(o.footB,1,.10,kp);if(o.frontH==='R'){J.footR=A;J.footL=B;}else{J.footL=A;J.footR=B;}
@@ -52,7 +52,7 @@ drawSailor=function(e,t,n){const o=S.P,d=playerDef(),T=S.time,dt=clamp(T-(MOOD.t
   if(held){const ax=V.norm(V.madd(t.b,t.n,(S.gsgn||1)*(fr?.28:-.05)));h=gripHand(x,V.dot(ax,CX)*s>0?ax:V.mul(ax,-1),sh);h.el=el;}
   else if(r.st==='uphaul'||r.st==='trans'){h=gripHand(x,t.m,sh);h.el=el;}else h={p:x,el,f:F};
   J[E==='L'?'handL':'handR']=h;}
- const M=chBones(J,dm,d.fem,_BP);if(n){const q=d._p||(d._p=chPal(d)),g=d.fem?'f':'m';litDraw(chMesh(),M,q,1,0,['b'+g,(open.L?'open':'fist')+g+'L',(open.R?'open':'fist')+g+'R']);}
+ J._k=['hero',S.pos,e.Rb,e.Ub,e.Fb];const M=chBones(J,dm,d.fem,_BP);if(n){const q=d._p||(d._p=chPal(d)),g=d.fem?'f':'m';litDraw(chMesh(),M,q,1,0,['b'+g,(open.L?'open':'fist')+g+'L',(open.R?'open':'fist')+g+'R']);}
  else chDraw(M,d,{openL:open.L,openR:open.R});
  if(S.mode!=='menu'||!S.editCam)shadowAdd(S.pos[0],S.pos[1],S.pos[2],S.yaw,1);};
 /* ---------- fiches des adversaires : chacun sa tête, sa tenue, son allure ---------- */
