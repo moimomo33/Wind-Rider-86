@@ -31,7 +31,7 @@ function wakeMore(T){for(const[x,z,yaw,h,k]of SHL){const q=1+h*.045,F=[Math.sin(
  if(typeof boatWakes==='function')boatWakes(T);}
 function boatWakes(T){if(!LVL||!LVL.mobs)return;LVL.mobs.forEach((M,i)=>{const k=mobPos(M,T);if(Math.hypot(k[0]-WK.cx,k[1]-WK.cz)<WK.size*.6)wakeTrack('m'+i,k[0]-Math.sin(k[2])*1.6,0,k[1]-Math.cos(k[2])*1.6,1.5);});}
 /* ================= HALOS : faisceaux de balise, rubans de lumière, lueurs — un seul lot par image ================= */
-const GLW={cap:9000,n:0,p:null,d:null,vao:null,b:null};
+const GLW={cap:15000,n:0,p:null,d:null,vao:null,b:null};
 const GLW_VS=`#version 300 es
 in vec3 aP;in vec4 aC;uniform mat4 uVP;out vec4 vC;void main(){vC=aC;gl_Position=uVP*vec4(aP,1.);}`,GLW_FS=`#version 300 es
 precision mediump float;in vec4 vC;out vec4 o;void main(){o=vec4(vC.rgb,vC.a);}`;

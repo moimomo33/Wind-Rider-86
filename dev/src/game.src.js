@@ -5144,11 +5144,7 @@ const ENDING2 = [["NARRATEUR", "Le score tombe : Viper est battue ! Elle jette s
   finishGame = function() {
     const t = S.camp ? CAREER[S.camp.i] : null;
     if (e.apply(this, arguments), t && t.end2 && S.res && S.res.ok && scLater(() => {
-      S.mode === "finish" && (show("#finish", 0), story(ENDING2, () => {
-        cineCard("SAISON 2", "DOUBLE CHAMPION DU MONDE", "Merci d'avoir joué à Wind Rider '86 !"), sfxVictory(), scLater(() => {
-          $("#cineCard").classList.remove("on"), show("#finish", 1);
-        }, 3500);
-      }));
+      S.mode === "finish" && (show("#finish", 0), filmPlay("retour", () => show("#finish", 1)));
     }, 1800), t && t.n === "BOSS FINAL : DUEL CONTRE VEX" && S.res && S.res.ok) {
       const n = $("#fbest");
       n && (n.textContent = "SAISON 1 TERMINÉE — LA SAISON 2 EST DÉBLOQUÉE !");

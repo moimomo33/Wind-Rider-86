@@ -64,7 +64,7 @@ function contrast(c){const[h,s,l]=rgb2hsl(c[0],c[1],c[2]);return s<.12?[.10,.07,
 function riderDef(e,t){if(e.def)return e.def;const nm=(e.name||e.n||'').replace(/ II$/,''),key=nm+'|'+t.map(x=>Math.round(x*12)).join()+'|'+(e.fem?1:0);let d=RDC[key];if(d)return d;let h=7;for(const c of key)h=(h*33+c.charCodeAt(0))>>>0;const r=(n,m)=>(h>>>n)%m,b=ROLES[nm];
  d=Object.assign({fem:e.fem?1:0,skin:SKINS[r(3,4)],hair:['#e8d39a','#b5651d','#201018','#5a3219','#ff5a2a','#f4f0e6'][r(6,6)],hs:r(9,4),out:1+r(12,3),shades:r(15,3)===0,cap:r(17,4)===0,bandOn:r(19,3)===0},b||{});d.c1=d.c1||t;d.c2=d.c2||contrast(t);d.band=d.band||d.c2;return RDC[key]=d;}
 const _BR=new Float32Array(LBN*16),_RF={brow:.2,browY:0,eye:1,open:0,smile:.2,lx:0,ly:0,wide:0};
-function riderPose(e,o,fin,T,d){const U=o.U,F=o.F,out=V.mul(o.R,o.sg),p=o.p,lo=(x,y,z)=>V.add(p,V.add(V.add(V.mul(out,x),V.mul(U,y)),V.mul(F,z))),rg=q=>V.add(p,V.add(V.add(V.mul(o.X,q[0]),V.mul(o.Y,q[1])),V.mul(F,q[2])));
+function riderPose(e,o,fin,T,d){const U=o.U,F=o.F,out=V.mul(o.R,o.sg),p=o.p,lo=(x,y,z)=>V.add(p,V.add(V.add(V.mul(out,x),V.mul(U,y)),V.mul(F,z))),rg=q=>V.add(p,V.add(V.add(V.mul(o.X,q[0]),V.mul(o.Y,q[1])),V.mul(o.RF||F,q[2])));
  const sp=clamp((e.spd??(e.vel?Math.hypot(e.vel[0],e.vel[2]):7))/9,0,1),fl=(e.tilt||0)>.3,ph=(e.slot||0)*1.7+(d.fem?1:0),pl=fl?0:sp;
  const fF=lo(.09,.115,lerp(.04,-.26,pl)),fB=lo(.05,.115,lerp(-.40,-.80,pl)),mid=V.madd(V.lerp(fF,fB,.5),U,.07),half=V.len(V.sub(fF,fB))*.5;
  const arm=(t,s)=>rg(V.add(AIPT(1.325-.05*t,0),V.add(V.mul(AIB3,1.76*t),V.mul(AIN,s*.205*Math.pow(Math.sin(Math.PI*t),.82))))),g0=arm(.19,-1),g1=arm(.56,-1),hop=fin?Math.abs(Math.sin((e.finT||T)*7))*.05:0;

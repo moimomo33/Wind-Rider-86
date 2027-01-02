@@ -26,3 +26,6 @@ MTREE.items.push({t:'DONNER MON AVIS',ic:'💬',d:'Un bug, une idée, un coup de
 /* défier un ami sur son score de vague */
 {const _f=finishGame;finishGame=function(){const b=$('#bDefi');if(b)b.style.display='none';return _f.apply(this,arguments);};const _k=skyFinish;skyFinish=function(){const b=$('#bDefi');if(b)b.style.display='none';return _k.apply(this,arguments);};}
 try{mnRender();}catch(e){}
+
+/* quitter le mode photo proprement, même si un niveau se lance pendant ce temps */
+{const _o=photoOff;photoOff=function(){const was=S.mode;_o.apply(this,arguments);if(was!=='pause')show('#pause',0);};const off=()=>{if(PH.on){PH.on=false;$('#photo').style.display='none';$('#gl').style.filter='none';$('#scan').style.display='none';}};const _s=start;start=function(){off();return _s.apply(this,arguments);};const _t=toMenu;toMenu=function(){off();return _t.apply(this,arguments);};}

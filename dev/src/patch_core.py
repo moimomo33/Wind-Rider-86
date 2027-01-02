@@ -233,4 +233,9 @@ R('  const s = t.chan;\n  if (s && s.edge) {\n    const o = s.edge, a = QP < 0.7
 R('const M = e.chan, k = M.cl.length;\n    SEGEM = 1;\n    for (let O = 1; O < k; O++) {\n','const M = e.chan, k = M.cl.length;\n    SEGEM = 1;\n    for (let O = 1; O < k; O++) {\n      if (window.gate3) { gate3(O, k, S.game === "parc" ? PARC.gate : 1, a, e); continue; }\n')
 R('e.ib ? gl.drawElements(gl.TRIANGLES, e.n, gl.UNSIGNED_INT, 0) : gl.drawArrays(gl.TRIANGLES, i || 0, r ?? e.n);','e.ib ? gl.drawElements(gl.TRIANGLES, e.n, gl.UNSIGNED_INT, 0) : e.ch ? dcCh(e, t) : gl.drawArrays(gl.TRIANGLES, i || 0, r ?? e.n);')
 R('mesh() {\n    return mkMesh(new Float32Array(this.p), new Float32Array(this.c));\n  }','mesh() {\n    if (window.dcFinish) return dcFinish(this);\n    const e = mkMesh(new Float32Array(this.p), new Float32Array(this.c));\n    return e.raw = this, e;\n  }')
+R("""(show("#finish", 0), story(ENDING2, () => {
+        cineCard("SAISON 2", "DOUBLE CHAMPION DU MONDE", "Merci d'avoir joué à Wind Rider '86 !"), sfxVictory(), scLater(() => {
+          $("#cineCard").classList.remove("on"), show("#finish", 1);
+        }, 3500);
+      }));""","""(show("#finish", 0), filmPlay("retour", () => show("#finish", 1)));""")
 open('game.src.js','w').write(g)

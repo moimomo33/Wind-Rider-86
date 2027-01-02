@@ -2,7 +2,7 @@ name: APK Android
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'music/**', 'cine/**', 'android/**', '.github/workflows/apk.yml']
+    paths: ['index.html', 'music/**', 'android/**', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,7 +20,6 @@ jobs:
           mkdir -p android/app/src/main/assets/www
           cp index.html manifest.webmanifest icon-192.png icon-512.png android/app/src/main/assets/www/
           cp -r music android/app/src/main/assets/www/
-          cp -r cine android/app/src/main/assets/www/
       - name: Clé de signature
         env:
           KS_B64: ${{ secrets.KEYSTORE_B64 }}
@@ -41,6 +40,6 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk WindRider86.apk
           # Version web prête à déposer sur itch.io, Newgrounds ou Game Jolt : index.html est à la racine
-          zip -qr WindRider86-web.zip index.html manifest.webmanifest sw.js icon-192.png icon-512.png music cine
+          zip -qr WindRider86-web.zip index.html manifest.webmanifest sw.js icon-192.png icon-512.png music
           gh release delete apk -y --cleanup-tag || true
           gh release create apk WindRider86.apk WindRider86-web.zip --title "Wind Rider '86 — APK Android" --notes "Dernière version du jeu pour Android. Télécharge WindRider86.apk et ouvre-le sur ton téléphone (autorise l'installation d'applications inconnues si Android le demande). WindRider86-web.zip est la version web, prête à déposer sur itch.io." --latest

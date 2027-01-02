@@ -2,7 +2,7 @@
    [qui, texte, humeur]   {il|elle} = accord avec le rider choisi
    humeurs : joie rire serieux colere triste fier peur surpris malin */
 {const T=(i,l)=>STORY[i]=l,D='DANNY',R='ROXY',X='VEX',V='VIPER',N='NARRATEUR',O='RADIO';
-T(0,[[N,'Miami, été 1986. Finale de la Neon Cup. Danny mène la course.'],[N,'Au dernier bord, Victor « Vex » Vargas lui coupe la route. Exprès.'],[D,'Jambe cassée en trois. Le docteur dit que c\'est un record.','rire'],[D,'Quelqu\'un doit prendre ma place sur le circuit. Et tu m\'écoutes toujours jusqu\'au bout.','serieux'],[R,'Il a déjà enregistré sept cassettes de conseils. Fuis.','rire']]);
+T(0,[[R,'C\'est toi que Danny m\'envoie ? … Tu as déjà vu une planche, au moins ?','surpris'],[R,'Bon. On commence par tomber. C\'est la seule chose que tout le monde réussit du premier coup.','rire']]);
 T(1,[[R,'Première épreuve : toi contre le chrono. Personne d\'autre sur l\'eau.','joie'],[R,'Donc si tu arrives deuxième, il faudra m\'expliquer.','malin'],[D,'Suis les bouées, sens le vent, et respire. Le reste viendra.','fier']]);
 T(2,[[O,'Avis aux baigneurs : une lame géante se forme au large. Sortez tous de l\'eau.'],[R,'Tout le monde sort ? Parfait. On aura la place.','joie'],[D,'Roxy… c\'est de la folie.','peur'],[R,'Cent cinquante mètres, Danny. Tu parles plus longtemps que ça sans respirer.','malin']]);
 T(3,[[D,'Le Miami Jam : pas de bouées, pas de ligne. Des sauts, et du style.','joie'],[R,'Les juges notent la hauteur, la variété, et la peur que tu leur fais.','malin']]);
