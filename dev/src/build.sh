@@ -1,9 +1,9 @@
 #!/bin/sh
 # Construction de Wind Rider '86 : game.src.js (moteur lisible) + modules + shell.html (page, modèles, sons) -> index.html
 cd "$(dirname "$0")"
-V=${V:-v10.5}
+V=${V:-v10.6}
 ES=/opt/npm-tools/node_modules/.bin/esbuild
-MODS="gfx.js juice.js tuto2.js replay.js vids.js v9.js brief.js tuto3.js anim.js sky2.js tsunami.js race2.js air.js fixes.js menu3.js zone.js trk.js stay.js maps.js menusail.js podium.js figdemo.js planing.js gearcam.js career2.js"
+MODS="gfx.js juice.js tuto2.js replay.js vids.js v9.js brief.js tuto3.js anim.js sky2.js tsunami.js race2.js air.js fixes.js menu3.js zone.js trk.js stay.js maps.js menusail.js podium.js figdemo.js planing.js gearcam.js career2.js tutofin.js"
 cat $MODS > /tmp/mods.js
 node --check /tmp/mods.js || exit 1
 $ES game.src.js --minify --target=es2020 --log-level=error --outfile=/tmp/game.min.js || exit 1

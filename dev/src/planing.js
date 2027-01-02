@@ -24,4 +24,4 @@ function plTilt(c,x,y,w,h,t){const a=TA.rv!=null?TA.rv:Math.sin(t*Math.PI*2/3.6)
  /* pendant la démonstration, le schéma suit la vraie vitesse puis le vrai téléphone */
  const _k=taKind;taKind=function(){const D=T2.demo;if(D&&TSTEPS.indexOf(D.st)===7)return D.i===0?'plane':'tilt';const k=_k.apply(this,arguments);return k==='gyro'?'tilt':k;};
  const _t=taClock;taClock=function(){const D=T2.demo;TA.pv=D&&TSTEPS.indexOf(D.st)===7&&D.i===0?clamp(Math.max(0,S.u)/16+S.p*.45,0,1):null;TA.rv=D&&TSTEPS.indexOf(D.st)===7&&D.i>0?clamp((S.steerUsed||0)*1.1,-1,1):null;return _t.apply(this,arguments);};}
-TAMIS[3]=['plane','tilt'];
+TAMIS[2]=['plane','tilt'];

@@ -41,7 +41,7 @@ function taClock(){const D=T2.demo;if(!D){TA.k0=null;return S.time;}const i=TSTE
 function taSync(){const R=[-Math.cos(S.yaw),Math.sin(S.yaw)];TA.ws=S.wind[0]*R[0]+S.wind[2]*R[1]<0?1:-1;try{TA.fl=thumbOf(frontKey())==='R'?1:-1;}catch(e){}}
 /* schéma dans les cartes de mission */
 function taCard(kind){const e=document.querySelector('#misCard .mc-an');if(!e)return;const c=e.getContext('2d'),t0=performance.now();TA.ws=1;TA.fl=1;const K=Array.isArray(kind)?kind:[kind];(function f(){if(!e.isConnected||$('#misCard').style.display==='none')return;const t=(performance.now()-t0)/1000,i=Math.floor(t/3.6)%K.length;c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,300,120);TA.ws=1;TA.fl=1;taPanel(c,0,0,300,120,K[i],t%3.6+(K.length===1?Math.floor(t/3.6)*3.6:0));requestAnimationFrame(f);})();}
-const TAMIS=[['go','stop','back'],['jump'],['lofe','abats'],['gyro'],['jibe'],['race']];
+const TAMIS=[['go','stop','back'],['lofe','abats'],['gyro'],['jibe'],['race']];
 /* ---------- gestes des figures, sur un petit téléphone ---------- */
 function taGest(c,x,y,key,t,sc){TA.t=t;const u=t%2.2,f=(a,b)=>taE(u,a,b),o={s:[0,-.5],m:[0,-.5],roll:0,fs:1,fm:1,trail:0},sw=(a)=>f(a,a+.16)*(1-f(a+.34,a+.5));
  if(key==='SAUT'){const p=f(.4,.56);o.s[1]=o.m[1]=lerp(.8,-.9,p);}

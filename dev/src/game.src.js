@@ -2461,7 +2461,7 @@ function render() {
     SEGEM = 0;
   }
   const x = S.basis, L = S.G, D = gb();
-  if (S.mode === "menu" && (S.editCam === 1 || S.editCam === 2) && !S.showcase) beachScene(n);
+  if (S.mode === "menu" && (S.editCam === 1 || S.editCam === 2 || S.showcase)) beachScene(n);
   else {
     const M = S.mode === "menu" ? S.editCam : S.showcase ? 2 : 0;
     M !== 1 && (draw(BOARD, basisM(V.mul(x.Rb, D.wid), x.Ub, V.mul(x.Fb, D.len), S.pos), [1, 1, 1]), drawRig(x, L)), M !== 2 && drawSailor(x, L, n);

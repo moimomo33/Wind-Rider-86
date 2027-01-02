@@ -156,4 +156,6 @@ R('(a ? "✓" : o === t ? "▶" : "")','(a ? "✓" : o === tc ? "▶" : "")')
 R('o === Math.min(t, CAREER.length - 1) && (n = r)','o === Math.min(tc, CAREER.length - 1) && (n = r)')
 R('100 * Math.min(t, CAREER.length) / CAREER.length + "%", $("#cTxt").textContent = "ÉTAPE " + Math.min(t + 1, CAREER.length) + " / " + CAREER.length + (t >= CAREER.length ?','100 * Math.min(SAVE.career, CAREER.length) / CAREER.length + "%", $("#cTxt").textContent = "ÉTAPE " + Math.min(SAVE.career + 1, CAREER.length) + " / " + CAREER.length + (SAVE.career >= CAREER.length ?')
 R('show("#finish", 0), launchStage(S.camp.i + 1);','show("#finish", 0);\n  const e = S.camp.i + 1;\n  launchStage(e < SAVE.career && (SAVE.stars || {})[e] > 0 && SAVE.career < CAREER.length ? SAVE.career : e);')
+# v10.6 : le nouveau matos se montre sur le présentoir de la plage
+R('if (S.mode === "menu" && (S.editCam === 1 || S.editCam === 2) && !S.showcase) beachScene(n);','if (S.mode === "menu" && (S.editCam === 1 || S.editCam === 2 || S.showcase)) beachScene(n);')
 open('game.src.js','w').write(g)

@@ -2,11 +2,11 @@
 const GCM={a:.9,t:0,y:2.5,d:7.2,e:1.2,c:null,on:false};
 function gearCtr(){return[S.pos[0]+5.5,BEACH.y,S.pos[2]-3];}
 /* selon la ligne choisie, on cadre toute la voile ou on descend sur la planche */
-function gearFocus(){const i=ED['#gearList']||0;return i===2||i===3?'board':'sail';}
+function gearFocus(){if(S.showcase)return S.showcase.k==='board'||S.showcase.k==='bdes'?'board':'sail';const i=ED['#gearList']||0;return i===2||i===3?'board':'sail';}
 window.gearCam=function(){const G=GCM,now=S.time,dt=clamp(now-(G.t||now),0,.05),b=gearFocus()==='board',p=W<Hh,sc=Math.sqrt(gs().a/6);if(!G.on||now<G.t){G.on=true;G.y=b?.9:2.75;G.d=b?5:7.4;G.e=b?2.5:.9;}G.t=now;G.a+=dt*.34;
- G.y=damp(G.y,b?.5:.95+1.75*sc,4,dt);G.d=damp(G.d,(b?3.9:3.5+4.2*sc)*(p?1.5:1),4,dt);G.e=damp(G.e,b?2.7:.9,4,dt);
- const c=gearCtr(),t=[c[0],c[1]+G.y,c[2]],o=V.add(t,[Math.cos(G.a)*G.d,G.e,Math.sin(G.a)*G.d]),r=V.norm(V.cross(V.norm(V.sub(t,o)),UP)),half=Math.tan(26*Math.PI/180)*G.d*(W/Hh),k=p?0:half*.45;return[V.madd(o,r,k),V.madd(t,r,k)];};
-{const _b=beachScene;beachScene=function(n){if(S.editCam!==2){GCM.on=false;return _b.apply(this,arguments);}
+ G.y=damp(G.y,b?.5:.95+1.75*sc,4,dt);G.d=damp(G.d,(b?3.9:3.5+4.2*sc)*(S.showcase?1.12:1)*(p?1.5:1),4,dt);G.e=damp(G.e,b?2.7:.9,4,dt);
+ const c=gearCtr(),t=[c[0],c[1]+G.y-(S.showcase?(b?.75:1.15):0),c[2]],o=V.add(t,[Math.cos(G.a)*G.d,G.e,Math.sin(G.a)*G.d]),r=V.norm(V.cross(V.norm(V.sub(t,o)),UP)),half=Math.tan(26*Math.PI/180)*G.d*(W/Hh),k=p||S.showcase?0:half*.45;return[V.madd(o,r,k),V.madd(t,r,k)];};
+{const _b=beachScene;beachScene=function(n){if(S.editCam!==2&&!S.showcase){GCM.on=false;return _b.apply(this,arguments);}
  /* le décor de plage sans le rider ni le matos couché au sol */
  const ds=drawSailor,dr=drawRig,dd=draw;try{drawSailor=()=>{};drawRig=()=>{};draw=function(m){if(m===BOARD)return;return dd.apply(this,arguments);};_b.apply(this,arguments);}finally{drawSailor=ds;drawRig=dr;draw=dd;}
  const c=gearCtr(),T=S.time,u=[0,1,0],h=gb(),yaw=.35,f=[Math.sin(yaw),0,Math.cos(yaw)],p=[-Math.cos(yaw),0,Math.sin(yaw)];

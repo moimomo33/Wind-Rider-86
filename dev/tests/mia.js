@@ -1,2 +1,2 @@
-const {open}=require('./lib'),bot=require('./bot');(async()=>{const {b,p,errs}=await open();await p.evaluate(()=>{SAVE.intro=1;window.NOBRIEF=1;SAVE.news=105;});await p.mouse.click(400,200);await p.waitForTimeout(800);await p.evaluate(bot);
+const {open}=require('./lib'),bot=require('./bot');(async()=>{const {b,p,errs}=await open();await p.evaluate(()=>{SAVE.intro=1;window.NOBRIEF=1;SAVE.news=106;});await p.mouse.click(400,200);await p.waitForTimeout(800);await p.evaluate(bot);
 for(let i=0;i<4;i++)console.log(JSON.stringify(await p.evaluate(()=>{if(CINE.on&&CINE.skip)CINE.skip();toMenu();S.camp=null;S.game='chrono';S.lv=0;S.wl=1;start();return botRun(420,{jump:true});})));console.log(errs.join('\n'));await b.close();})();
