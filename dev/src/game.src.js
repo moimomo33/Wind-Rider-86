@@ -2469,7 +2469,7 @@ function render() {
     const M = Math.tan(o / 2);
     gl.uniform2f(SU.uTan, M * s, M), gl.drawArrays(gl.TRIANGLES, 0, 3), gl.depthFunc(gl.LESS), gl.depthMask(true), gl.useProgram(PR);
   }
-  if (gl.enable(gl.BLEND), gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA), gl.depthMask(false), SAIL_ORD.length > SAIL_OPQ && draw(SAIL, IDM, [1, 1, 1], 0.42, 0.3, 0, SAIL_OPQ * 6, (SAIL_ORD.length - SAIL_OPQ) * 6), DAN.on && drawRider({ x: DAN.x, z: DAN.z, y: DAN.y, yaw: DAN.yaw, sS: DAN.sS, side: DAN.side }, [0.25, 0.85, 1], 1, false), CFG.trail && E && drawTrail(a), (S.game === "chrono" || S.game === "race") && E && S.count <= 0) {
+  if (gl.enable(gl.BLEND), gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA), gl.depthMask(false), typeof fxDraw < "u" && fxDraw(), SAIL_ORD.length > SAIL_OPQ && draw(SAIL, IDM, [1, 1, 1], 0.42, 0.3, 0, SAIL_OPQ * 6, (SAIL_ORD.length - SAIL_OPQ) * 6), DAN.on && drawRider({ x: DAN.x, z: DAN.z, y: DAN.y, yaw: DAN.yaw, sS: DAN.sS, side: DAN.side }, [0.25, 0.85, 1], 1, false), CFG.trail && E && drawTrail(a), (S.game === "chrono" || S.game === "race") && E && S.count <= 0) {
     const M = ghostAt(S.raceT);
     M && drawRider({ x: M.x, z: M.z, y: waveH(M.x, M.z, a), yaw: M.yaw, side: M.side }, [1, 1, 1], 0.3, false);
   }

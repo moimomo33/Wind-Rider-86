@@ -2,7 +2,7 @@
 module.exports=`
 window.BOT={log:[],stuck:0};
 window.botLook=(d)=>{const c=LVL.chan,n=chanNear(S.pos[0],S.pos[2]);let i=n.i,t=n.t;const N=c.cl.length-1;while(d>0){const a=c.cl[i],b=c.cl[(i+1)%c.cl.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const r=L*(1-t);if(d<r){t+=d/L;break;}d-=r;t=0;if(i+1>=N){if(LVL.laps>1)i=0;else{t=1;i=N-1;break;}}else i++;}const p=chanAt(LVL,i,t);return [p.x,p.z];};
-window.botTarget=()=>{try{if((SKY&&SKY.on||S.game==='parc')&&LVL.chan)return botLook(S.game==='parc'?22:13);
+window.botTarget=()=>{try{if(typeof SZ!=='undefined'&&SZ.on)return[SZ.x,SZ.z];if((SKY&&SKY.on||S.game==='parc')&&LVL.chan)return botLook(S.game==='parc'?22:13);
  if(S.game==='chrono'||S.game==='race'){if(S.game==='race'&&(!RACE.started)){const L=LVL,s=L.start.pos;const l=lineST(S.pos[0],S.pos[2])[0];const d=(S.count>6||RACE.ocs)?-28:(S.count>0?-10:12);return [s[0]+L.lineD[0]*d,s[2]+L.lineD[1]*d];}return LVL.course[Math.min(S.cp,LVL.course.length-1)];}
  if(S.game==='parc'&&LVL.chan){const c=LVL.chan.cl;return c[Math.min(PARC.gate,c.length-1)];}
  }catch(e){}return null;};

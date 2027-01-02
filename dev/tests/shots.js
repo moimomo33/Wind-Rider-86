@@ -1,0 +1,9 @@
+const {open}=require('./lib'),bot=require('./bot');(async()=>{const {b,p,errs}=await open({width:1280,height:720});await p.evaluate(()=>{SAVE.intro=1;window.NOBRIEF=1;SAVE.news=100;SAVE.career=23;SAVE.jumpsN=99;});await p.mouse.click(400,200);await p.waitForTimeout(700);await p.evaluate(bot);await p.evaluate(()=>{if(CINE.on&&CINE.skip)CINE.skip();});
+const R='/home/claude/wind-rider-86/presse/';
+const shot=async(f,fn)=>{await p.evaluate(fn);await p.evaluate(()=>{S.freeze=true;document.querySelectorAll('#ui > *:not(#hud), #flowBtn, #t2Re').forEach(e=>e.style.visibility='hidden');$('#hud').style.visibility='hidden';const f=$('#flowBtn');if(f)f.style.display='none';});await p.waitForTimeout(1500);await p.screenshot({path:R+f+'.jpg',type:'jpeg',quality:88});await p.evaluate(()=>{S.freeze=false;updateCam=window._uc||updateCam;});};
+await p.evaluate(()=>{window._uc=updateCam;window.place=(id,x,z,yaw,eye,tgt)=>{toMenu();S.camp=null;S.game='free';S.lv=LVI(id);S.wl=1;start();TEACH.on&&teachEnd(false);S.rig.st='up';S.rig.grace=3;S.pos=[x,0,z];S.yaw=yaw;for(let i=0;i<70;i++){S.vel=[Math.sin(yaw)*9,0,Math.cos(yaw)*9];t2Ctrl(t2Twa(),1,-.001,0);S.yaw=yaw;update(1/60);}updateCam=()=>{};const q=S.pos;S.cam.eye=[q[0]+eye[0],eye[1],q[2]+eye[2]];S.cam.tgt=[q[0]+tgt[0],tgt[1],q[2]+tgt[2]];S.cam.roll=0;};});
+await shot('roue',()=>place('miami',-28,-142,-1.57,[8.5,2.3,9],[-10,6,-9]));
+await shot('port',()=>place('concarneau',66,120,-1.57,[9,2.6,-9],[-8,4,12]));
+await shot('leman',()=>place('leman',-178,38,-1.8,[9,2.2,6],[-10,8,-7]));
+await shot('orage',()=>{toMenu();S.camp={i:16};const c=CAREER[16];S.lv=c.lv;S.wl=c.wl;S.game=c.g;start();S.count=.01;botRun(6);const f=[Math.sin(S.yaw),Math.cos(S.yaw)];for(let k=0;k<50;k++){CELL.x=S.pos[0]+f[0]*92+f[1]*-20;CELL.z=S.pos[2]+f[1]*92+f[0]*20;CELL.k=1;botStep(1/60);update(1/60);}CELL.zap={t:9,a:S.yaw+.3,r:30,s:.3};});
+console.log(errs.slice(0,3).join('\n')||'ok');await b.close();})();

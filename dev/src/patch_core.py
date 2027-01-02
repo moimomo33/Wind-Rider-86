@@ -127,4 +127,6 @@ R("1 min d'échauffement puis 3 minutes : ","Entre dans la zone pour démarrer, 
 R('s.st === "up" && D.held ? (x = E','s.st === "up" && D.held && !(S.mode === "play" && typeof FGX < "u" && trkFree(D)) ? (x = E')
 R(': x = V.add(V.madd(R, e.Ub, -0.55), V.mul(a, 0.12)), S.handPos[E] &&',': x = S.mode === "play" && typeof FGX < "u" && trkFree(D) ? V.add(V.madd(R, e.Ub, 0.42), V.mul(i, E === "R" ? 0.46 : -0.46)) : V.add(V.madd(R, e.Ub, -0.55), V.mul(a, 0.12)), S.handPos[E] &&')
 R('!s.raw && !o.raw && s.relT < 0.5','!s.raw && !o.raw && !(S.air && typeof FGX < "u" && trkOn()) && s.relT < 0.5')
+# v10 : une vraie passe transparente pour les effets (faisceaux, colonnes, pluie, rubans)
+R('gl.depthMask(false), SAIL_ORD.length > SAIL_OPQ && draw(SAIL','gl.depthMask(false), typeof fxDraw < "u" && fxDraw(), SAIL_ORD.length > SAIL_OPQ && draw(SAIL')
 open('game.src.js','w').write(g)
