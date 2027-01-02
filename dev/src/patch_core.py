@@ -198,4 +198,11 @@ R("Merci d'avoir joué à Wind Rider '86 !\"), sfxVictory(), setTimeout(() => {"
 R('if (e.apply(this, arguments), t && t.end2 && S.res && S.res.ok && setTimeout(() => {','if (e.apply(this, arguments), t && t.end2 && S.res && S.res.ok && scLater(() => {')
 # v11 : un 360 se fait d'un seul élan (plus de faux 360 en contournant les bouées)
 R('Math.abs(S.omega) > 0.4 && (S.spinAcc = 0), S.spinAcc = (S.spinAcc || 0) + n,','Math.abs(S.omega) > 0.4 && (S.spinAcc = 0), (S.spinQ = Math.abs(S.omega) < 0.4 ? (S.spinQ || 0) + t : 0) > 0.8 && (S.spinAcc = 0), S.spinAcc = (S.spinAcc || 0) + n,')
+# v11.1 : les personnages jouent les dialogues
+R('if (S.mode === "menu" && (S.editCam || S.showcase)) beachScene(n);','if (window.SCENE3 && SCENE3() || S.mode === "menu" && (S.editCam || S.showcase)) beachScene(n);')
+R('storyTyped = Math.min(storyFull.length, storyTyped + 2)','storyTyped = Math.min(storyFull.length, storyTyped + 1)')
+R('const c = $(t).querySelectorAll(".orow")[ED[t]];','const c = [...$(t).querySelectorAll(".orow")].find((i) => +i.dataset.i === ED[t]);')
+R('["gl", "LUNETTES", (e) => {\n  SAVE.look.gl = SAVE.look.gl ? 0 : 1;','["gl", "ACCESSOIRE", (e) => {\n  SAVE.look.gl = cycN(SAVE.look.gl | 0, 4, e);')
+R('t("e_gl", e.gl ? "OUI" : "NON");','t("e_gl", ["RIEN", "LUNETTES", "BANDEAU", "CASQUETTE"][(e.gl | 0) % 4]);')
+R('$("#ucKeep").textContent = n ? "ÉQUIPER" : SAVE.cash >= price(e[0], e[1]) ? "ACHETER ET ÉQUIPER" : "PAS ASSEZ D\'ARGENT", $("#ucLater").textContent = "PLUS TARD"','$("#ucKeep").textContent = n ? "ÉQUIPER" : "ACHETER ET ÉQUIPER", $("#ucKeep").style.display = n || SAVE.cash >= price(e[0], e[1]) ? "" : "none", $("#ucLater").textContent = n || SAVE.cash >= price(e[0], e[1]) ? "PLUS TARD" : "CONTINUER"')
 open('game.src.js','w').write(g)

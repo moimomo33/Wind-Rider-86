@@ -2461,7 +2461,7 @@ function render() {
     SEGEM = 0;
   }
   const x = S.basis, L = S.G, D = gb();
-  if (S.mode === "menu" && (S.editCam || S.showcase)) beachScene(n);
+  if (window.SCENE3 && SCENE3() || S.mode === "menu" && (S.editCam || S.showcase)) beachScene(n);
   else {
     const M = S.mode === "menu" ? S.editCam : S.showcase ? 2 : 0;
     M !== 1 && (draw(BOARD, basisM(V.mul(x.Rb, D.wid), x.Ub, V.mul(x.Fb, D.len), S.pos), [1, 1, 1]), drawRig(x, L)), M !== 2 && drawSailor(x, L, n);
@@ -3412,7 +3412,7 @@ function riderText() {
   const e = SAVE.look, t = (n, s) => {
     $("#" + n).textContent = s;
   };
-  t("e_g", e.g ? "FEMME" : "HOMME"), t("e_skin", "TEINT " + (e.skin + 1)), t("e_hair", "COULEUR " + (e.hair + 1)), t("e_style", HSTY[e.style]), t("e_sp", "COULEUR " + (e.sp + 1)), t("e_gl", e.gl ? "OUI" : "NON");
+  t("e_g", e.g ? "FEMME" : "HOMME"), t("e_skin", "TEINT " + (e.skin + 1)), t("e_hair", "COULEUR " + (e.hair + 1)), t("e_style", HSTY[e.style]), t("e_sp", "COULEUR " + (e.sp + 1)), t("e_gl", ["RIEN", "LUNETTES", "BANDEAU", "CASQUETTE"][(e.gl | 0) % 4]);
 }
 const cycN = (e, t, n) => (e + n + t) % t;
 [["g", "SILHOUETTE", (e) => {
@@ -3425,8 +3425,8 @@ const cycN = (e, t, n) => (e + n + t) % t;
   SAVE.look.style = cycN(SAVE.look.style, 4, e);
 }], ["sp", "MAILLOT", (e) => {
   SAVE.look.sp = cycN(SAVE.look.sp, SPEEDOS.length, e);
-}], ["gl", "LUNETTES", (e) => {
-  SAVE.look.gl = SAVE.look.gl ? 0 : 1;
+}], ["gl", "ACCESSOIRE", (e) => {
+  SAVE.look.gl = cycN(SAVE.look.gl | 0, 4, e);
 }]].forEach(([e, t, n], s) => edRow("#editList", "e_" + e, t, n, () => {
   saveGame(), applyLook(), riderText();
 }, s));
@@ -3468,7 +3468,7 @@ for (const [e, t] of [["#edit", "#editList"], ["#gear", "#gearList"]]) {
     if (n == null) return;
     const i = a.clientX - n, r = a.clientY - s;
     if (n = null, Math.abs(i) > 45 && Math.abs(i) > Math.abs(r) * 1.3) {
-      const c = $(t).querySelectorAll(".orow")[ED[t]];
+      const c = [...$(t).querySelectorAll(".orow")].find((i) => +i.dataset.i === ED[t]);
       c && c._go(i < 0 ? 1 : -1);
     }
   });
@@ -3507,7 +3507,7 @@ function storyNext() {
   $("#stWho").textContent = e, $("#stWho").className = "who " + (e === "VEX" || e === "VIPER" ? "vex" : e === "DANNY" ? "danny" : e === "RADIO" ? "radio" : "nar"), $("#stPic").textContent = e === "VIPER" ? "🐍" : e === "VEX" ? "😈" : e === "DANNY" ? "🤕" : e === "RADIO" ? "📻" : "🌴", storyFull = t, storyTyped = 0, $("#stTxt").textContent = "", sfxBlip();
 }
 setInterval(() => {
-  storyTyped < storyFull.length && $("#story").style.display !== "none" && (storyTyped = Math.min(storyFull.length, storyTyped + 2), $("#stTxt").textContent = storyFull.slice(0, storyTyped));
+  storyTyped < storyFull.length && $("#story").style.display !== "none" && (storyTyped = Math.min(storyFull.length, storyTyped + 1), $("#stTxt").textContent = storyFull.slice(0, storyTyped));
 }, 22), $("#story").addEventListener("pointerdown", (e) => {
   if (e.preventDefault(), e.target.id === "stSkip") {
     storyQ = [], storyNext();
@@ -4102,7 +4102,7 @@ start = function() {
   const t = GK[e[0]];
   S.showcase = { k: t, prev: SAVE.gear[t], a: 0, rw: e }, SAVE.gear[t] = e[1], applyLook(), Object.assign(S.rig, { st: "up", psi: 0.05, th: 0.5, phi: 0, psiV: 0, grace: 999 }), S.air = false, S.vel = [0, 0, 0], kinematics(), $("#hud").style.visibility = "hidden", $("#ucName").textContent = e[2], $("#ucKind").textContent = "NOUVEAU À LA BOUTIQUE · " + fmtCash(price(e[0], e[1])) + " · TU AS " + fmtCash(SAVE.cash);
   const n = SAVE[e[0]].includes(e[1]);
-  $("#ucKeep").textContent = n ? "ÉQUIPER" : SAVE.cash >= price(e[0], e[1]) ? "ACHETER ET ÉQUIPER" : "PAS ASSEZ D'ARGENT", $("#ucLater").textContent = "PLUS TARD", show("#finish", 0), $("#unlock").style.display = "flex", sfxFanfare(), confetti(80);
+  $("#ucKeep").textContent = n ? "ÉQUIPER" : "ACHETER ET ÉQUIPER", $("#ucKeep").style.display = n || SAVE.cash >= price(e[0], e[1]) ? "" : "none", $("#ucLater").textContent = n || SAVE.cash >= price(e[0], e[1]) ? "PLUS TARD" : "CONTINUER", show("#finish", 0), $("#unlock").style.display = "flex", sfxFanfare(), confetti(80);
 }, $("#ucKeep").onclick = () => {
   const e = S.showcase;
   if (!e) return;
