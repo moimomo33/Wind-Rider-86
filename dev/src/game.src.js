@@ -2238,7 +2238,7 @@ function updateCam(e) {
   S.camYaw = S.camYaw == null ? S.yaw : S.camYaw, S.camYaw += wrapA(S.yaw - S.camYaw) * (1 - Math.exp(-3 * e));
   const t = [Math.sin(S.camYaw), 0, Math.cos(S.camYaw)], n = [-Math.cos(S.camYaw), 0, Math.sin(S.camYaw)], s = V.mul(n, -S.sS);
   let o, a, i = 1 - Math.exp(-5 * e);
-  const r = [S.pos[0], Math.max(S.pos[1], 0) * 0.5, S.pos[2]];
+  const aC = S.mode === "play" ? S.camAir || 0 : 0, r = [S.pos[0] - t[0] * aC * 2.2, Math.max(S.pos[1], 0) * (0.5 + 0.38 * aC), S.pos[2] - t[2] * aC * 2.2];
   if (S.mode === "menu" && (S.editCam === 1 || S.editCam === 2) && !S.showcase) {
     const l = S.editCam, f = S.time * (l === 1 ? 0.18 : 0.07) + 1.2, u = l === 1 ? 3.4 : 6.8, p = l === 1 ? [r[0], BEACH.y + 1.15, r[2]] : [r[0] + 1.6, BEACH.y + 0.5, r[2] - 0.8];
     o = V.add(p, [Math.cos(f) * u, l === 1 ? 0.4 : 3.2, Math.sin(f) * u]);

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Construction de Wind Rider '86 : game.src.js (moteur lisible) + modules + shell.html (page, modèles, sons) -> index.html
 cd "$(dirname "$0")"
-V=${V:-v9.6}
+V=${V:-v9.7}
 ES=/opt/npm-tools/node_modules/.bin/esbuild
 MODS="gfx.js juice.js tuto2.js replay.js vids.js v9.js brief.js tuto3.js sky2.js tsunami.js race2.js air.js fixes.js menu3.js"
 cat $MODS > /tmp/mods.js

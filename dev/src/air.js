@@ -62,3 +62,6 @@ function sweetTick(dt){const ok=S.mode==='play'&&S.rig.st==='up'&&!S.air&&!S.sim
 {const _l=landing;landing=function(v){const k=AIRC.k,lp=S.loop.type||S.loop.done,t=S.airT,h=S.airH,sp=Math.hypot(S.vel[0],S.vel[2]),r=_l.apply(this,arguments);if(S.mode==='play'&&!S.sim&&airOn()&&S.rig.st==='up'&&t>.8){const F=[Math.sin(S.yaw),Math.cos(S.yaw)];if(v>-4.2){S.shake=Math.min(S.shake,.08);if(k>.35||lp){JU.call=JU.call||{t:'RÉCEPTION DE VELOURS',a:0,small:1};flowAdd(8);S.vel[0]+=F[0]*.9;S.vel[2]+=F[1]*.9;}}else if(v<-8){juBurst(10,['#dff6ff','#18e0ff']);}S.vel[1]=Math.max(S.vel[1],0);void h;void sp;}return r;};}
 /* particules de vent : jamais collées à la caméra */
 {const _w=t2Wind;t2Wind=function(dt){_w(dt);const e=S.cam.eye;for(const p of T2.parts)if(Math.abs(p.x-e[0])<7&&Math.abs(p.z-e[2])<7)p.age=99;};}
+
+/* caméra : un peu de recul et elle monte avec toi, sans à-coup */
+{const _c=updateCam;updateCam=function(dt){if(dt)S.camAir=damp(S.camAir||0,S.mode==='play'&&S.air&&S.game!=='tsu'?1:0,S.air?5:2.6,dt);_c(dt);};}
