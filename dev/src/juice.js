@@ -36,7 +36,7 @@ function juTick(dt){if(S.mode!=='play'){JU.prevAir=S.air;return;}const sp=Math.h
  for(const d of JU.dol){d.t+=dt;d.x+=d.dx*d.v*dt;d.z+=d.dz*d.v*dt;}JU.dol=JU.dol.filter(d=>d.t<d.d*3);
  for(const r of JU.rings){r.r+=dt*14;r.a-=dt*1.4;}JU.rings=JU.rings.filter(r=>r.a>0);}
 function juRecord(t){JU.call={t,a:0,rec:1};try{[784,988,1175,1568].forEach((f,i)=>tone(f,f,.22,.09,'square',i*.07));}catch(e){}vib([20,30,20,30,60]);juBurst(30,['#ffd23a','#18e0ff','#ff2a8a']);}
-function juBurst(n,cols){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=.25+Math.random()*.6;JU.parts.push({x:.5,y:.55,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.3,a:1,c:cols[i%cols.length],s:2+Math.random()*3});}}
+function juBurst(n,cols){if(JU.parts.length>260)JU.parts.splice(0,JU.parts.length-260);for(let i=0;i<n;i++){const a=Math.random()*6.283,v=.25+Math.random()*.6;JU.parts.push({x:.5,y:.55,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.3,a:1,c:cols[i%cols.length],s:2+Math.random()*3});}}
 /* ---------- caméra qui s'incline dans le carve + zoom arrière avec la vitesse ---------- */
 {const _c=updateCam;updateCam=function(dt){_c(dt);if(S.mode!=='play'||CINE.on||!dt)return;const tg=clamp(-S.omega*.05*Math.max(S.p,.2),-.13,.13),nr=damp(JU.roll,tg,4,dt);S.cam.roll+=nr-JU.roll;JU.roll=nr;
  const sp=Math.hypot(S.vel[0],S.vel[2]);S.cam.fov+=clamp((sp-11)/8,0,1)*5*(1-Math.exp(-2.5*dt));};}

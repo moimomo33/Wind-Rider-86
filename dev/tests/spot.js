@@ -1,4 +1,4 @@
-const {open}=require('./lib');(async()=>{const {b,p,errs}=await open();await p.evaluate(()=>{window.NOBRIEF=1;SAVE.intro=1;window.NOBRIEF=1;SAVE.news=94;});await p.mouse.click(400,200);await p.waitForTimeout(800);
+const {open}=require('./lib');(async()=>{const {b,p,errs}=await open();await p.evaluate(()=>{window.NOBRIEF=1;SAVE.intro=1;window.NOBRIEF=1;SAVE.news=99;});await p.mouse.click(400,200);await p.waitForTimeout(800);
 console.log(await p.evaluate(()=>{if(CINE.on&&CINE.skip)CINE.skip();toMenu();S.camp=null;S.game='free';S.lv=0;S.wl=1;start();update(.016);
 const L=LVL,o=[];o.push('zone '+L.zone+' start '+S.pos.map(x=>x|0)+' wind '+S.wind.map(x=>x.toFixed(1))+' beach '+(L.beach?JSON.stringify({n:L.beach.n,off:L.beach.off}):'-'));
 for(const k of Object.keys(L)){const v=L[k];if(Array.isArray(v)&&v.length&&v.length<60&&typeof v[0]!=='number')o.push(k+' '+v.length+' '+JSON.stringify(v[0]).slice(0,120));}

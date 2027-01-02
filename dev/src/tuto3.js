@@ -2,7 +2,7 @@
 const ROX={on:false,x:0,z:0,y:0,yaw:0,spd:0,side:1,sS:1,j:0,a:.6,tag:''};
 const roxCol=hx('#ff3a9a');
 /* ---------- 1. « tu en as déjà fait ? » ---------- */
-const FASTSKIP=[5,6,8,10],OLDSTEP=[2,3,4];/* stop, recule et « Roxy dit » sont maintenant dans l'étape 1 */
+/* ordre : vitesse, SAUT tout de suite (le premier grand plaisir), puis tourner, planing, demi-tour */const SEQ=[0,1,9,5,6,7,8,10],SEQF=[0,1,9,7];/* stop, recule et « Roxy dit » sont maintenant dans l'étape 1 */
 function t2Begin(m){const go=()=>m>=5?misCard('start',5,()=>t2Race()):misCard('start',m,null);
  if(m>0){go();return;}
  MS.card=true;S.freeze=true;let c=$('#misCard');if(!c){c=document.createElement('div');c.id='misCard';document.body.appendChild(c);}
@@ -18,8 +18,8 @@ function t2Begin(m){const go=()=>m>=5?misCard('start',5,()=>t2Race()):misCard('s
  if(T2.demo&&!e){T2.demo=null;T2.sg=null;t2CtrlOff();tutStart();return;}
  if(!e&&TUT.i===1&&TUT.live&&TSTEPS[1].next())return;
  if(T2.bonus){if(!e){T2.bonus=null;ROX.on=false;MS.win=0;misCard('final',5,t2Out,0);}return;}
- t2RampOff();ROX.on=false;T2.enjoy=0;const m=misOf(TUT.i);let n=TUT.i+1;while(n<TSTEPS.length&&(OLDSTEP.includes(n)||T2.fast&&FASTSKIP.includes(n)))n++;const fin=n>=TSTEPS.length,m2=fin?5:misOf(n),go=()=>{TUT.i=n-1;_tn(e);};
- if(m2!==m){SAVE.tutoP=m2;saveGame();TUT.live=false;misCard('done',m,()=>misCard('start',m2,fin?()=>t2Race():go));return;}
+ t2RampOff();ROX.on=false;T2.enjoy=0;const m=misOf(TUT.i);const Q=T2.fast?SEQF:SEQ,qi=Q.indexOf(TUT.i),n=qi<0||qi+1>=Q.length?99:Q[qi+1],fin=n===99,m2=fin?5:misOf(n),go=()=>{TUT.i=n-1;_tn(e);};
+ if(m2!==m){SAVE.tutoP=m2;saveGame();TUT.live=false;T2.fast?misCard('start',m2,fin?()=>t2Race():go):misCard('done',m,fin?()=>t2Race():go);return;}
  go();};}
 /* sortie du tuto : directement vers la première épreuve */
 function t2Out(){ROX.on=false;T2.bonus=null;const camp=S.firstRun||S.camp;S.firstRun=false;try{chalEvent('TUTO');}catch(e){}if(camp){S.camp={i:0};campResult(true);SAVE.tutoDone=1;saveGame();S.from='#career';S.mode='menu';gameUI();playBrief('trim',()=>launchStage(1));}else toMenu();}

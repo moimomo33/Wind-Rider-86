@@ -123,4 +123,8 @@ R('const r = [S.pos[0], Math.max(S.pos[1], 0) * 0.5, S.pos[2]];','const aC = S.m
 # v9.8 : freestyle, départ en entrant dans la zone
 R('S.count > 0 ? L(Math.ceil(S.count), "ÉCHAUFFEMENT — LE CHRONO DÉMARRE À ZÉRO")','S.count > 0 ? (typeof SZ < "u" && SZ.on || L(Math.ceil(S.count), "ÉCHAUFFEMENT — LE CHRONO DÉMARRE À ZÉRO"))')
 R("1 min d'échauffement puis 3 minutes : ","Entre dans la zone pour démarrer, puis 3 minutes : ")
+# v9.9 : lâcher une main en l'air est une figure, pas un contact perdu
+R('s.st === "up" && D.held ? (x = E','s.st === "up" && D.held && !(S.mode === "play" && typeof FGX < "u" && trkFree(D)) ? (x = E')
+R(': x = V.add(V.madd(R, e.Ub, -0.55), V.mul(a, 0.12)), S.handPos[E] &&',': x = S.mode === "play" && typeof FGX < "u" && trkFree(D) ? V.add(V.madd(R, e.Ub, 0.42), V.mul(i, E === "R" ? 0.46 : -0.46)) : V.add(V.madd(R, e.Ub, -0.55), V.mul(a, 0.12)), S.handPos[E] &&')
+R('!s.raw && !o.raw && s.relT < 0.5','!s.raw && !o.raw && !(S.air && typeof FGX < "u" && trkOn()) && s.relT < 0.5')
 open('game.src.js','w').write(g)

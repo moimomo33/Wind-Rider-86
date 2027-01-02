@@ -1,0 +1,12 @@
+const {open}=require('./lib'),bot=require('./bot');(async()=>{const {b,p,errs}=await open({width:800,height:360});await p.evaluate(()=>{SAVE.intro=1;window.NOBRIEF=1;SAVE.news=99;SAVE.career=5;SAVE.cash=340;SAVE.trk={SAUT:{n:3,b:300},FRONTLOOP:{n:2,b:2000}};SAVE.vids={crash:1,lecon1:1,lecon2:1,lecon3:1,visite:1};});await p.mouse.click(400,200);await p.waitForTimeout(700);await p.evaluate(bot);await p.evaluate(()=>{if(CINE.on&&CINE.skip)CINE.skip();PP.off=true;toMenu();});const L=[];const sh=async n=>{await p.waitForTimeout(900);await p.screenshot({path:'y_'+n+'.png'});L.push('y_'+n+'.png');};
+const tap=t=>p.evaluate(t=>{const x=[...document.querySelectorAll('#mList .mitem')].find(e=>e.querySelector('b').textContent===t);if(!x)throw new Error('absent '+t);x.click();},t);
+await tap('JOUER');await sh('jouer');await tap('DÉFIS');await sh('defis');
+await p.evaluate(()=>{$('#wkGo').click();});await p.waitForTimeout(300);console.log(await p.evaluate(()=>{const r=botRun(200,{});return JSON.stringify(r).slice(0,150)+' '+JSON.stringify(SAVE.wk);}));await sh('wkfin');
+await p.evaluate(()=>{$('#bMenu2').click();});await sh('defis2');
+// étape 5 (chrono) ratée 3 fois
+for(let i=0;i<3;i++){await p.evaluate(()=>{S.from='#career';S.camp={i:5};const c=CAREER[5];S.lv=c.lv;S.wl=c.wl;S.game=c.g;start();S.count=0;S.raceT=172;finishGame();});await p.waitForTimeout(200);}await sh('echec');
+console.log(await p.evaluate(()=>{$('#bHelpR').click();return CAREER[5].goal+' '+S.mode;}));await p.evaluate(()=>{S.count=0;S.raceT=172;finishGame();});await sh('aide');console.log(await p.evaluate(()=>{toMenu();return CAREER[5].goal+' '+JSON.stringify(SAVE.help)+JSON.stringify(SAVE.stars);}));
+await p.evaluate(()=>{S.camp=null;S.firstRun=true;S.game='tuto';SAVE.tutoP=0;start();});await p.waitForTimeout(600);await p.evaluate(()=>{MS.win=1;misCard('final',5,()=>{},120);document.querySelectorAll('#misCard .gf')[1].click();});await sh('cadeau');await p.evaluate(()=>misCard('done',0,()=>{}));await sh('done');
+// fantôme d'un ami
+console.log(await p.evaluate(async()=>{const c=wkCfg(weekKey());const s=await gzB64(JSON.stringify({v:1,n:'LÉA',m:'chrono',l:c.l,w:c.w,t:99.5,g:[[0,0,0,0],[1,1,0,0]]}));await ghostImport(s);return JSON.stringify(SAVE.fr);}));
+console.log(errs.slice(0,5).join('\n')||'ok');require('child_process').execSync('montage '+L.join(' ')+' -tile 3x -geometry 640x+3+3 y.jpg');await b.close();})();

@@ -9,12 +9,12 @@ function airOn(){return CFG.airh!==0&&!S.sim;}
 function airLeft(g){const h=Math.max(0,S.pos[1]-waveH(S.pos[0],S.pos[2],S.time)),G=9.81*g,v=S.vel[1];return(v+Math.sqrt(Math.max(0,v*v+2*G*h)))/G;}
 function airLoopOk(){if(!airOn())return true;if(airLeft(.62)>.62)return true;if(AIRC.lowT<=0){AIRC.lowT=2;pop('TROP BAS POUR UN LOOP');}return false;}
 function airTick(dt){const A=AIRC;A.lowT-=dt;if(!S.air){A.e=Math.min(1,A.e+dt*1.6);A.k=A.dive=0;A.turn=0;A.g=1;return;}
- const L=H.L,R=H.R,two=L.held&&R.held,av=two?(L.r+R.r)/2:.5;A.tl=airLeft(A.g);
+ const L=H.L,R=H.R,one=L.raw!==R.raw&&S.air,two=L.held&&R.held||one,av=one?(L.raw?L:R).r:two?(L.r+R.r)/2:.5;A.tl=airLeft(A.g);
  const gl=two?clamp((.46-av)/.26,0,1):0,dv=two?clamp((av-.66)/.24,0,1):0;A.k=damp(A.k,gl*sm01(0,.25,A.e),7,dt);A.dive=damp(A.dive,dv,7,dt);if(gl>.3&&S.vel[1]<1)A.e=Math.max(0,A.e-dt*.34*gl);
  if(S.loop.type!==0){A.g=.7;const rem=6.2832-S.loop.ang,t=Math.max(.12,airLeft(.7));A.loop=clamp(rem/(t*.84),5,12.5);}
  else A.g=lerp(lerp(.92,S.vel[1]>0?.72:.34,A.k),2,A.dive);
  if(A.k>.4&&S.vel[1]<-3.2&&!S.loop.type)S.vel[1]=damp(S.vel[1],-3.2,3,dt);
- const dz=v=>Math.abs(v)<.14?0:(v-Math.sign(v)*.14)/.86,tilt=two?dz((L.l+R.l)/2):0,st=dz(clamp(S.steerUsed,-1,1)),inp=clamp(st*1.1+tilt,-1,1);let w=S.loop.type||S.aj?0:-inp*1.3;
+ const dz=v=>Math.abs(v)<.14?0:(v-Math.sign(v)*.14)/.86,tilt=two?dz(one?(L.raw?L:R).l:(L.l+R.l)/2):0,st=dz(clamp(S.steerUsed,-1,1)),inp=clamp(st*1.1+tilt,-1,1);let w=S.loop.type||S.aj?0:-inp*1.3;
  /* on s'oriente, mais sans jamais passer l'axe du vent : la voile reste du bon côté à l'atterrissage */
  if(w&&S.game!=='sky'){const t=t2Twa(),n=t+w*.35,sd=Math.sign(t)||1,a=Math.abs(n);if(Math.sign(n)!==sd||a<.72||a>2.7)w*=.05;const o=wrapA(S.yaw-A.y0);if(Math.sign(o)===Math.sign(w)&&Math.abs(o)>.95)w*=.1;}
  /* au-dessus d'un gouffre, le rider garde l'axe de la piste */
@@ -24,7 +24,7 @@ function airTick(dt){const A=AIRC;A.lowT-=dt;if(!S.air){A.e=Math.min(1,A.e+dt*1.
 /* petites consignes, seulement pour les premiers sauts */
 {const _l=launch;launch=function(){const r=_l.apply(this,arguments);if(S.mode==='play'&&!S.sim){AIRC.e=1;AIRC.y0=S.yaw;SAVE.jumpsN=(SAVE.jumpsN||0)+1;}return r;};
  const _h=skyHUD;skyHUD=function(c,w,h,OR){_h(c,w,h,OR);if(!airOn()||S.mode!=='play'||!S.air||S.airT<.18||S.loop.type||PH.on)return;const A=AIRC;c.save();c.textAlign='center';
-  if((SAVE.jumpsN||0)<=14&&A.tl>.45&&S.game!=='tuto'){const I=[['⬇⬇','PLANE',A.k>.4],['⬆⬆','DESCENDS',A.dive>.4],['⬅ ➡','DIRIGE',Math.abs(A.turn)>.3]];I.forEach(([a,t,on],i)=>{const x=w/2+(i-1)*104,y=h*.8;c.fillStyle=on?'rgba(143,255,176,.28)':'rgba(10,4,24,.55)';c.fillRect(x-48,y-17,96,34);c.font='15px sans-serif';c.fillStyle=on?'#8fffb0':'#fff';c.fillText(a,x,y-3);c.font='900 8px '+OR;c.fillText(t,x,y+11);});}
+  if((SAVE.jumpsN||0)<=14&&A.tl>.45&&S.game!=='tuto'&&!(FGX.card&&!FGX.card.end)){const I=[['⬇⬇','PLANE',A.k>.4],['⬆⬆','DESCENDS',A.dive>.4],['⬅ ➡','DIRIGE',Math.abs(A.turn)>.3]];I.forEach(([a,t,on],i)=>{const x=w/2+(i-1)*104,y=h*.8;c.fillStyle=on?'rgba(143,255,176,.28)':'rgba(10,4,24,.55)';c.fillRect(x-48,y-17,96,34);c.font='15px sans-serif';c.fillStyle=on?'#8fffb0':'#fff';c.fillText(a,x,y-3);c.font='900 8px '+OR;c.fillText(t,x,y+11);});}
   if(A.k>.25){const q=mpProj([S.pos[0],S.pos[1]+.2,S.pos[2]],w,h);if(q){const bw=70;c.fillStyle='rgba(10,4,24,.5)';c.fillRect(q[0]-bw/2,q[1]+22,bw,5);c.fillStyle='#8fffb0';c.fillRect(q[0]-bw/2,q[1]+22,bw*A.e,5);}}
   c.restore();};}
 

@@ -1359,7 +1359,7 @@ function scanThumbs(e) {
     } else i.raw && (i.lost = i.cancel ? 2.5 : 0, i.lost && (S.lostMsg = 1)), i.raw = false, i.pid = null, i.relT += e, i.vr = i.vl = 0;
   }
   const s = H.L, o = H.R;
-  !s.raw && !o.raw && s.relT < 0.5 && o.relT < 0.5 && Math.abs(s.endT - o.endT) < 120 && !s.lost && (s.lost = o.lost = 2.5, S.lostMsg = 1), S.lostMsg && S.rig.st === "up" && (S.lostMsg = 0, pop("CONTACT PERDU — REPOSE TES POUCES")), S.lostMsg = 0;
+  !s.raw && !o.raw && !(S.air && typeof FGX < "u" && trkOn()) && s.relT < 0.5 && o.relT < 0.5 && Math.abs(s.endT - o.endT) < 120 && !s.lost && (s.lost = o.lost = 2.5, S.lostMsg = 1), S.lostMsg && S.rig.st === "up" && (S.lostMsg = 0, pop("CONTACT PERDU — REPOSE TES POUCES")), S.lostMsg = 0;
   for (const a of ["L", "R"]) {
     const i = H[a];
     i.touch = i.raw || i.relT < (i.lost || (CFG.assist && S.asT > 0 ? 1.2 : 0.35)), i.raw && (i.lost = 0);
@@ -2356,7 +2356,7 @@ function drawSailor(e, t, n) {
   for (const [E, R] of [["R", v], ["L", m]]) {
     let x, L = false;
     const D = HA(E);
-    s.st === "up" && D.held ? (x = E === o.frontH ? t.grip[0] : t.grip[1], L = true) : s.st === "uphaul" ? x = V.madd(t.foot, t.m, lerp(0.6, 1.3, ease(s.t / 1.5)) + (E === o.frontH ? 0.05 : -0.15)) : s.st === "trans" ? x = V.madd(t.foot, t.m, 1.25 + (E === o.frontH ? 0.08 : -0.1)) : x = V.add(V.madd(R, e.Ub, -0.55), V.mul(a, 0.12)), S.handPos[E] && (x = V.lerp(V.add(S.handPos[E], S.pos), x, L && S.handHeld && S.handHeld[E] ? 0.85 : 0.3)), S.handPos[E] = V.sub(x, S.pos), (S.handHeld = S.handHeld || {})[E] = L;
+    s.st === "up" && D.held && !(S.mode === "play" && typeof FGX < "u" && trkFree(D)) ? (x = E === o.frontH ? t.grip[0] : t.grip[1], L = true) : s.st === "uphaul" ? x = V.madd(t.foot, t.m, lerp(0.6, 1.3, ease(s.t / 1.5)) + (E === o.frontH ? 0.05 : -0.15)) : s.st === "trans" ? x = V.madd(t.foot, t.m, 1.25 + (E === o.frontH ? 0.08 : -0.1)) : x = S.mode === "play" && typeof FGX < "u" && trkFree(D) ? V.add(V.madd(R, e.Ub, 0.42), V.mul(i, E === "R" ? 0.46 : -0.46)) : V.add(V.madd(R, e.Ub, -0.55), V.mul(a, 0.12)), S.handPos[E] && (x = V.lerp(V.add(S.handPos[E], S.pos), x, L && S.handHeld && S.handHeld[E] ? 0.85 : 0.3)), S.handPos[E] = V.sub(x, S.pos), (S.handHeld = S.handHeld || {})[E] = L;
     const w = ikArm(R, x, 0.33, 0.33, V.norm(V.add(V.mul(e.Ub, -1), V.mul(i, E === "R" ? 0.55 : -0.55))))[0];
     n || draw(TAPER, segM(w, R, h, h), OC.ar || C.skin, 1, SEGEM), draw(TAPER, segM(x, w, T, T), OC.fa || C.skin2, 1, SEGEM), seg(x, V.madd(x, V.norm(V.sub(x, w)), 0.07), 0.09, 0.07, C.skin);
   }
