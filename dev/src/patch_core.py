@@ -129,4 +129,9 @@ R(': x = V.add(V.madd(R, e.Ub, -0.55), V.mul(a, 0.12)), S.handPos[E] &&',': x = 
 R('!s.raw && !o.raw && s.relT < 0.5','!s.raw && !o.raw && !(S.air && typeof FGX < "u" && trkOn()) && s.relT < 0.5')
 # v10 : une vraie passe transparente pour les effets (faisceaux, colonnes, pluie, rubans)
 R('gl.depthMask(false), SAIL_ORD.length > SAIL_OPQ && draw(SAIL','gl.depthMask(false), typeof fxDraw < "u" && fxDraw(), SAIL_ORD.length > SAIL_OPQ && draw(SAIL')
+R("""      o = V.add(o, p), a = V.add(a, p);
+    }
+  } else if (CFG.cam === 3 && S.P) {""","""      o = V.add(o, p), a = V.add(a, p);
+    } else if (window.menuCam && !CINE.on) { const q = menuCam(r); q && (o = q[0], a = q[1]); }
+  } else if (CFG.cam === 3 && S.P) {""")
 open('game.src.js','w').write(g)

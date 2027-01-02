@@ -191,11 +191,11 @@ function t2Speedo(c,w,y,OR){const p=t2Ph(),v=t2Fwd()*3.6,gw=Math.min(330,w*.4),g
  ctx.restore();};}
 /* ---------- missions ---------- */
 const MISSIONS=[
- {n:'LA VITESSE',ic:'⛵',who:'ROXY',s:'Danny est à l\'hôpital, à cause de Vex. À toi de prendre sa place.',steps:[0,1,2,3,4],rew:60,goal:'suis les mains lumineuses avec tes pouces'},
- {n:'LE GRAND SAUT',ic:'🚀',who:'ROXY',s:'Tu vois ce tremplin ? Fonce.',steps:[9],rew:100,goal:'à fond, tout droit !'},
+ {n:'LA VITESSE',ic:'⛵',who:'ROXY',s:'Danny est à l\'hôpital, à cause de Vex. À toi de prendre sa place. Sa planche, hein. Pas son lit.',steps:[0,1,2,3,4],rew:60,goal:'suis les mains lumineuses avec tes pouces'},
+ {n:'LE GRAND SAUT',ic:'🚀',who:'ROXY',s:'Tu vois ce tremplin ? Fonce. Danny freinait toujours. Regarde où ça l\'a mené.',steps:[9],rew:100,goal:'à fond, tout droit !'},
  {n:'TOURNER',ic:'🧭',who:'ROXY',s:'Pas de gouvernail ici. C\'est la voile qui fait tourner la planche.',steps:[5,6],rew:70,goal:'glisse tes deux pouces ⬅ ➡'},
  {n:'LE PLANING',ic:'📱',who:'ROXY',s:'Ton téléphone, c\'est ta planche. Ce n\'est pas un volant.',steps:[7,8],rew:80,goal:'vitesse d\'abord, puis penche la planche'},
- {n:'DEMI-TOUR',ic:'↩',who:'ROXY',s:'Il faut aussi savoir revenir.',steps:[10],rew:120,goal:'tourne jusqu\'à repartir de l\'autre côté'},
+ {n:'DEMI-TOUR',ic:'↩',who:'ROXY',s:'Il faut aussi savoir revenir. Je viens pas te chercher.',steps:[10],rew:120,goal:'tourne jusqu\'à repartir de l\'autre côté'},
  {n:'COURSE CONTRE ROXY',ic:'🏁',who:'ROXY',s:'Deux bouées, puis l\'île. Montre-moi ce que tu vaux.',steps:[],rew:0,goal:'suis les anneaux dorés'}];
 const MS={card:false,m:0};
 function misOf(i){return MISSIONS.findIndex(m=>m.steps.includes(i));}

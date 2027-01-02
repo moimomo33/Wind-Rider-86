@@ -2256,7 +2256,7 @@ function updateCam(e) {
     if (l) {
       const p = V.mul(V.norm(V.cross(V.sub(a, o), UP)), l === 2 ? 2.6 : 0.9);
       o = V.add(o, p), a = V.add(a, p);
-    }
+    } else if (window.menuCam && !CINE.on) { const q = menuCam(r); q && (o = q[0], a = q[1]); }
   } else if (CFG.cam === 3 && S.P) {
     const l = S.P, f = S.basis;
     o = V.add(V.madd(l.head, l.facing, 0.2), V.mul(l.tdir, 0.1));
