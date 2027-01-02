@@ -1,13 +1,13 @@
 /* ================= CAMÉRA ET CARTES : la caméra n'entre jamais dans le décor, et chaque lieu a sa visite (le paysage, sans rider) ================= */
 /* relevé complet d'une carte : niveau + lieux, et ce qui laisse passer dessous (ponts, arches) */
-function clGet(){const l=LVL;if(!l)return null;const D=typeof decGet==='function'?decGet():null;if(l.clm&&l.clm.d===(D&&D.clg||null)&&l.clm.g===l.clg)return l.clm;if(!l.clg&&!(D&&D.clg))return null;
- const n=CLN*CLN,T=new Uint8Array(n),B=new Uint8Array(n).fill(255);for(const g of[l.clg,D&&D.clg])if(g)for(let k=0;k<n;k++){if(g.t[k]>T[k])T[k]=g.t[k];if(g.b[k]<B[k])B[k]=g.b[k];}
+function clGet(){const l=LVL;if(!l)return null;const D=typeof decGet==='function'?decGet():null;const ff=S.fest&&l.clgF||null;if(l.clm&&l.clm.d===(D&&D.clg||null)&&l.clm.g===l.clg&&l.clm.f===ff)return l.clm;if(!l.clg&&!(D&&D.clg))return null;
+ const n=CLN*CLN,T=new Uint8Array(n),B=new Uint8Array(n).fill(255);for(const g of[l.clg,D&&D.clg,ff])if(g)for(let k=0;k<n;k++){if(g.t[k]>T[k])T[k]=g.t[k];if(g.b[k]<B[k])B[k]=g.b[k];}
  /* on part du large : tout ce que l'eau atteint sans toucher un mur est praticable, le reste est plein jusqu'en haut */
  const U=new Uint8Array(n);if(l.only==='sky')U.fill(1);else{const st=[],go=(i,j)=>{if(i<0||j<0||i>=CLN||j>=CLN)return;const k=j*CLN+i;if(U[k]||(B[k]<15&&T[k]>6))return;U[k]=1;st.push(k);};const s=l.start?l.start.pos:[0,0,0];go(Math.floor(s[0]/CLC)+CLN/2,Math.floor(s[2]/CLC)+CLN/2);while(st.length){const k=st.pop(),i=k%CLN,j=(k-i)/CLN;go(i+1,j);go(i-1,j);go(i,j+1);go(i,j-1);}}
  /* gorges : tout ce qui est derrière les falaises est plein */if(l.chan&&l.only!=='sky')for(let k=0;k<n;k++)if(U[k]&&T[k]>6&&chD(l,(k%CLN-CLN/2+.5)*CLC,(Math.floor(k/CLN)-CLN/2+.5)*CLC)>2)U[k]=0;
- return l.clm={T,B,U,d:D&&D.clg||null,g:l.clg};}
+ return l.clm={T,B,U,d:D&&D.clg||null,g:l.clg,f:ff};}
 /* ce point est-il dans un volume ? (m = marge en mètres) */
-function clHit(x,y,z,m){const c=clGet();if(!c)return false;const i=Math.floor(x/CLC)+CLN/2,j=Math.floor(z/CLC)+CLN/2;if(i<0||j<0||i>=CLN||j>=CLN)return false;const k=j*CLN+i,t=c.T[k]/2-2;if(!c.T[k]||y>t+(m||0))return false;return!(c.U[k]&&y<c.B[k]/2-2-(m||0));}
+function clHit(x,y,z,m){if(typeof FSEA!=='undefined'&&FSEA&&y<11)for(const q of FSEA.caps)if(y<q[5]+(m||0)&&capD(q,x,z)<(m||0))return true;const c=clGet();if(!c)return false;const i=Math.floor(x/CLC)+CLN/2,j=Math.floor(z/CLC)+CLN/2;if(i<0||j<0||i>=CLN||j>=CLN)return false;const k=j*CLN+i,t=c.T[k]/2-2;if(!c.T[k]||y>t+(m||0))return false;return!(c.U[k]&&y<c.B[k]/2-2-(m||0));}
 const clBall=(x,y,z,r)=>clHit(x,y,z,r*.5)||clHit(x+r,y,z,0)||clHit(x-r,y,z,0)||clHit(x,y,z+r,0)||clHit(x,y,z-r,0)||clHit(x+r*.7,y,z+r*.7,0)||clHit(x-r*.7,y,z+r*.7,0)||clHit(x+r*.7,y,z-r*.7,0)||clHit(x-r*.7,y,z-r*.7,0);
 /* vue dégagée de e vers t, jusqu'à « s » mètres de la cible */
 function clSee(e,t,s){const d=V.sub(t,e),L=V.len(d),n=Math.ceil((L-(s||0))/2);for(let i=1;i<n;i++){const k=i*2/L;if(clHit(e[0]+d[0]*k,e[1]+d[1]*k,e[2]+d[2]*k,.3))return false;}return true;}

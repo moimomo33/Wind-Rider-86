@@ -191,10 +191,6 @@ void main(){
   float fr=pow(1.-max(dot(-vd,n),0.),3.)*(vB.y>.5?.45:1.);
   c=mix(c,mix(uFog*vec3(1.,.8,1.),uRefl,smoothstep(0.,.4,r.y)),fr*.58);
   float rs=max(dot(r,uSun),0.);c+=vec3(1.,.75,.6)*pow(rs,70.)*(vB.y>.5?.22:.7);
-  if(d<170.&&rs>.6){vec2 gp=vWP.xz*1.6;vec2 gc=floor(gp);float gh=hash(gc+floor(uTime*5.+hash(gc)*9.));vec2 gf=abs(fract(gp)-.5);c+=vec3(1.,.86,.72)*step(.9,gh)*step(gf.x+gf.y*2.2,.38)*pow(rs,9.)*.85*(1.-smoothstep(70.,170.,d));}
-  vec2 gq=abs(fract(vWP.xz/12.)-.5);vec2 fw=fwidth(vWP.xz/12.);
-  float ln=max(1.-smoothstep(0.,fw.x*1.6,.5-gq.x),1.-smoothstep(0.,fw.y*1.6,.5-gq.y));
-  c+=uGrid*ln*.16*(1.-smoothstep(25.,120.,d));
   float capd=clamp(uCap+g*1.4,0.,1.);
   if(capd>.02&&d<260.){vec2 q=vec2(dot(vWP.xz,uWd)-uTime*3.,dot(vWP.xz,vec2(-uWd.y,uWd.x)));vec2 cs=vec2(1.5,3.4);vec2 cell=floor(q/cs);vec2 f=fract(q/cs);
    float hh=hash(cell),sz=.35+.65*hash(cell+7.3);
@@ -1843,11 +1839,11 @@ function updateFX(e) {
   S.spray = S.spray.filter((i) => i.t < i.life), S.wakeT -= e, S.wakeT <= 0 && !S.air && t > 2 && S.basis && (S.wakeT = 0.07, S.wake.push({ x: S.pos[0] - S.basis.F0[0], z: S.pos[2] - S.basis.F0[2], t: 0, w: 0.25 + t * 0.03 }), S.wake.length > 40 && S.wake.shift());
   for (const i of S.wake) i.t += e;
   for (; S.wake.length && S.wake[0].t > 2.6; ) S.wake.shift();
-  const n = Math.round((22 + 26 * WINDS[S.wl].wf) * QP), s = S.cam.eye;
+  const n = Math.round((9 + 13 * WINDS[S.wl].wf) * QP), s = S.cam.eye;
   let o = 0;
   for (; S.streaks.length < n && o++ < 6; ) {
     const i = Math.random() * 6.2832, r = 7 + Math.random() * 60, c = s[0] + Math.cos(i) * r, l = s[2] + Math.sin(i) * r, f = windAt(c, l), u = Math.hypot(f[0], f[2]) / WINDS[S.wl].s;
-    Math.random() > clamp(u * u * 0.75, 0.08, 1) || S.streaks.push({ p: [c, 1 + Math.random() * 7.5, l], w: f, m: u, t: 0, life: 2.2 + Math.random() * 2.5, ph: Math.random() * 6 });
+    Math.random() > clamp(u * u * 0.75, 0.08, 1) || S.streaks.push({ p: [c, s[1] + 1.4 + Math.random() * 8.5, l], w: f, m: u, t: 0, life: 2.2 + Math.random() * 2.5, ph: Math.random() * 6 });
   }
   S.streaks.length > n && (S.streaks.length = n);
   for (const i of S.streaks) i.t += e, i.p = V.madd(i.p, i.w, e * 1.05), Math.hypot(i.p[0] - s[0], i.p[2] - s[2]) > 85 && (i.t = i.life);
@@ -2562,7 +2558,7 @@ function render() {
   PB.n = 0, window.sprayDraw && sprayDraw();
   const w = WINDS[S.wl].wf;
   for (const M of S.streaks) {
-    const k = Math.sin(Math.PI * M.t / M.life) * 0.5 * clamp(M.m, 0.5, 1.25), O = V.norm(M.w), N = (2.4 + 2.2 * w) * M.m, P = (0.022 + 0.014 * w) * clamp(M.m, 0.6, 1.5), z = Math.hypot(M.p[0] - r[0], M.p[1] - r[1], M.p[2] - r[2]);
+    const k = Math.sin(Math.PI * M.t / M.life) * 0.34 * clamp(M.m, 0.5, 1.25) * clamp((M.p[1] - r[1] - .5) / .9, 0, 1), O = V.norm(M.w), N = (2.4 + 2.2 * w) * M.m, P = (0.022 + 0.014 * w) * clamp(M.m, 0.6, 1.5), z = Math.hypot(M.p[0] - r[0], M.p[1] - r[1], M.p[2] - r[2]);
     if (z < 4) continue;
     const I = sst(4, 11, z), _ = V.mul(V.norm(V.cross(O, V.sub(M.p, r))), P);
     let B = M.p;

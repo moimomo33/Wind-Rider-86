@@ -2,7 +2,7 @@
    1 PARTIR (border la voile, la poussée grandit) · 2 SE DIRIGER (couple voile / centre de gravité) · 3 DEMI-TOUR (revenir vers l'île)
    puis bonus : 30 s pour revenir sur l'île. Démo « vidéo » (filtre + pouces qui suivent le rider) → À TOI ! → objectif → 10 s pour profiter. */
 const T2={sg:null,demo:null,toi:0,top:0,parts:[],hits:[],tipI:Math.floor(Math.random()*99),isl:null,enjoy:0,bonus:null,flash:0};
-if(CFG.windfx==null)CFG.windfx=1;
+if(CFG.windfx==null||!CFG.mer1){CFG.windfx=0;CFG.mer1=1;}/* la mer, rien que la mer : particules de vent en option */
 OPTS.splice(5,0,['windfx','VENT VISIBLE (particules)',['NON','LÉGER','FORT']]);
 const t2Up=()=>Math.atan2(-S.wind[0],-S.wind[2]);
 const t2Twa=()=>wrapA(S.yaw-t2Up());
@@ -112,7 +112,7 @@ function t2IslDraw(T){const I=T2.isl;if(!I||S.game!=='tuto')return;
  const eye=V.add(S.pos,[back[0]*7,13,back[2]*7]),tgt=V.add(S.pos,[-back[0]*3,0,-back[2]*3]),q=T2.top;
  S.cam.eye=V.lerp(S.cam.eye,eye,q*.3);S.cam.tgt=V.lerp(S.cam.tgt,tgt,q*.3);S.cam.roll*=1-q;};}
 /* ---------- particules de vent ---------- */
-function t2Dens(){if(LVL&&LVL.only==='sky')return 0;if(S.game==='tuto')return T2.top>.3?170:110;if(S.mode!=='play')return 0;return CFG.windfx===2?90:CFG.windfx===1?36:0;}
+function t2Dens(){if(LVL&&LVL.only==='sky')return 0;if(S.game==='tuto')return T2.top>.3?150:64;if(S.mode!=='play')return 0;return CFG.windfx===2?90:CFG.windfx===1?36:0;}
 function t2Wind(dt){const N=t2Dens(),P=T2.parts;if(!N){P.length=0;return;}const w=S.wind,wl=Math.hypot(w[0],w[2])||1,dn=[w[0]/wl,w[2]/wl],c=S.pos,R=T2.top>.3?16:30;
  const spawn=p=>{const a=(Math.random()-.5)*2*R;p.x=c[0]-dn[0]*R*(.6+Math.random()*.4)+dn[1]*a;p.z=c[2]-dn[1]*R*(.6+Math.random()*.4)-dn[0]*a;p.y=.4+Math.random()*(T2.top>.3?4.2:5);p.vx=w[0]*1.15;p.vz=w[2]*1.15;p.vy=0;p.hit=0;p.age=0;};
  while(P.length<N){const p={};spawn(p);const b=Math.random()*2*R;p.x+=dn[0]*b;p.z+=dn[1]*b;P.push(p);}if(P.length>N)P.length=N;

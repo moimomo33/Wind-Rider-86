@@ -2,18 +2,19 @@
    CAMPAGNE : chaque épreuve a son thème, chaque film le sien. Le thème part en même temps que le niveau et tourne jusqu'au bout :
    ni les dialogues, ni la pause, ni une nouvelle tentative, ni les menus ne le coupent.
    Premier menu et intro : Tag 33. Boss finaux : 26ème Expédition. Modes libres : les morceaux de Miao. */
-Object.assign(TRK,{bo_solennel:'Chambre 86',bo_espoir:'Premier bord',bo_regate:'La Grande Régate',bo_menace:'L\'ombre de Vex',bo_tempete:'Tempête sur les fjords',bo_vague:'La vague du siècle',bo_jam:'Miami Jam',bo_chrono:'Contre la montre',bo_final:'La main tendue',su_ciel:'Au-dessus des nuages'});
+Object.assign(TRK,{bo_solennel:'Chambre 86',bo_espoir:'Premier bord',bo_regate:'La Grande Régate',bo_menace:'L\'ombre de Vex',bo_tempete:'Tempête sur les fjords',bo_vague:'La vague du siècle',bo_jam:'Miami Jam',bo_chrono:'Contre la montre',bo_final:'La main tendue',lo_maree:'Marée basse',lo_chambre:'Chambre 12',su_ciel:'Au-dessus des nuages'});
 /* niveaux d'écoute égalisés (les fichiers vont de -9 à -19 LUFS) */
-Object.assign(LG,{bo_solennel:.92,bo_espoir:.84,bo_regate:.86,bo_menace:.86,bo_tempete:.86,bo_vague:.90,bo_jam:.82,bo_chrono:.84,bo_final:.92,su_ciel:.82,miao_asia:.86,miao_disciple:.52,miao_epopee:1,miao_expedition:1,miao_getbetter:.76,miao_icecream:.54,miao_jaimebien:.42,miao_louche:.70,miao_onion:.65,miao_oried:.42,miao_pretre:.60,miao_psytrance:.46,miao_samewave:.82,miao_tag33:.64,miao_tatiana:.82,miao_trai:.82,miao_wowwow:.86});
-{const _t=trkURL;trkURL=function(e){return/^(su|bo)_/.test(e)?'music/'+e+'.mp3':_t(e);};}
+Object.assign(LG,{bo_solennel:.92,bo_espoir:.84,bo_regate:.86,bo_menace:.86,bo_tempete:.86,bo_vague:.90,bo_jam:.82,bo_chrono:.84,bo_final:.92,lo_maree:.84,lo_chambre:.80,su_ciel:.82,miao_asia:.86,miao_disciple:.52,miao_epopee:1,miao_expedition:1,miao_getbetter:.76,miao_icecream:.54,miao_jaimebien:.42,miao_louche:.70,miao_onion:.65,miao_oried:.42,miao_pretre:.60,miao_psytrance:.46,miao_samewave:.82,miao_tag33:.64,miao_tatiana:.82,miao_trai:.82,miao_wowwow:.86});
+{const _t=trkURL;trkURL=function(e){return/^(su|bo|lo)_/.test(e)?'music/'+e+'.mp3':_t(e);};}
 /* le thème de chaque épreuve, et celui de chaque film */
-const CUE={0:'bo_espoir',1:'bo_chrono',2:'bo_vague',3:'bo_jam',4:'su_ciel',5:'bo_regate',6:'bo_tempete',7:'bo_chrono',8:'bo_menace',9:'bo_chrono',10:'bo_espoir',11:'bo_regate',12:'bo_vague',13:'bo_chrono',14:'bo_final',15:'bo_regate',16:'miao_expedition',17:'bo_regate',18:'su_ciel',19:'bo_chrono',20:'bo_tempete',21:'bo_vague',22:'su_contretemps',23:'miao_expedition'};
-const FCUE={finale:'miao_tag33',lecon1:'bo_espoir',lecon2:'bo_espoir',lecon3:'bo_espoir',visite:'bo_solennel',veille:'bo_menace',main:'bo_final',retour:'bo_final'};
+/* les moments calmes ont leur lo-fi : l'école, les leçons, l'hôpital, le lac plat, le feu de camp, la balade */
+const CUE={0:'lo_maree',1:'bo_espoir',2:'bo_vague',3:'bo_jam',4:'su_ciel',5:'bo_regate',6:'bo_tempete',7:'bo_chrono',8:'bo_menace',9:'bo_chrono',10:'lo_maree',11:'bo_regate',12:'bo_vague',13:'bo_chrono',14:'bo_final',15:'bo_regate',16:'miao_expedition',17:'bo_regate',18:'su_ciel',19:'bo_chrono',20:'bo_tempete',21:'bo_vague',22:'su_contretemps',23:'miao_expedition'};
+const FCUE={finale:'miao_tag33',lecon1:'lo_maree',lecon2:'lo_maree',lecon3:'lo_maree',visite:'lo_chambre',veille:'bo_menace',main:'bo_final',retour:'lo_maree'};
 /* débuts et fins réels, en secondes : certains fichiers finissent par un long silence */
 const TCUT={miao_wowwow:[8.6,129],miao_onion:[0,96.8],miao_jaimebien:[0,132.5],miao_getbetter:[1.6,218],miao_samewave:[0,113],miao_expedition:[0,133],miao_louche:[0,90],miao_trai:[0,136],miao_tatiana:[0,60]};
 const DJP={libre:['miao_louche','miao_getbetter','miao_asia','miao_samewave','miao_trai','miao_wowwow','miao_onion','miao_epopee','miao_tatiana','miao_jaimebien'],course:['miao_icecream','miao_psytrance','miao_jaimebien','miao_oried','miao_disciple','miao_getbetter','miao_trai','miao_onion'],style:['miao_wowwow','miao_icecream','miao_jaimebien','miao_onion','miao_louche','miao_trai'],vague:['miao_disciple','miao_oried','miao_pretre'],ciel:['miao_psytrance','miao_samewave','miao_epopee','miao_icecream','miao_getbetter'],nuit:['miao_pretre','miao_disciple','miao_epopee','miao_louche'],boss:['miao_expedition'],intro:['miao_tag33']};
 /* hors campagne, le thème du lieu passe une fois sur n */
-const DJT={vague:['bo_vague',1],ciel:['su_ciel',3],nuit:['bo_tempete',2]};
+const DJT={vague:['bo_vague',1],ciel:['su_ciel',3],nuit:['bo_tempete',2],libre:['lo_maree',3]};
 const DJ={d:[],a:0,id:null,key:'',kind:'libre',since:99,n:{},last:SAVE.djl||[],pos:{},hold:0,duck:1,rt:false,lp:null,an:null,bt:0,nt:null,lock:0,loop:0,mute:0,nx:{}};
 function djMk(){for(let i=0;i<2;i++){const el=new Audio();el.preload='auto';const k={el,id:null,lv:0,dir:0,dur:1,node:null,run:false};el.addEventListener('error',()=>{if(!k.id)return;MUS.bad=MUS.bad||{};MUS.bad[k.id]=1;k.id=null;k.run=false;k.dir=-1;if(DJ.d[DJ.a]===k)DJ.id=null;});DJ.d.push(k);}}
 /* les nouvelles musiques arrivent : on remet une fois le réglage sur « musiques du jeu » */

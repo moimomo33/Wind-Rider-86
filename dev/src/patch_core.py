@@ -238,4 +238,12 @@ R("""(show("#finish", 0), story(ENDING2, () => {
           $("#cineCard").classList.remove("on"), show("#finish", 1);
         }, 3500);
       }));""","""(show("#finish", 0), filmPlay("retour", () => show("#finish", 1)));""")
+# le vent se voit dans le ciel, jamais par-dessus la mer
+R('const n = Math.round((22 + 26 * WINDS[S.wl].wf) * QP), s = S.cam.eye;','const n = Math.round((9 + 13 * WINDS[S.wl].wf) * QP), s = S.cam.eye;')
+R('S.streaks.push({ p: [c, 1 + Math.random() * 7.5, l]','S.streaks.push({ p: [c, s[1] + 1.4 + Math.random() * 8.5, l]')
+R('const k = Math.sin(Math.PI * M.t / M.life) * 0.5 * clamp(M.m, 0.5, 1.25)','const k = Math.sin(Math.PI * M.t / M.life) * 0.34 * clamp(M.m, 0.5, 1.25) * clamp((M.p[1] - r[1] - .5) / .9, 0, 1)')
+# la mer, et rien d'autre : ni grille, ni petites étoiles
+import re as _re
+g,_n=_re.subn(r"  if\(d<170\.&&rs>\.6\)\{vec2 gp=vWP\.xz\*1\.6;.*?\n","",g,count=1);assert _n==1
+g,_n=_re.subn(r"  vec2 gq=abs\(fract\(vWP\.xz/12\.\)-\.5\);.*?c\+=uGrid\*ln\*\.16\*\(1\.-smoothstep\(25\.,120\.,d\)\);\n","",g,count=1,flags=_re.S);assert _n==1
 open('game.src.js','w').write(g)
