@@ -20,3 +20,5 @@
 #misCard .mbig{display:block;margin:6px auto 0;text-align:center}
 #misCard .mbig{padding:12px 20px!important;justify-content:center;max-width:100%}#misCard .mc-in div>.mbig{font-size:14px;margin:6px 0 0;white-space:nowrap}
 #itemBtn{left:auto!important;right:16px!important;top:36%!important;transform:none!important}
+body.insky #flowBtn{top:calc(36% + 78px)!important;right:16px!important;bottom:auto!important}
+#flipBtn.mini{font-size:0!important;min-width:0!important;width:46px;height:34px;padding:0!important;opacity:.8}#flipBtn.mini{display:block;text-align:center}#flipBtn.mini *{display:none}#flipBtn.mini::after{content:'⇄';font-size:18px;display:block;width:100%;text-align:center;margin:0;letter-spacing:0}

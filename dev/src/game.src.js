@@ -1517,7 +1517,7 @@ function updateRig(e) {
   t.st !== "up" && (S.push = 0), hmapUpdate();
   for (const a of ["L", "R"]) {
     const i = H[a];
-    i.r = damp(i.r, i.tr, 9, e), i.l = damp(i.l, i.tl, 9, e), i.popT > 0 && (i.popT -= e), i.flkT > 0 && (i.flkT -= e), i.vr < -3.2 && i.raw && (i.popT = 0.17), Math.abs(i.vl) > 3 && i.raw && (i.flk = Math.sign(i.vl), i.flkT = 0.22);
+    i.r = damp(i.r, i.tr, 9, e), i.l = damp(i.l, i.tl, 9, e), i.popT > 0 && (i.popT -= e), i.flkT > 0 && (i.flkT -= e), i.vr < -3.2 && i.raw && (i.popT = 0.17), Math.abs(i.vl) > (airOn() ? 4 : 3) && i.raw && (i.flk = Math.sign(i.vl), i.flkT = 0.22);
   }
   const n = H.L.touch || H.R.touch, s = S.side !== S.wsRaw;
   S.twa = calcTwa(), s ? S.md === 0 && (S.md = S.twa < 2.356 ? 1 : 2) : (S.md = 0, S.bwHold = false), S.bw = S.md === 1, S.bw || (S.forcing = 0), S.bwStuck = S.md && t.st === "up" && !S.air && Math.hypot(S.vel[0], S.vel[2]) < 1.2 ? (S.bwStuck || 0) + e : 0;
@@ -1596,7 +1596,7 @@ function respawn(e, t, n) {
 function landing(e) {
   const t = S.loop;
   if (spawnSpray(18, true), sfxSplash(clamp(-e / 8, 0.3, 1)), S.shake = clamp(-e / 14, 0.1, 0.5), vib(35), S.aj) {
-    const n = S.aj.t > 0.42;
+    const n = S.aj.t > (airOn() ? 0.18 : 0.42);
     if (S.yaw = S.aj.y0 + S.aj.sg * Math.PI, S.aj = null, !n) {
       crash("AIR JIBE RATÉ", "AIR JIBE RATÉ");
       return;
@@ -1605,7 +1605,7 @@ function landing(e) {
     S.vel[0] = Math.sin(S.yaw) * s, S.vel[2] = Math.cos(S.yaw) * s, trick("AIR JIBE", 900), t.type !== 0 && 6.2832 - t.ang < 1.05 && (t.done = t.type), t.done && (trick(t.done > 0 ? "FRONTLOOP" : "BACKLOOP", t.done > 0 ? 1500 : 1200), trick("COMBO AÉRIEN", 1200), t.done = 0), t.type = 0, t.ang = 0;
     return;
   }
-  if (t.type !== 0) if (6.2832 - t.ang < 1.05) t.done = t.type;
+  if (t.type !== 0) if (6.2832 - t.ang < (airOn() ? 1.9 : 1.05)) t.done = t.type;
   else {
     crash("CRASH !", "LOOP RATÉ");
     return;
@@ -1616,7 +1616,7 @@ const MASS = 95, IYAW0 = 55;
 function aero(e, t, n) {
   const s = V.len(e);
   if (s < 0.1) return [[0, 0, 0], 0, 1];
-  const o = V.dot(e, t), a = Math.abs(o) / s, i = S.sim && a > 0.45 ? Math.max(0.45, 1 - (a - 0.45) * 1.7) : 1, r = 1.25 * Math.tanh(3.5 * a) * i, c = 0.5 * 1.2 * n * s * s, l = o > 0 ? 1 : -1;
+  const o = V.dot(e, t), a = Math.abs(o) / s, i = S.sim && a > 0.45 ? Math.max(0.45, 1 - (a - 0.45) * 1.7) : 1, r = (S.sim ? 1.25 * Math.tanh(3.5 * a) : 1.25 * Math.tanh(6 * a) * (a > 0.5 ? Math.max(0.86, 1 - (a - 0.5) * 0.4) : 1)) * i, c = 0.5 * 1.2 * n * s * s, l = o > 0 ? 1 : -1;
   return [V.add(V.mul(t, c * r * l), V.mul(e, c * (0.04 + (S.sim ? 0.3 * Math.max(0, a - 0.45) : 0)) / s)), a, l];
 }
 function physStep(e) {
@@ -1642,7 +1642,7 @@ function physStep(e) {
   const x = l > a.pu && m ? 1 : l < a.pu - 1.4 || !m ? 0 : S.p;
   S.p = damp(S.p, x, 1.8, e), S.preload = Math.max(S.preload - e * 1.3, S.trim > 0 ? S.trim : 0), v === "up" && !S.air && o.a > 7 && Math.abs(R) > 1e3 && H.L.held && H.R.held ? (S.ovr += e, S.ovr > 1 && (S.ovr = 0, crash("CATAPULTE !", "SURPUISSANCE — CHOQUE LA VOILE"))) : S.ovr = Math.max(0, S.ovr - e * 2);
   let L, D;
-  if (S.air) L = (E * 0.6 - 0.25 * l * Math.abs(l)) / MASS, D = (R * 0.4 - 3 * f) / MASS;
+  if (S.air) airOn() ? (L = (E * 0.12 - 0.1 * l * Math.abs(l)) / MASS, D = -1.8 * f) : (L = (E * 0.6 - 0.25 * l * Math.abs(l)) / MASS, D = (R * 0.4 - 3 * f) / MASS);
   else {
     const _ = (lerp(6, a.cd, S.p) + (m ? 0 : 9) + 1.3 * Math.abs(S.trim) * S.p) * l * Math.abs(l) + (l < 0 ? 90 * l : 0), B = (250 + 180 * Math.abs(l)) * f + 150 * f * Math.abs(f), F = -9.81 * (h[1] * n[0] + h[2] * n[2]), j = -9.81 * (h[1] * s[0] + h[2] * s[2]);
     L = (E - _) / MASS + F * 0.85, D = (R - B) / MASS + j * 0.3;
@@ -1672,15 +1672,15 @@ function physStep(e) {
         }
       }
     }
-    F += q * (j - S.omega) - (200 + 35 * w) * S.omega * (S.air ? 0.2 : 1) * (S.tackK ? 1 - 0.5 * S.tackK : 1), S.omega += F / (IYAW0 * o.yaw) * e, S.yaw += S.omega * e;
+    F += q * (j - S.omega) - (200 + 35 * w) * S.omega * (S.air ? 0.2 : 1) * (S.tackK ? 1 - 0.5 * S.tackK : 1), S.air && airOn() ? S.omega = damp(S.omega, AIRC.turn, 6, e) : S.omega += F / (IYAW0 * o.yaw) * e, S.yaw += S.omega * e;
   }
   const A = [Math.sin(S.yaw), 0, Math.cos(S.yaw)], M = [-Math.cos(S.yaw), 0, Math.sin(S.yaw)];
-  S.aj ? (S.vel[0] *= 1 - 0.6 * e, S.vel[2] *= 1 - 0.6 * e) : (S.vel[0] = A[0] * l + M[0] * f + i, S.vel[2] = A[2] * l + M[2] * f + r), S.u = l, S.vel[1] -= 9.81 * e, S.pos[0] += S.vel[0] * e, S.pos[2] += S.vel[2] * e, S.pos[1] += S.vel[1] * e;
+  S.aj ? (S.vel[0] *= 1 - 0.6 * e, S.vel[2] *= 1 - 0.6 * e) : (S.vel[0] = A[0] * l + M[0] * f + i, S.vel[2] = A[2] * l + M[2] * f + r), S.u = l, S.vel[1] -= 9.81 * (S.air && airOn() ? AIRC.g : 1) * e, S.pos[0] += S.vel[0] * e, S.pos[2] += S.vel[2] * e, S.pos[1] += S.vel[1] * e;
   const k = waveAt(S.pos[0], S.pos[2], S.time), O = k[3] + S.vel[0] * k[1] + S.vel[2] * k[2];
   if (S.air) {
     S.airT += e, S.airH = Math.max(S.airH, S.pos[1] - k[0]);
     const I = S.loop;
-    S.loopReq && I.type === 0 && !I.done && !S.aj && S.airT > 0.04 && S.jumpV0 > 3 && v === "up" && (I.type = S.loopReq, S.vel[1] += 1.3, sfxWhoosh()), S.loopReq = 0, I.type !== 0 && (I.ang += 7.6 * o.loop * e, I.ang >= 6.2832 && (I.done = I.type, I.type = 0, I.ang = 0, msg(I.done > 0 ? "FRONTLOOP !" : "BACKLOOP !", 1.2)));
+    S.loopReq && I.type === 0 && !I.done && !S.aj && S.airT > 0.04 && S.jumpV0 > 3 && v === "up" && airLoopOk() && (I.type = S.loopReq, S.vel[1] += 1.3, sfxWhoosh()), S.loopReq = 0, I.type !== 0 && (I.ang += (airOn() ? AIRC.loop : 7.6 * o.loop) * e, I.ang >= 6.2832 && (I.done = I.type, I.type = 0, I.ang = 0, msg(I.done > 0 ? "FRONTLOOP !" : "BACKLOOP !", 1.2)));
   } else S.loopReq = 0;
   if (S.pos[1] <= k[0]) {
     const I = S.air;
@@ -2356,7 +2356,7 @@ function drawSailor(e, t, n) {
   for (const [E, R] of [["R", v], ["L", m]]) {
     let x, L = false;
     const D = HA(E);
-    s.st === "up" && D.held ? (x = E === o.frontH ? t.grip[0] : t.grip[1], L = true) : s.st === "uphaul" ? x = V.madd(t.foot, t.m, lerp(0.6, 1.3, ease(s.t / 1.5)) + (E === o.frontH ? 0.05 : -0.15)) : s.st === "trans" ? x = V.madd(t.foot, t.m, 1.25 + (E === o.frontH ? 0.08 : -0.1)) : x = V.add(V.madd(R, e.Ub, -0.55), V.mul(a, 0.12)), S.handPos[E] && (x = V.lerp(S.handPos[E], x, L && S.handHeld && S.handHeld[E] ? 0.85 : 0.3)), S.handPos[E] = x, (S.handHeld = S.handHeld || {})[E] = L;
+    s.st === "up" && D.held ? (x = E === o.frontH ? t.grip[0] : t.grip[1], L = true) : s.st === "uphaul" ? x = V.madd(t.foot, t.m, lerp(0.6, 1.3, ease(s.t / 1.5)) + (E === o.frontH ? 0.05 : -0.15)) : s.st === "trans" ? x = V.madd(t.foot, t.m, 1.25 + (E === o.frontH ? 0.08 : -0.1)) : x = V.add(V.madd(R, e.Ub, -0.55), V.mul(a, 0.12)), S.handPos[E] && (x = V.lerp(V.add(S.handPos[E], S.pos), x, L && S.handHeld && S.handHeld[E] ? 0.85 : 0.3)), S.handPos[E] = V.sub(x, S.pos), (S.handHeld = S.handHeld || {})[E] = L;
     const w = ikArm(R, x, 0.33, 0.33, V.norm(V.add(V.mul(e.Ub, -1), V.mul(i, E === "R" ? 0.55 : -0.55))))[0];
     n || draw(TAPER, segM(w, R, h, h), OC.ar || C.skin, 1, SEGEM), draw(TAPER, segM(x, w, T, T), OC.fa || C.skin2, 1, SEGEM), seg(x, V.madd(x, V.norm(V.sub(x, w)), 0.07), 0.09, 0.07, C.skin);
   }
@@ -2574,9 +2574,9 @@ function drawHUD(e) {
     const A = w === "L" ? n * 0.25 : n * 0.75, M = H[w];
     (o >= 2 && !QUIET()) && (ctx.strokeStyle = "rgba(24,224,255,.12)", ctx.beginPath(), ctx.moveTo(A, s * 0.14), ctx.lineTo(A, s * 0.88), ctx.moveTo(A - n * 0.18, s * 0.5), ctx.lineTo(A + n * 0.18, s * 0.5), ctx.stroke(), ctx.font = "700 9px " + a, ctx.textAlign = "center", ctx.fillStyle = "rgba(255,255,255,.42)", ctx.fillText("TENDRE ▲", A, s * 0.11)), o >= 1 && !QUIET() && S.rig.st === "up" && (ctx.font = "700 8px " + a, ctx.textAlign = "center", ctx.fillStyle = w === b ? "rgba(24,224,255,.55)" : "rgba(255,42,138,.55)", ctx.fillText(w === b ? "◀ BRAS AVANT · MÂT ▶" : "◀ BRAS ARRIÈRE · ÉCOUTE ▶", A, s * 0.95)), M.raw && (ctx.beginPath(), ctx.arc(M.x / t, M.y / t, 28, 0, 7), ctx.strokeStyle = M.held ? "rgba(255,42,138,.9)" : "rgba(239,226,196,.8)", ctx.lineWidth = 3, ctx.stroke(), ctx.fillStyle = M.held ? "rgba(255,42,138,.16)" : "rgba(239,226,196,.14)", ctx.fill());
   }
-  ctx.textAlign = "left", ctx.font = "900 25px " + a, ctx.fillStyle = "#fff", ctx.shadowColor = "#ff2a8a", ctx.shadowBlur = GLOW * 8, ctx.fillText(l.toFixed(1), 58, 26), ctx.shadowBlur = GLOW * 0, ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(24,224,255,.8)", ctx.fillText("NŒUDS", 60, 44);
+  ctx.textAlign = "left", ctx.font = "900 25px " + a, ctx.fillStyle = "#fff", ctx.shadowColor = "#ff2a8a", ctx.shadowBlur = GLOW * 8, S.game !== "tuto" && ctx.fillText(l.toFixed(1), 58, 26), ctx.shadowBlur = GLOW * 0, ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(24,224,255,.8)", S.game !== "tuto" && ctx.fillText("NŒUDS", 60, 44);
   const h = S.rig.st === "up", T = S.air ? "AIR !" : h && (S.md === 1 || S.push > 0.4) ? "À CONTRE" : h && S.md === 2 ? "CLEW FIRST" : S.p > 0.6 ? "STRAPS" : "";
-  if (T && (ctx.fillStyle = "#efe2c4", ctx.fillText(T, 104, 44)), ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(143,207,174,.75)", ctx.fillText("💰 " + Math.round(SAVE.cash || 0), 60, 56), S.ovr > 0.15) ctx.fillStyle = "#d9576a", ctx.font = "900 11px " + a, ctx.fillText("SURPUISSANCE — CHOQUE !", 60, 66);
+  if (T && T !== "STRAPS" && S.game !== "tuto" && (ctx.fillStyle = "#efe2c4", ctx.fillText(T, 104, 44)), ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(143,207,174,.75)", o >= 1 && !QUIET() && ctx.fillText("💰 " + Math.round(SAVE.cash || 0), 60, 56), S.ovr > 0.15) ctx.fillStyle = "#d9576a", ctx.font = "900 11px " + a, ctx.fillText("SURPUISSANCE — CHOQUE !", 60, 66);
   else if (o >= 2) {
     const w = Math.hypot(S.wind[0], S.wind[2]) * 1.944, A = V.len(S.va) * 1.944;
     ctx.fillStyle = "rgba(255,255,255,.8)", ctx.font = "700 9px " + a, ctx.fillText("VENT " + w.toFixed(0) + " · APPARENT " + A.toFixed(0) + " nds", 60, 66), ctx.fillText("VOILE " + Math.round(S.rig.th * 57.3) + "° · " + Math.round(FPSV) + " IPS", 60, 79);
@@ -3680,7 +3680,7 @@ OPTS.splice(3, 0, ["tackHelp", "AIDE AU VIREMENT (élan face au vent)", ["NON", 
 const KTS = 1.944;
 function optTh(e) {
   const t = Math.abs(luffTheta());
-  return e === 0 ? clamp(t - 0.22, 0.15, 1.5) : sheetTh(e, 0.5);
+  return e === 0 ? clamp(t - (S.sim ? 0.22 : 0.11 + 0.12 * Math.min(1.6, t)), 0.12, 1.5) : sheetTh(e, 0.5);
 }
 function assistTh(e) {
   return optTh(e);

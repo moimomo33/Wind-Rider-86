@@ -38,7 +38,7 @@ function ambAuto(){let i=0;if(S.camp)i=AMB_CAR[S.camp.i]||0;else if(['free','chr
 /* ---------- 2. FLOW : la jauge se remplit en ridant bien, puis on la déclenche ---------- */
 const FLOW={v:0,on:0,near:0,said:0,ui:0};
 {const b=document.createElement('button');b.id='flowBtn';b.innerHTML='<i><span>⚡</span><small>FLOW</small></i>';document.body.appendChild(b);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();flowGo();});}
-const flowOk=()=>S.mode==='play'&&!['tuto','sim','sky'].includes(S.game)&&!S.sim&&!(typeof SIM!=='undefined'&&SIM.on)&&!CINE.on;
+const flowOk=()=>S.mode==='play'&&!['tuto','sim'].includes(S.game)&&!S.sim&&!(typeof SIM!=='undefined'&&SIM.on)&&!CINE.on;
 function flowAdd(k){if(!flowOk()||FLOW.on>0)return;const o=FLOW.v;FLOW.v=clamp(FLOW.v+k,0,100);if(o<100&&FLOW.v>=100){try{[523,659,784,1047].forEach((f,i)=>pluck(f,.12,i*.06,AU&&AU.sfx,.4));}catch(e){}vib([30,30,30]);if(FLOW.said<2){FLOW.said++;pop('⚡ FLOW PRÊT : TOUCHE L\'ÉCLAIR À DROITE !',true);}}}
 function flowGo(){if(!flowOk()||FLOW.v<100||FLOW.on>0)return;FLOW.on=8;FLOW.v=100;S.flash=.35;S.shake=.35;vib([60,30,120]);pop('⚡ FLOW ! VITESSE + SAUTS + POINTS ×1,5',true);try{sfxWhoosh();sfxFanfare();tone(110,880,.7,.12,'sawtooth');}catch(e){}juBurst(40,['#ffd23a','#ff2a8a','#18e0ff']);}
 document.addEventListener('keydown',e=>{if(e.key==='v'||e.key==='V')flowGo();});

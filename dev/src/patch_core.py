@@ -101,4 +101,21 @@ R('S.mode === "play" && S.count > 0 && pop("STYLE = BONUS','S.mode === "play" &&
 R('S.mode === "play" && pop("STYLE = BONUS','S.mode === "play" && S.game === "chrono" && !(S.camp && S.camp.i < 3) && pop("STYLE = BONUS')
 R('fmt(stage().goal), f, 146)','fmt(stage().goal), f, 117)')
 R('RACE.rank + "e / "','RACE.rank + (RACE.rank === 1 ? "er / " : "e / ")')
+# ---- v9.5 : sauts qu'on maîtrise (voir air.js)
+R('if (S.air) L = (E * 0.6 - 0.25 * l * Math.abs(l)) / MASS, D = (R * 0.4 - 3 * f) / MASS;','if (S.air) airOn() ? (L = (E * 0.12 - 0.1 * l * Math.abs(l)) / MASS, D = -1.8 * f) : (L = (E * 0.6 - 0.25 * l * Math.abs(l)) / MASS, D = (R * 0.4 - 3 * f) / MASS);')
+R('S.omega += F / (IYAW0 * o.yaw) * e, S.yaw += S.omega * e;','S.air && airOn() ? S.omega = damp(S.omega, AIRC.turn, 6, e) : S.omega += F / (IYAW0 * o.yaw) * e, S.yaw += S.omega * e;')
+R('S.u = l, S.vel[1] -= 9.81 * e,','S.u = l, S.vel[1] -= 9.81 * (S.air && airOn() ? AIRC.g : 1) * e,')
+R('S.airT > 0.04 && S.jumpV0 > 3 && v === "up" &&','S.airT > 0.04 && S.jumpV0 > 3 && v === "up" && airLoopOk() &&')
+R('I.ang += 7.6 * o.loop * e','I.ang += (airOn() ? AIRC.loop : 7.6 * o.loop) * e')
+R('Math.abs(i.vl) > 3 && i.raw','Math.abs(i.vl) > (airOn() ? 4 : 3) && i.raw')
+R('const n = S.aj.t > 0.42;','const n = S.aj.t > (airOn() ? 0.18 : 0.42);')
+R('if (t.type !== 0) if (6.2832 - t.ang < 1.05) t.done = t.type;','if (t.type !== 0) if (6.2832 - t.ang < (airOn() ? 1.9 : 1.05)) t.done = t.type;')
+# bras étirés quand l'image saute : on lisse la main par rapport au rider, pas au monde
+R('S.handPos[E] && (x = V.lerp(S.handPos[E], x, L && S.handHeld && S.handHeld[E] ? 0.85 : 0.3)), S.handPos[E] = x,','S.handPos[E] && (x = V.lerp(V.add(S.handPos[E], S.pos), x, L && S.handHeld && S.handHeld[E] ? 0.85 : 0.3)), S.handPos[E] = V.sub(x, S.pos),')
+R('ctx.fillText(l.toFixed(1), 58, 26), ctx.shadowBlur = GLOW * 0, ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(24,224,255,.8)", ctx.fillText("NŒUDS", 60, 44);','S.game !== "tuto" && ctx.fillText(l.toFixed(1), 58, 26), ctx.shadowBlur = GLOW * 0, ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(24,224,255,.8)", S.game !== "tuto" && ctx.fillText("NŒUDS", 60, 44);')
+R('if (T && (ctx.fillStyle = "#efe2c4", ctx.fillText(T, 104, 44)), ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(143,207,174,.75)", ctx.fillText("💰 " + Math.round(SAVE.cash || 0), 60, 56),','if (T && T !== "STRAPS" && S.game !== "tuto" && (ctx.fillStyle = "#efe2c4", ctx.fillText(T, 104, 44)), ctx.font = "700 8px " + a, ctx.fillStyle = "rgba(143,207,174,.75)", o >= 1 && !QUIET() && ctx.fillText("💰 " + Math.round(SAVE.cash || 0), 60, 56),')
+# ---- v9.5 : le meilleur réglage est juste avant le faseyement
+R('r = 1.25 * Math.tanh(3.5 * a) * i,','r = (S.sim ? 1.25 * Math.tanh(3.5 * a) : 1.25 * Math.tanh(6 * a) * (a > 0.5 ? Math.max(0.86, 1 - (a - 0.5) * 0.4) : 1)) * i,')
+R('const t = Math.abs(luffTheta());\n  return e === 0 ? clamp(t - 0.22, 0.15, 1.5)','const t = Math.abs(luffTheta());\n  return e === 0 ? clamp(t - (S.sim ? 0.22 : 0.11 + 0.12 * Math.min(1.6, t)), 0.12, 1.5)')
+R('S.flut = i;','S.flut = i, i > 0.02 && !S.sim && n.st === "up" && (s *= 1.35);') if 'const n = S.rig, s = S.time' not in g else None
 open('game.src.js','w').write(g)
