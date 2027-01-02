@@ -68,8 +68,5 @@ const AN={comp:0,compV:0,lean:0,tuck:0,prevAir:false,airMax:0,br:0,wave:0};
  const down=AN.comp-AN.tuck*.22+breathe,side=V.mul(P.sR||[0,0,0],AN.lean);
  const sh=V.add([0,down,0],side),shN=V.add([0,down*.75,0],V.mul(side,1.5));
  P.hip=V.add(P.hip,sh);P.neck=V.add(P.neck,shN);if(P.head)P.head=V.add(P.head,shN);P.tdir=V.norm(V.sub(P.neck,P.hip));return P;};}
-/* ================= MUSIQUES SYNTHWAVE ORIGINALES (composées pour le jeu, libres de droits) ================= */
-Object.assign(TRK,{sw_neonhorizon:'Wind Rider — Neon Horizon (synthwave)',sw_miaminights:'Wind Rider — Miami Nights \'86 (synthwave)',sw_sunsetdrive:'Wind Rider — Sunset Drive (synthwave)'});
-Object.assign(LG,{sw_neonhorizon:.67,sw_miaminights:.67,sw_sunsetdrive:.67});
-MPOOL.cruise.push('t:sw_neonhorizon','t:sw_sunsetdrive');MPOOL.action.push('t:sw_miaminights','t:sw_neonhorizon');
+
 {const c=[...document.querySelectorAll('#help *')].find(e=>e.children.length===0&&/toutes signées/.test(e.textContent))||[...document.querySelectorAll('#help p,#help div')].find(e=>/toutes signées/.test(e.innerHTML));if(c)c.innerHTML+=' Synthwave originales « Neon Horizon », « Miami Nights \'86 » et « Sunset Drive » composées pour le jeu (libres de droits).';}

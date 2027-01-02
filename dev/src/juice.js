@@ -82,7 +82,7 @@ function juStars(){const row=[...document.querySelectorAll('#fTab .trow span')].
  row.innerHTML='ÉTOILES '+[...m[1]].map((c,i)=>'<span class="justar'+(c==='★'?' on':'')+'" style="animation-delay:'+(.5+i*.45)+'s">'+c+'</span>').join('')+m[2];[...m[1]].forEach((c,i)=>{if(c==='★')setTimeout(()=>{try{tone(880*(1+i*.25),880*(1+i*.25),.25,.1,'triangle');}catch(e){}vib(30);},500+i*450);});}
 {const _a=animateFinish;animateFinish=function(){const r=_a.apply(this,arguments);setTimeout(juStars,30);if(S.res&&S.res.ok)juCoins(S.res.rank===1?16:10);if(JU.combo>=3)juComboEnd();JU.combo=0;return r;};}
 /* ---------- menu : l'illustration pulse au rythme de la musique ---------- */
-(function juMenuPulse(){requestAnimationFrame(juMenuPulse);const a=$('#mArt');if(!a||S.mode==='play')return;let e=0;if(JU.an&&MUS.el&&!MUS.el.paused){JU.an.getByteFrequencyData(JU.fd);for(let i=1;i<6;i++)e+=JU.fd[i];e=e/5/255;}else e=.5+.5*Math.sin(performance.now()/1000*Math.PI*2*(118/60));
+(function juMenuPulse(){requestAnimationFrame(juMenuPulse);const a=$('#mArt');if(!a||S.mode==='play')return;let e=0;if(JU.an&&DJ.id){JU.an.getByteFrequencyData(JU.fd);for(let i=1;i<6;i++)e+=JU.fd[i];e=e/5/255;}else e=.5+.5*Math.sin(performance.now()/1000*Math.PI*2*(118/60));
  JU.pulse=Math.max(e,JU.pulse*.9);a.style.transform='scale('+(1+.035*Math.pow(JU.pulse,3))+')';a.style.filter='saturate('+(1+.35*JU.pulse)+') brightness('+(1+.12*Math.pow(JU.pulse,2))+')';})();
 /* ---------- rider qui lève le poing quand il gagne ---------- */
 {const _sf=skyFinish;skyFinish=function(){const r=_sf.apply(this,arguments);if(S.rRank===1)juBurst(40,['#ffd23a','#ff2a8a','#18e0ff']);return r;};}

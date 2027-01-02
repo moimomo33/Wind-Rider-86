@@ -14,8 +14,8 @@ if(!SAVE.vids)SAVE.vids={};
 #vidOv .vt{position:absolute;left:16px;top:14px;color:#ff2a8a;font:900 12px sans-serif;letter-spacing:2px;text-shadow:0 0 8px #000}`;document.head.appendChild(st);
  const o=document.createElement('div');o.id='vidOv';o.innerHTML='<video playsinline preload="auto"></video><div class="vt"></div><div class="vs">PASSER ▸▸</div>';document.body.appendChild(o);})();
 function playVid(v,cb){const o=$('#vidOv'),el=o.querySelector('video');let done=false,mus=null;
- const fin=()=>{if(done)return;done=true;try{el.pause();}catch(e){}o.style.display='none';el.removeAttribute('src');try{el.load();}catch(e){}if(mus){try{mus.play();}catch(e){}}SAVE.vids[v.id]=1;saveGame();cb&&cb();};
- try{if(MUS.el&&!MUS.el.paused){mus=MUS.el;mus.pause();}}catch(e){}
+ const fin=()=>{if(done)return;done=true;try{el.pause();}catch(e){}o.style.display='none';el.removeAttribute('src');try{el.load();}catch(e){}DJ.hold=0;SAVE.vids[v.id]=1;saveGame();cb&&cb();};
+ DJ.hold=1;void mus;
  o.querySelector('.vt').textContent='📼 '+v.t;o.style.display='flex';el.src=v.f;el.currentTime=0;el.onended=fin;el.onerror=fin;
  const p=el.play();if(p&&p.catch)p.catch(()=>{el.muted=true;el.play().catch(fin);});
  o.querySelector('.vs').onpointerdown=e=>{e.preventDefault();e.stopPropagation();fin();};}
