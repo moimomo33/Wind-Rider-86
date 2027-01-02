@@ -1,6 +1,6 @@
 /* ===== CARRIÈRE : un type d'épreuve différent à chaque étape du début, puis des combinés ===== */
 {const O=CAREER.slice(),T=STORY.slice(),AM=Object.assign({},AMB_CAR),CL=CELLC.slice();
- const WAVE={n:'PREMIÈRE VAGUE',g:'tsu',lv:TSU_LV,wl:1,goal:15,d:'Surfe une vague géante pendant 15 secondes'};
+ const WAVE={n:'PREMIÈRE VAGUE',g:'tsu',lv:TSU_LV,wl:1,goal:0,goalD:150,d:'Surfe une vague géante sur 150 mètres'};
  const FLY={n:'PREMIER VOL',g:'sky',lv:LVI('sky'),wl:1,need:3,botLv:0,d:'Sky Race sur les îles du ciel · finis sur le podium',rw:O[4].rw};
  const ORD=[0,1,WAVE,3,FLY,2,7,6,8,5,9,10,12,13,11,14,15,16,18,17,19,20,21,22];
  CAREER.length=0;STORY.length=0;for(const k of Object.keys(AMB_CAR))delete AMB_CAR[k];CELLC.length=0;
@@ -51,7 +51,7 @@ FLOW.mini=0;FLOW.mk=0;
 {const _t=trkTick;trkTick=function(dt){const c=FGX.card;if(c&&!c.end&&!S.air&&!FGX.cap){c.gd=(c.gd||0)+dt;if(c.gd>.12){if(c.names.length&&S.rig.st==='up')Object.assign(c,{end:1,a:0,life:1.4,q:c.q||0,mute:1});else FGX.card=null;}}return _t.apply(this,arguments);};}
 /* ===== COUP DE POUCE DE ROXY : aussi pour la vague, les fjords et le ciel ===== */
 Object.assign(HELPG,{tsu:'J\'ai négocié avec la vague. Elle sera un peu moins longue.',parc:'J\'ai glissé trois vies de plus dans ta combi.',sky:'J\'ai raconté une histoire au pilote de tête. Il dort.'});
-{const _h=helpOn;helpOn=function(){const r=_h.apply(this,arguments);if(!r)return r;const c=CAREER[S.camp.i];if(c.g==='tsu'){c._o.goal=c.goal;c.goal=Math.round(c.goal*.7);}if(c.g==='sky'){c._o.need=c.need;c.need=Math.min(4,c.need+1);}return r;};
+{const _h=helpOn;helpOn=function(){const r=_h.apply(this,arguments);if(!r)return r;const c=CAREER[S.camp.i];if(c.g==='tsu'){c._o.goalD=c.goalD;c.goalD=Math.round(c.goalD*.07)*10;}if(c.g==='sky'){c._o.need=c.need;c.need=Math.min(4,c.need+1);}return r;};
  const _s=start;start=function(){const r=_s.apply(this,arguments);if(S.camp&&S.game==='parc'&&SAVE.help[S.camp.i])PARC.lives+=3;return r;};}
 /* la course du ciel dit aussi si l'étape est réussie (pour les étoiles à portée et le coup de pouce) */
 {const _f=skyFinish;skyFinish=function(){const r=_f.apply(this,arguments);if(S.camp&&CAREER[S.camp.i].g==='sky')S.res={ok:S.rRank<=CAREER[S.camp.i].need,rank:S.rRank};return r;};}

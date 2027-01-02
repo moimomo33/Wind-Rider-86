@@ -30,6 +30,3 @@ function rkGauge(c,w,h,OR){if(S.rig.st!=='up'||S.air)return;const fk=frontKey(),
  if(rkOn('chev')&&RK.ok&&S.count<=0&&S.rig.st==='up'){c.save();c.textAlign='center';c.font='900 11px '+OR;c.lineWidth=4;c.strokeStyle='rgba(18,4,31,.9)';const t='FACE AU VENT : ZIGZAGUE, SUIS LES FLÈCHES';c.strokeText(t,w/2,h*.83);c.fillStyle='#18e0ff';c.fillText(t,w/2,h*.83);c.restore();}};}
 /* avec la jauge, le repère « IDÉAL » ferait doublon */
 {const _g=ghostThumbs;ghostThumbs=function(){if(rkOn('sailg'))return;return _g.apply(this,arguments);};}
-/* étoiles de la Vague du Siècle (oubliées) */
-{const _s=stageStars;stageStars=function(e,t){if(e.g!=='tsu')return _s(e,t);return!t.ok?0:t.tm>=e.goal*2?3:t.tm>=e.goal*1.5?2:1;};const _h=starHint;starHint=function(e){return e.g==='tsu'?'★★ : '+Math.round(e.goal*1.5)+' s · ★★★ : '+e.goal*2+' s':_h(e);};
- const _e=tsuEnd;tsuEnd=function(){const st=S.camp?stage():null,tm=TSU.t;_e.apply(this,arguments);if(!st)return;const o=stageStars(st,{ok:tm>=st.goal,tm});if(!o)return;const a=awardStars(S.camp.i,o);starRow('ÉTOILES '+'★'.repeat(o)+'☆'.repeat(3-o)+(a?'  · NOUVEAU !':''),o<3?starHint(st):'');};}

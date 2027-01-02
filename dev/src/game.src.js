@@ -885,7 +885,7 @@ const LEVELS = [{ id: "miami", name: "MIAMI", seed: 3, wf: [0, 1], sun: [0.25, 0
     const u = s.edge[-1][f * 4], p = s.edge[1][f * 4], b = s.tan[f], h = f ? 30 : -12;
     mWall(e, u[0] + b[0] * h, u[1] + b[1] * h, p[0] + b[0] * h, p[1] + b[1] * h, 8, 6, i, c), t.caps.push([u[0] + b[0] * h, u[1] + b[1] * h, p[0] + b[0] * h, p[1] + b[1] * h, 2.6, 6]);
   }
-  const l = [[0, 0.55, -0.45, 3], [1, 0.3, 0.4, 2.6], [1, 0.75, -0.5, 2.4], [2, 0.25, -0.35, 2.2], [2, 0.7, 0.45, 2.6], [3, 0.2, 0.5, 2.4], [3, 0.55, 0, 2.6], [3, 0.85, -0.45, 2.2], [4, 0.35, 0.4, 2.2], [4, 0.75, -0.4, 2.4], [5, 0.25, -0.45, 2.6], [5, 0.6, 0, 2.4], [5, 0.85, 0.45, 2.2], [6, 0.3, 0.4, 2.4], [6, 0.7, -0.45, 2.6], [7, 0.35, -0.4, 2.2], [7, 0.65, 0, 2.6], [8, 0.3, 0.45, 2.4], [8, 0.6, -0.35, 2.2]];
+  const l = [[0, 0.55, -0.45, 3], [1, 0.3, 0.4, 2.6], [1, 0.75, -0.5, 2.4], [2, 0.25, -0.35, 2.2], [2, 0.7, 0.45, 2.6], [3, 0.2, 0.5, 2.4], [3, 0.55, 0, 1.6], [3, 0.85, -0.45, 2.2], [4, 0.35, 0.4, 2.2], [4, 0.75, -0.4, 2.4], [5, 0.25, -0.45, 2.6], [5, 0.6, 0, 1.6], [5, 0.85, 0.45, 2.2], [6, 0.3, 0.4, 2.4], [6, 0.7, -0.45, 2.6], [7, 0.35, -0.4, 2.2], [7, 0.65, 0, 1.6], [8, 0.3, 0.45, 2.4], [8, 0.6, -0.35, 2.2]];
   for (const [f, u, p, b] of l) {
     const h = chanAt(t, f, u), T = h.x + h.N[0] * h.hw * p, d = h.z + h.N[1] * h.hw * p;
     mIsle(e, T, d, b, 2 + b * 0.35, 700 + f * 11 + Math.round(u * 10), "rock"), t.caps.push([T, d, T, d, b * 0.95, 2.4]);
@@ -895,7 +895,7 @@ const LEVELS = [{ id: "miami", name: "MIAMI", seed: 3, wf: [0, 1], sun: [0.25, 0
     const p = chanAt(t, f, u - 0.3);
     t.ramps.push({ x: p.x, z: p.z, dx: p.T[0], dz: p.T[1] });
   }
-  for (const [f, u, p, b] of [[1, 0.5, 0.05, 0.9], [2, 0.5, -0.1, 2.2], [4, 0.55, 0.1, 1.2], [6, 0.5, -0.05, 2.6], [8, 0.45, 0.2, 0.4]]) {
+  for (const [f, u, p, b] of [[1, 0.5, 0.58, 0.9], [2, 0.5, -0.56, 2.2], [4, 0.55, 0.6, 1.2], [6, 0.5, -0.58, 2.6], [8, 0.45, 0.55, 0.4]]) {
     const h = chanAt(t, f, u);
     t.caps.push(mBoat(e, h.x + h.N[0] * h.hw * p, h.z + h.N[1] * h.hw * p, Math.atan2(h.T[0], h.T[1]) + b, "fish"));
   }
@@ -1720,7 +1720,9 @@ function physStep(e) {
       return;
     }
   }
-  if (z < 1.2) {
+  if (z < 1.2 && window.bumpLand) {
+    if (bumpLand(z, N, P)) return;
+  } else if (z < 1.2) {
     const I = landD(N + 1, P) - landD(N - 1, P), _ = landD(N, P + 1) - landD(N, P - 1), B = Math.hypot(I, _) || 1;
     S.crashes = (S.crashes || 0) + 1, respawn(N + I / B * 26, P + _ / B * 26, "CRASH !");
     return;
@@ -2443,7 +2445,8 @@ function render() {
     const k = [M.dx, 0, M.dz];
     draw(CARGO, basisM(V.cross(k, UP), UP, k, [M.x, waveH(M.x, M.z, a) * 0.4, M.z]), [1, 1, 1], 1, 0.12);
   }
-  if (!stormy()) {
+  if (window.vieDraw) vieDraw(a, e);
+  else if (!stormy()) {
     SEGEM = 0.3;
     for (let M = 0; M < 4; M++) {
       const k = a * 0.22 * (M % 2 ? 1 : -1) + M * 1.1, O = 45 + M * 14, N = [Math.cos(k) * O + (M % 3 - 1) * 60, 13 + M * 2.2 + Math.sin(a * 0.7 + M) * 1.5, Math.sin(k) * O + (M % 2 ? 40 : -50)], P = [-Math.sin(k) * (M % 2 ? 1 : -1), 0, Math.cos(k) * (M % 2 ? 1 : -1)], z = V.cross(P, UP), I = Math.sin(a * 8 + M * 2) * 0.5;
@@ -3150,7 +3153,7 @@ function update(e) {
     const t = (S.game === "chrono" || S.game === "surv" || S.game === "parc") && S.count > 0;
     if (t || (S.wt += e), worldTick(e), inputs(e), S.game === "race" && raceStartTick(e), S.count > 0) {
       const a = S.count;
-      S.count -= e, t && Math.ceil(a) !== Math.ceil(S.count) && S.count > 0 && sfxBeep(660), S.game === "style" && Math.ceil(a) !== Math.ceil(S.count) && S.count > 0 && S.count <= 5 && sfxBeep(880), S.count <= 0 && (S.count = 0, gameUI(), t && (S.rig.grace = 1, sfxHorn()), S.game === "style" && (pop("C'EST PARTI — 3 MINUTES !", true), sfxHorn()));
+      S.count -= e, t && Math.ceil(a) !== Math.ceil(S.count) && S.count > 0 && sfxBeep(660), S.game === "style" && Math.ceil(a) !== Math.ceil(S.count) && S.count > 0 && S.count <= 5 && sfxBeep(880), S.count <= 0 && (S.count = 0, gameUI(), t && (S.rig.grace = 1, sfxHorn()), S.game === "style" && (pop("C'EST PARTI !", true), sfxHorn()));
     }
     const n = gustAt(S.pos[0], S.pos[2]);
     if (n > 0.12 && !S.inGust && vib(25), S.inGust = n > 0.12, S.shel = damp(S.shel, shelter(S.pos[0], S.pos[2]), 3, e), S.wind = windAt(S.pos[0], S.pos[2], S.shel), S.cur = currentAt(S.pos[0], S.pos[2]), updateRig(e), t) S.pos[1] = waveH(S.pos[0], S.pos[2], S.time), S.va = S.wind.slice();

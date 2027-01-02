@@ -82,7 +82,7 @@ void main(){
 /* ---------- ciel : dégradé, soleil strié, nuages éclairés par la tranche ---------- */
 const CIEL_FS=`#version 300 es
 precision highp float;
-in vec2 vUV;uniform sampler2D uNz;uniform vec3 uR,uU,uF,uSun,uZ,uMd,uPk,uHz;uniform vec2 uTan;uniform float uT,uNt,uCl,uDay;out vec4 o;
+in vec2 vUV;uniform sampler2D uNz;uniform vec3 uR,uU,uF,uSun,uZ,uMd,uPk,uHz;uniform vec2 uTan;uniform float uT,uNt,uCl,uDay,uBk;out vec4 o;
 float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 ${SKYF}
 float cm(vec2 q){return texture(uNz,q).a*.62+texture(uNz,q*2.7+.31).a*.38;}
@@ -91,7 +91,8 @@ void main(){
  float sd=acos(clamp(dot(d,uSun),-1.,1.)),sr=mix(.155,.085,uDay);
  c+=mix(uHz,vec3(1.),.35)*(.26*exp(-sd*6.5)+.10*exp(-sd*2.2));
  float sm=1.-smoothstep(sr-.004,sr+.002,sd);
- if(sm>0.){float t=(d.y-uSun.y)/sr;vec3 sc=mix(vec3(1.,.95,.74),mix(vec3(1.,.30,.52),vec3(1.,.92,.70),uDay),clamp(.48-t*.72,0.,1.));float st=1.;if(t<.20&&uDay<.5){float s=fract(t*6.2-uT*.05);st=smoothstep(.13+(.20-t)*.36,.17+(.20-t)*.36,s);}c=mix(c,sc,st*sm);}
+ if(sm>0.){float t=(d.y-uSun.y)/sr;vec3 sc=mix(vec3(1.,.95,.74),mix(vec3(1.,.30,.52),vec3(1.,.92,.70),uDay),clamp(.48-t*.72,0.,1.));float st=1.;if(t<.20&&uDay<.5){float s=fract(t*6.2-uT*.05);st=smoothstep(.13+(.20-t)*.36,.17+(.20-t)*.36,s);}c=mix(c,sc,st*sm);if(uBk>0.){float rm=smoothstep(sr*.80,sr,sd);c=mix(c,mix(vec3(.030,.004,.030),vec3(1.,.50,.20),rm*rm*rm),sm*uBk);}}
+ if(uBk>0.){float q=max(sd-sr,0.);c+=vec3(1.,.46,.18)*uBk*(1.-sm)*(exp(-q*34.)*.95+exp(-q*7.)*.30*(.85+.15*sin(atan(d.y-uSun.y,dot(d,normalize(vec3(uSun.z,0.,-uSun.x))))*9.+uT*.5)));}
  if(uCl>0.&&e>.004){
   /* voiles hauts */vec2 q=d.xz/(e+.16);float ci=texture(uNz,vec2(q.x*.020+uT*.0006,q.y*.062)).a;ci=smoothstep(.50,.86,ci)*smoothstep(.10,.34,e)*(1.-smoothstep(.55,.95,e));c=mix(c,mix(uMd,uHz,.62)*1.06,ci*.34);
   /* cumulus bas, liseré vers le soleil */float an=atan(d.x,d.z),sa=atan(uSun.x,uSun.z);vec2 k=vec2(an*.318,e*1.55);k.x+=uT*.00045;float be=smoothstep(.0,.045,e)*(1.-smoothstep(.10,.34,e));float n=cm(k),th=.56-.10*(1.-smoothstep(.02,.20,e));float cl=smoothstep(th,th+.09,n)*be;
@@ -138,7 +139,7 @@ function merDraw(M){const P=MER.p,u=P.u,t=look(),e=LVL,m=e.beach;gl.useProgram(P
  gl.uniform3fv(u.uCam,S.cam.eye);gl.uniform3fv(u.uLight,t.LIGHT);gl.uniform3fv(u.uSun,t.SUN);gl.uniform3fv(u.uFog,t.fog);gl.uniform2f(u.uFogR,t.fogR[0],t.fogR[1]);gl.uniform3fv(u.uC0,t.watC[0]);gl.uniform3fv(u.uC1,t.watC[1]);gl.uniform3fv(u.uSss,t.sss||t.watC[1]);gl.uniform3fv(u.uShal,t.shal||t.watC[1]);gl.uniform3fv(u.uGrid,t.watC[2]);
  gl.uniform3fv(u.uZ,t.skyC[0]);gl.uniform3fv(u.uMd,t.skyC[1]);gl.uniform3fv(u.uPk,t.skyC[2]);gl.uniform3fv(u.uHz,t.skyC[3]);const nt=t.night?.45:stormy()?.5:1;gl.uniform3f(u.uSunC,1*nt,.90*nt,.72*nt);gl.uniform2f(u.uWd,WB[0]/WBm,WB[2]/WBm);gl.uniform1f(u.uCap,clamp((WBm-5.5)/8,.04,.8));gl.uniform1f(u.uLum,Math.min(1,t.lum||1));gl.uniform1f(u.uBeat,MER.beat);gl.uniform3f(u.uWkR,WK.cx,WK.cz,1/WK.size);gl.uniform3fv(u.uShR,MER.shR);gl.uniform1f(u.uShOn,MER.shOn);
  gl.bindVertexArray(WATER.vao);gl.drawElements(gl.TRIANGLES,WATER.n,gl.UNSIGNED_INT,0);gl.useProgram(PR);}
-window.skyPass=function(R,Uu,F,tx,ty,t,a){if(!MER.ok)return false;const P=MER.sky,u=P.u;gl.useProgram(P.p);merTex();gl.uniform1i(u.uNz,3);gl.bindVertexArray(SKYQ);gl.uniform3fv(u.uR,R);gl.uniform3fv(u.uU,Uu);gl.uniform3fv(u.uF,F);gl.uniform3fv(u.uSun,t.SUN);gl.uniform3fv(u.uZ,t.skyC[0]);gl.uniform3fv(u.uMd,t.skyC[1]);gl.uniform3fv(u.uPk,t.skyC[2]);gl.uniform3fv(u.uHz,t.skyC[3]);gl.uniform1f(u.uT,a%3600);gl.uniform1f(u.uNt,t.aur||0);gl.uniform1f(u.uCl,CFG.q===1?0:1);gl.uniform1f(u.uDay,t.SUN[1]>.5?1:0);gl.uniform2f(u.uTan,tx,ty);gl.drawArrays(gl.TRIANGLES,0,3);return true;};
+window.skyPass=function(R,Uu,F,tx,ty,t,a){if(!MER.ok)return false;const P=MER.sky,u=P.u;gl.useProgram(P.p);merTex();gl.uniform1i(u.uNz,3);gl.bindVertexArray(SKYQ);gl.uniform3fv(u.uR,R);gl.uniform3fv(u.uU,Uu);gl.uniform3fv(u.uF,F);gl.uniform3fv(u.uSun,t.SUN);gl.uniform3fv(u.uZ,t.skyC[0]);gl.uniform3fv(u.uMd,t.skyC[1]);gl.uniform3fv(u.uPk,t.skyC[2]);gl.uniform3fv(u.uHz,t.skyC[3]);gl.uniform1f(u.uT,a%3600);gl.uniform1f(u.uNt,t.aur||0);gl.uniform1f(u.uCl,CFG.q===1?0:1);gl.uniform1f(u.uDay,t.SUN[1]>.5?1:0);gl.uniform1f(u.uBk,t.bk||0);gl.uniform2f(u.uTan,tx,ty);gl.drawArrays(gl.TRIANGLES,0,3);return true;};
 /* lumière du décor : même soleil et même ciel que les personnages */
 window.envPR=function(){if(!U.uAmbS)return;litEnv();const E=LENV,k=LVL&&LVL.ambK||1;gl.uniform3fv(U.uAmbS,V.mul(E.sky,k));gl.uniform3fv(U.uAmbG,V.mul(E.gnd,k));gl.uniform3fv(U.uSunL,E.sun);};
 {const _d=draw;draw=function(m,M,t,a,em,w){if(m===WATER&&w&&MER.ok){merDraw(M);return;}return _d.apply(this,arguments);};

@@ -24,6 +24,5 @@ function feedbackOpen(){let o=$('#fbOv');if(!o){o=document.createElement('div');
 MTREE.items.push({t:'DONNER MON AVIS',ic:'💬',d:'Un bug, une idée, un coup de cœur : dis-le en deux touches.',img:'free',go:feedbackOpen},{t:'PARTAGER LE JEU',ic:'🔗',d:'Envoie le lien à tes amis. C\'est gratuit et sans pub.',img:'free',go:()=>shareGame()});
 {const _g=goBack;goBack=function(){const o=$('#fbOv');if(o&&o.style.display==='flex'){o.style.display='none';return true;}return _g.apply(this,arguments);};}
 /* défier un ami sur son score de vague */
-{const _e=tsuEnd;tsuEnd=function(){const t=TSU.t;_e.apply(this,arguments);let b=$('#bDefi');if(!b){b=document.createElement('button');b.id='bDefi';b.className='alt';b.textContent='DÉFIER UN AMI';$('#bMenu2').before(b);}b.style.display='';b.onclick=()=>shareGame("J'ai tenu "+t.toFixed(1)+" secondes sur la vague géante de Wind Rider '86. Fais mieux ! (gratuit, sans pub)");};
- const _f=finishGame;finishGame=function(){const b=$('#bDefi');if(b)b.style.display='none';return _f.apply(this,arguments);};const _k=skyFinish;skyFinish=function(){const b=$('#bDefi');if(b)b.style.display='none';return _k.apply(this,arguments);};}
+{const _f=finishGame;finishGame=function(){const b=$('#bDefi');if(b)b.style.display='none';return _f.apply(this,arguments);};const _k=skyFinish;skyFinish=function(){const b=$('#bDefi');if(b)b.style.display='none';return _k.apply(this,arguments);};}
 try{mnRender();}catch(e){}
