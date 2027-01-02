@@ -61,7 +61,7 @@ TSTEPS.length=0;TSTEPS.push(
  /* M3 : LE TÉLÉPHONE */
  {goal:'fast',pre:()=>S.rig.st==='up',preTxt:'👍👍 RELÈVE LA VOILE',viz:3,init:()=>{TUT.gy=0;TUT.yl=S.yaw;},cmd:()=>S.p>.55?(SENS.ok?['PENCHE','#18e0ff']:['PENCHE','#18e0ff']):['ACCÉLÈRE','#ffd23a'],bar:()=>TUT.gy/.7,txt:()=>'PENCHE LE TÉLÉPHONE',
   ok:()=>{const d=Math.abs(wrapA(S.yaw-TUT.yl));TUT.yl=S.yaw;if(S.p>.45&&S.rig.st==='up')TUT.gy+=d*(1+t2E());return TUT.gy>.7;},
-  demo:[{d:2.4,tw:1.57,k:1,rake:-.001,big:'C\'EST LE PLANING',cap:'la planche ricoche sur l\'eau, tes pieds sont dans les straps'},{d:2.3,tw:2.3,k:1,rake:0,gyro:1,big:'ON PENCHE LA PLANCHE',cap:'le téléphone penche à gauche : la planche aussi, et elle tourne'},{d:2.3,tw:1.2,k:1,rake:0,gyro:1,cap:'et de l\'autre côté'}]},
+  demo:[{d:5,tw:1.57,k:t=>t<1.2?.35:Math.min(1,.35+(t-1.2)*.6),rake:-.001,big:'C\'EST LE PLANING',cap:'la planche ricoche sur l\'eau, tes pieds sont dans les straps'},{d:2.3,tw:2.3,k:1,rake:0,gyro:1,big:'ON PENCHE LA PLANCHE',cap:'le téléphone penche à gauche : la planche aussi, et elle tourne'},{d:2.3,tw:1.2,k:1,rake:0,gyro:1,cap:'et de l\'autre côté'}]},
  {goal:'fast',pre:()=>S.rig.st==='up',preTxt:'👍👍 RELÈVE LA VOILE',viz:4,init:()=>{TUT.hist=[];TUT.best=0;},cmd:()=>['VIRE À FOND','#ff2a8a'],bar:()=>TUT.best/(1.05*(1-.4*t2E())),txt:()=>'VOILE + TÉLÉPHONE',
   ok:()=>{const h=TUT.hist,t=S.time;h.push([t,S.yaw]);while(h.length&&t-h[0][0]>3)h.shift();const d=Math.abs(wrapA(S.yaw-h[0][1]));if(S.rig.st==='up')TUT.best=Math.max(TUT.best,d);return TUT.best>1.05*(1-.4*t2E());}},
  /* M4 : LE SAUT */
@@ -157,7 +157,7 @@ function t2Speedo(c,w,y,OR){const p=t2Ph(),v=t2Fwd()*3.6,gw=Math.min(330,w*.4),g
  if(p==='max')L('🏆 '+Math.max(SAVE.tutoV||0,Math.round(TUT.vb))+'     ⏱ '+Math.max(0,Math.ceil(15-TUT.tm)),gy+21,'#efe2c4');}
 {const _h=skyHUD;skyHUD=function(ctx,w,h,OR){_h(ctx,w,h,OR);if(S.mode!=='play')return;ctx.save();ctx.textAlign='center';
  {const st=S.game==='tuto'&&TSTEPS[TUT.i];let c=null,say='';const Y=h*.17;if(T2.demo){const ph=T2.demo.st.demo[T2.demo.i];void ph;}else if(st&&st.cmd&&TUT.live&&!MS.card&&T2.enjoy<=0&&!T2.bonus&&T2.toi<=0){c=st.cmd();say=c[2]==null?t2Say():'';if(st.speedo&&T2.nx>0)say='';}
-  if(!c&&T2.demo)c=['','#fff'];{const kd=!MS.card&&T2.enjoy<=0&&!T2.bonus&&st?taKind():null;T2.py=Math.max(6,h*.02);if(kd&&!(T2.toi>.5)){taSync();const pw=284,ph=122,px=w/2-pw/2,good=c&&TUT.live&&!T2.demo&&(T2.nx>0||t2Good());ctx.save();ctx.fillStyle='rgba(18,4,31,.62)';ctx.fillRect(px,T2.py,pw,ph);ctx.strokeStyle=good?'#8fffb0':'rgba(255,255,255,.28)';ctx.lineWidth=good?3:1.5;ctx.strokeRect(px,T2.py,pw,ph);taPanel(ctx,px+2,T2.py+2,pw-4,ph-4,kd,taClock());ctx.restore();}}
+  if(!c&&T2.demo)c=['','#fff'];{const kd=!MS.card&&T2.enjoy<=0&&!T2.bonus&&st?taKind():null;T2.py=T2.demo?h*.075+4:Math.max(6,h*.02);if(kd&&!(T2.toi>.5)){taSync();const pw=284,ph=122,px=w/2-pw/2,good=c&&TUT.live&&!T2.demo&&(T2.nx>0||t2Good());ctx.save();ctx.fillStyle='rgba(18,4,31,.62)';ctx.fillRect(px,T2.py,pw,ph);ctx.strokeStyle=good?'#8fffb0':'rgba(255,255,255,.28)';ctx.lineWidth=good?3:1.5;ctx.strokeRect(px,T2.py,pw,ph);taPanel(ctx,px+2,T2.py+2,pw-4,ph-4,kd,taClock());ctx.restore();}}
   if(c){if(c[0]){ctx.save();ctx.textAlign='center';ctx.font='900 17px '+OR;ctx.lineWidth=5;ctx.strokeStyle='rgba(18,4,31,.9)';const ty=T2.py+139;ctx.strokeText(c[0],w/2,ty);ctx.fillStyle=c[1];ctx.fillText(c[0],w/2,ty);ctx.restore();}
    let y=T2.py+152;
    if(st&&TUT.live&&!T2.demo){if(st.rox&&T2.rox){const X=T2.rox,bw=190;ctx.fillStyle='rgba(10,4,24,.65)';ctx.fillRect(w/2-bw/2,y-6,bw,8);const k=clamp(1-X.t/X.T,0,1);ctx.fillStyle=k<.3?'#ff3b4a':'#18e0ff';ctx.fillRect(w/2-bw/2,y-6,bw*k,8);for(let i=0;i<X.N;i++){ctx.fillStyle=i<X.res.length?(X.res[i]?'#ffd23a':'#8a5a6a'):'rgba(255,255,255,.25)';ctx.font='900 15px sans-serif';ctx.fillText(i<X.res.length?(X.res[i]?'★':'✕'):'•',w/2+(i-(X.N-1)/2)*20,y+14);}}
@@ -194,7 +194,7 @@ const MISSIONS=[
  {n:'LA VITESSE',ic:'⛵',who:'ROXY',s:'Danny est à l\'hôpital, à cause de Vex. À toi de prendre sa place. Sa planche, hein. Pas son lit.',steps:[0,1,2,3,4],rew:60,goal:'suis les mains lumineuses avec tes pouces'},
  {n:'LE GRAND SAUT',ic:'🚀',who:'ROXY',s:'Tu vois ce tremplin ? Fonce. Danny freinait toujours. Regarde où ça l\'a mené.',steps:[9],rew:100,goal:'à fond, tout droit !'},
  {n:'TOURNER',ic:'🧭',who:'ROXY',s:'Pas de gouvernail ici. C\'est la voile qui fait tourner la planche.',steps:[5,6],rew:70,goal:'glisse tes deux pouces ⬅ ➡'},
- {n:'LE PLANING',ic:'📱',who:'ROXY',s:'Ton téléphone, c\'est ta planche. Ce n\'est pas un volant.',steps:[7,8],rew:80,goal:'vitesse d\'abord, puis penche la planche'},
+ {n:'LE PLANING',ic:'📱',who:'ROXY',s:'Avec de la vitesse, la planche ricoche sur l\'eau : c\'est le planing. Là, incline ton téléphone pour incliner ta planche.',steps:[7,8],rew:80,goal:'vitesse d\'abord, puis penche la planche'},
  {n:'DEMI-TOUR',ic:'↩',who:'ROXY',s:'Il faut aussi savoir revenir. Je viens pas te chercher.',steps:[10],rew:120,goal:'tourne jusqu\'à repartir de l\'autre côté'},
  {n:'COURSE CONTRE ROXY',ic:'🏁',who:'ROXY',s:'Deux bouées, puis l\'île. Montre-moi ce que tu vaux.',steps:[],rew:0,goal:'suis les anneaux dorés'}];
 const MS={card:false,m:0};

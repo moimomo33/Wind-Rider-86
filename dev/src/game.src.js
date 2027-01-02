@@ -2247,6 +2247,7 @@ function updateCam(e) {
       const b = V.norm(V.sub(p, o)), h = V.norm(V.cross(b, UP));
       a = V.madd(p, h, l === 1 ? 0.95 : 2.3), o = V.madd(o, h, l === 1 ? 0.95 : 2.3);
     }
+    if (l === 2 && window.gearCam) { const q = gearCam(); o = q[0], a = q[1]; }
     i = 1;
   } else if (S.mode === "menu") {
     const l = S.editCam, f = S.time * (l === 1 ? 0.22 : 0.08), u = l === 1 ? 3.3 : l === 2 ? 8.5 : 11;
@@ -5832,9 +5833,9 @@ function beachScene(e) {
 {
   const e = update;
   update = function(t) {
-    if (e(t), S.mode === "play") if (!S.air && S.p > 0.5 && Math.abs(S.omega) > 0.5 && Math.random() < Math.abs(S.omega) * t * 6 && spawnSpray(2, false), !S.air && S.p > 0.45 && S.rig.st === "up") {
+    if (e(t), S.mode === "play") if (!S.air && S.p > 0.5 && Math.abs(S.omega) > 0.5 && Math.random() < Math.abs(S.omega) * t * 6 && spawnSpray(2, false), !S.air && S.u > 2.2 && (S.rig.st === "up" || S.rig.st === "trans")) {
       const n = S.omega * t;
-      Math.sign(n) !== Math.sign(S.spinAcc || 0) && Math.abs(S.omega) > 0.4 && (S.spinAcc = 0), S.spinAcc = (S.spinAcc || 0) + n, Math.abs(S.spinAcc) > 6.1 && (S.spinAcc = 0, trick("360 CARVÉ", 800));
+      Math.sign(n) !== Math.sign(S.spinAcc || 0) && Math.abs(S.omega) > 0.4 && (S.spinAcc = 0), S.spinAcc = (S.spinAcc || 0) + n, Math.abs(S.spinAcc) > 6.1 && (S.spinAcc = 0, S.rig.st !== "down" && trick("360 CARVÉ", 800));
     } else S.spinAcc = 0;
   };
 }

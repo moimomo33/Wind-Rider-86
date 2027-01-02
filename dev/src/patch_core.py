@@ -144,4 +144,8 @@ R('BATTLE FREESTYLE (3 min)','BATTLE FREESTYLE (1 min 30)')
 R('puis 3 minutes : sauts','puis 1 min 30 : sauts')
 R('"Freestyle (1 500 pts)"','"Freestyle (800 pts)"')
 R('ST.score >= 1500, n = t','ST.score >= 800, n = t')
+# v10.4 : le 360 carvé compte aussi pendant que la voile change de côté
+R('!S.air && S.p > 0.45 && S.rig.st === "up") {\n      const n = S.omega * t;','!S.air && S.u > 2.2 && (S.rig.st === "up" || S.rig.st === "trans")) {\n      const n = S.omega * t;')
+R('S.spinAcc = 0, trick("360 CARVÉ", 800)','S.spinAcc = 0, S.rig.st !== "down" && trick("360 CARVÉ", 800)')
+R("o = V.madd(o, h, l === 1 ? 0.95 : 2.3);\n    }","o = V.madd(o, h, l === 1 ? 0.95 : 2.3);\n    }\n    if (l === 2 && window.gearCam) { const q = gearCam(); o = q[0], a = q[1]; }")
 open('game.src.js','w').write(g)
