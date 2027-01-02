@@ -38,7 +38,7 @@ float bigH(vec2 p){float s=p.x-uBig.x,q=p.y-uBig.y;float k=q<0.?mix(.55,1.,smoot
 float waveH(vec2 p,out vec2 fo){float d=1e4,fade=1.,sh=1.,c=0.,brk=0.;
  if(uBeach.w>0.){d=dot(uBeach.xy,p)-uBeach.z;fade=smoothstep(0.,uBD.z,d);float q=1.-smoothstep(uBD.y,uBD.x,d);sh=mix(1.,uBeach.w,q);if(uBeach.w>1.01){c=.6*q;brk=1.-smoothstep(uBD.y,uBD.y+70.,d);}}
  float h=0.,hs=0.,as=0.;for(int i=0;i<4;i++){vec4 w=uWv[i];float s=sin(w.z*dot(w.xy,p)-sqrt(9.81*w.z)*uTime+uWp[i].x);float sw=uWp[i].y;float a=w.w*mix(1.,sh,sw);float e=a*(s+c*sw*(s*s-.5));h+=e;hs+=e*sw;as+=a*sw;}
- fo=vec2(brk*smoothstep(.15,.7,hs/max(as,.01))*step(2.,d),uBeach.w>0.?1.-smoothstep(0.,7.,d):0.);return h*fade;}
+ fo=vec2(brk*smoothstep(.40,.88,hs/max(as,.01))*step(2.,d),uBeach.w>0.?1.-smoothstep(0.,7.,d):0.);return h*fade;}
 float hA(vec2 p){vec2 f;float h=waveH(p,f);return uBig.z>.01?h+bigH(p):h;}
 void main(){vec4 wp=uM*vec4(aPos,1.);vFo=vec2(0.);vG=0.;vB=vec2(0.);float h=waveH(wp.xz,vFo);
  if(uBig.z>.01){float bh=bigH(wp.xz);h+=bh;vB=vec2(bh/uBig.z,uBig.w);float s=wp.x-uBig.x,q=wp.z-uBig.y;vFo.x=max(vFo.x,smoothstep(-3.,5.,q)*smoothstep(-18.,-5.,s)*(1.-smoothstep(20.,31.,s))*(1.-smoothstep(60.,150.,q)*.5));vFo.x=max(vFo.x,(1.-smoothstep(0.,3.4,abs(s+1.5)))*smoothstep(-70.,-8.,q)*.9);}
@@ -73,7 +73,7 @@ void main(){
  /* grille néon, discrète */{vec2 gq=abs(fract(p/12.)-.5),fw=fwidth(p/12.);float ln=max(1.-smoothstep(0.,fw.x*1.5,.5-gq.x),1.-smoothstep(0.,fw.y*1.5,.5-gq.y));c+=uGrid*ln*(.11+.16*uBeat)*(1.-smoothstep(18.,100.,d));}
  /* écume */float la=texture(uNz,p*.215+vec2(uTime*.006,-uTime*.009),-.6).b,lb=b.b,lace=la*.66+lb*.48;
  float cp=clamp(uCap*.95+g*1.1,0.,1.),wc=cp*smoothstep(.50,.98,h+(b.a-.52)*.75),fo=smoothstep(1.05-wc*.62,1.30-wc*.62,lace+.10*wc);fo*=smoothstep(.02,.2,wc)*(1.-smoothstep(160.,320.,d));
- float br=clamp(vFo.x,0.,1.);fo=max(fo,smoothstep(1.02-br*1.05,1.30-br*1.05,lace)*smoothstep(0.,.12,br));
+ float br=clamp(vFo.x,0.,1.);fo=max(fo,smoothstep(1.02-br*.74,1.34-br*.74,lace)*smoothstep(0.,.12,br));
  {float s2=sd+(b.a-.5)*3.,ph=s2*.72+uTime*1.05+lb*2.2;fo=max(fo,smoothstep(.62,.98,sin(ph))*(1.-smoothstep(1.5,10.,s2))*smoothstep(.35,.75,lace)*.9);fo=max(fo,1.-smoothstep(.3,1.5+la,s2));}
  {vec2 wq=(p-uWkR.xy)*uWkR.z+.5;vec2 e=min(wq,1.-wq);float ed=smoothstep(0.,.06,min(e.x,e.y));if(ed>0.){vec2 wk=texture(uWk,wq).rg*ed;float m=wk.r;fo=max(fo,smoothstep(1.05-m*1.15,1.22-m*.95,lace)*smoothstep(.02,.16,m));c+=uSss*m*.16;c*=1.-wk.g*.62;}}
  vec3 fc=mix(vec3(1.),uHz,.16)*(.62+.46*dif)*mix(.62,1.,uLum);c=mix(c,fc,clamp(fo,0.,1.)*.93);
