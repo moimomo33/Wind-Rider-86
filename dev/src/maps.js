@@ -141,3 +141,6 @@ const FXG={col:false,q:[],n:0};
 {const _s=showcase;showcase=function(){if(S.mode==='play')return;return _s.apply(this,arguments);};const _t=start;start=function(){if(S.showcase){showcaseEnd(false);show('#finish',0);}return _t.apply(this,arguments);};}
 /* freestyle : les nouvelles figures rapportent plus, les objectifs de fin de carrière suivent */
 for(let i=8;i<CAREER.length;i++){const c=CAREER[i];if(c.g!=='style')continue;if(c.goal){const o=c.goal;c.goal=Math.round(o*1.35/100)*100;c.d=c.d.replace(/\d[\d\s]*pts/,c.goal.toLocaleString('fr-FR').replace(/\u202f/g,' ')+' pts');}if(c.rival)c.rival=Math.round(c.rival*1.35/50)*50;}
+
+/* v10.3 : freestyle deux fois plus court (1 min 30), objectifs et rivaux ajustés */
+for(const c of CAREER)if(c.g==='style'){if(c.goal){c.goal=Math.round(c.goal/200)*100;c.d=c.d.replace(/\d[\d\s]*pts/,c.goal.toLocaleString('fr-FR').replace(/\u202f/g,' ')+' pts');}if(c.rival)c.rival=Math.round(c.rival/100)*50;c.d=c.d.replace("d'Wissant",'de Wissant');}

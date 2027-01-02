@@ -1575,10 +1575,11 @@ function updateRig(e) {
 function launch(e, t) {
   S.jsrc = t || "pop", e *= gb().jump, S.vel[1] = e, S.air = true, S.airT = 0, S.airH = 0, S.jumpCD = 0.7, S.pos[1] += 0.05, S.jumpV0 = e, S.loop.type = 0, S.loop.ang = 0, S.loop.done = 0, S.loopReq = 0, S.aj = null, sfxSplash(0.25), vib(20);
 }
+const jumpV = (e, t) => (e *= t ? 0.84 : 0.92, e > 7.2 ? 7.2 + (e - 7.2) * 0.35 : e);
 function tryJump() {
   if (S.mode !== "play" || S.air || S.jumpCD > 0 || S.rig.st !== "up" || S.u < 2) return;
   const e = S.wv, t = e[3] + S.vel[0] * e[1] + S.vel[2] * e[2], n = WAMP > 0.2 && e[0] > 0.3 * WAMP;
-  n && pop("CRÊTE !"), launch((2.5 + 0.19 * S.u + Math.max(0, t) * 0.9) * (n ? 1.5 : 1) * (1 + 0.25 * Math.max(0, -S.trim) + 0.3 * S.preload), "pop");
+  n && pop("CRÊTE !"), launch(jumpV((2.5 + 0.19 * S.u + Math.max(0, t) * 0.9) * (n ? 1.5 : 1) * (1 + 0.25 * Math.max(0, -S.trim) + 0.3 * S.preload), n), "pop");
 }
 function crash(e, t) {
   dropSail(t || e, -1), S.vel[0] *= 0.35, S.vel[2] *= 0.35, S.loop.type = 0, S.loop.ang = 0, S.loop.done = 0, S.aj = null, msg(e, 1.3), spawnSpray(26, true), sfxCrash(), S.shake = 0.5, vib([60, 40, 80]), trickFail();
@@ -1688,7 +1689,7 @@ function physStep(e) {
     const _ = S.vel[1] - O;
     if (S.vel[1] = O, I && landing(_), !S.air && S.prevRate > 1.15 && O < S.prevRate - 2e-3 && w > 6 && S.jumpCD <= 0 && v === "up") {
       const F = Math.max(0, -S.trim) + S.preload;
-      launch(S.prevRate * (1.7 + 1.6 * F), F > 0.35 ? "pop" : "wave"), S.prevRate > 1.5 && msg("DÉCOLLAGE !", 0.8);
+      launch(jumpV(S.prevRate * (1.7 + 1.6 * F)), F > 0.35 ? "pop" : "wave"), S.prevRate > 1.5 && msg("DÉCOLLAGE !", 0.8);
     }
     S.prevRate = O;
     const B = LVL.beach;
@@ -1959,9 +1960,9 @@ const AIGEO = { foot: [0, 0.13, 0.35], m: V.norm([0.1, 1, -0.12]), b: V.norm([-0
     e.quad(AIPT(o[0], 0), AIPT(o[1], o[2]), AIPT(a[1], a[2]), AIPT(a[0], 0), s % 2 ? [0.55, 0.55, 0.55] : t);
   }
   return e.box(AIPT(1.32, 0), AIPT(1.25, 1.76), 0.05, 0.05, n), e.mesh();
-})(), ST = { score: 0, combo: 1, comboT: 0, last: "", lastT: 0, t: 180, cont: "", contT: 0, best: 0, jibeT: 0, log: {}, rep: {} };
+})(), ST = { score: 0, combo: 1, comboT: 0, last: "", lastT: 0, t: 90, cont: "", contT: 0, best: 0, jibeT: 0, log: {}, rep: {} };
 function styleReset() {
-  Object.assign(ST, { score: 0, combo: 1, comboT: 0, last: "", lastT: 0, t: 180, cont: "", contT: 0, jibeT: 0, log: {}, rep: {} }), ST.best = SAVE.best["st_" + LVL.id] || 0;
+  Object.assign(ST, { score: 0, combo: 1, comboT: 0, last: "", lastT: 0, t: 90, cont: "", contT: 0, jibeT: 0, log: {}, rep: {} }), ST.best = SAVE.best["s90_" + LVL.id] || 0;
 }
 function raceCnt() {
   const e = S.camp;
@@ -3099,7 +3100,7 @@ function updateAudio(e) {
   }
   t.slap = (t.slap || 0) - e, !stormy() && LVL.id !== "leman" && (t.gull -= e, t.gull <= 0 && (t.gull = a ? 6 + Math.random() * 12 : 4 + Math.random() * 7, sfxGull(a ? 1 : 0.8)));
 }
-const MODES = [["free", "FREERIDE", "Balade libre, vent vivant avec risées."], ["chrono", "CHRONO", "Parcours de bouées, vent fixe, cours contre ton fantôme."], ["race", "RÉGATE", "Départ d'1 min entre deux bouées, 5 concurrents de niveaux variés."], ["style", "FREESTYLE", "Entre dans la zone pour démarrer, puis 3 minutes : sauts, loops, air jibe, surf, voile à contre."], ["surv", "SURVIE", "Orage, rochers et cargos : atteins la plage par tous les moyens."], ["parc", "PARCOURS", "Le Goulet des Corsaires : canal étroit, digues, tremplins. Arrive au bout."], ["tuto", "TUTORIEL", "Apprends les commandes pas à pas (Miami)."]], FORCE_LV = { tuto: 0, surv: LVI("gauntlet"), parc: LVI("goulet") };
+const MODES = [["free", "FREERIDE", "Balade libre, vent vivant avec risées."], ["chrono", "CHRONO", "Parcours de bouées, vent fixe, cours contre ton fantôme."], ["race", "RÉGATE", "Départ d'1 min entre deux bouées, 5 concurrents de niveaux variés."], ["style", "FREESTYLE", "Entre dans la zone pour démarrer, puis 1 min 30 : sauts, loops, air jibe, surf, voile à contre."], ["surv", "SURVIE", "Orage, rochers et cargos : atteins la plage par tous les moyens."], ["parc", "PARCOURS", "Le Goulet des Corsaires : canal étroit, digues, tremplins. Arrive au bout."], ["tuto", "TUTORIEL", "Apprends les commandes pas à pas (Miami)."]], FORCE_LV = { tuto: 0, surv: LVI("gauntlet"), parc: LVI("goulet") };
 function resetRun() {
   const e = stage(), t = !!e && S.game === "style";
   S.fest = t, S.big = t && !e.flat || S.game === "style" && !e && !LEVELS[S.lv].lake, S.huge = !!(e && e.huge), S.stormFx = !!(e && e.storm), S.crashes = 0, S.respHold = 0, typeof SQ < "u" && Object.assign(SQ, { t: 18, a: 0, m: 1, ta: 0, tm: 1, warn: 0 }), S.freeze = false, TEACH.on && (TEACH.on = false), loadLevel(S.lv);
@@ -3194,7 +3195,7 @@ function finishGame() {
     const u = Math.round(ST.score);
     n = "TEMPS ÉCOULÉ", s = u + " PTS";
     const p = u > ST.best;
-    if (p && (SAVE.best["st_" + e.id] = u), o = p ? "NOUVEAU RECORD !" : "RECORD : " + Math.round(ST.best) + " PTS", Object.entries(ST.log).sort((b, h) => h[1][1] - b[1][1]).slice(0, 6).forEach(([b, h]) => a.push([b + (h[0] ? "  ×" + h[0] : ""), Math.round(h[1]) + " pts"])), r = p, t && t.rival) {
+    if (p && (SAVE.best["s90_" + e.id] = u), o = p ? "NOUVEAU RECORD !" : "RECORD : " + Math.round(ST.best) + " PTS", Object.entries(ST.log).sort((b, h) => h[1][1] - b[1][1]).slice(0, 6).forEach(([b, h]) => a.push([b + (h[0] ? "  ×" + h[0] : ""), Math.round(h[1]) + " pts"])), r = p, t && t.rival) {
       const b = Math.round(RIV.score);
       i = u > b, n = i ? RIV.name + " EST BATTU !" : RIV.name + " GAGNE…", a.unshift([RIV.name, b + " pts", 1]), c = "IL FAUT BATTRE LE SCORE DE " + RIV.name;
     } else t && (i = u >= t.goal, a.unshift(["OBJECTIF", t.goal + " pts", 1]), c = "IL FAUT " + t.goal + " POINTS");
@@ -3350,7 +3351,7 @@ function freeUI() {
       S.wl = f, preview(), freeUI();
     }, s.appendChild(u);
   }), $("#mdDesc").textContent = (FORCE_LV[S.game] != null ? LEVELS[S.lv].name + " — " : "") + MODES.find((l) => l[0] === S.game)[2];
-  const o = LEVELS[S.lv].id, a = SAVE.best["ch_" + o + "_" + S.wl], i = SAVE.best["st_" + o], r = SAVE.best["sv_" + S.wl], c = SAVE.best["pc_" + S.wl];
+  const o = LEVELS[S.lv].id, a = SAVE.best["ch_" + o + "_" + S.wl], i = SAVE.best["s90_" + o], r = SAVE.best["sv_" + S.wl], c = SAVE.best["pc_" + S.wl];
   $("#best").textContent = S.game === "surv" ? r ? "RECORD SURVIE : " + fmt(r) : "" : S.game === "parc" ? c ? "RECORD PARCOURS : " + fmt(c) : "" : S.game === "chrono" ? a ? "RECORD CHRONO : " + fmt(a) : "" : S.game === "style" && i ? "RECORD FREESTYLE : " + Math.round(i) + " PTS" : "";
 }
 $("#fBack").onclick = () => {
@@ -3761,7 +3762,7 @@ function dayKey() {
 }
 function daily() {
   const e = dayKey(), t = DAILY[Math.floor(Date.now() / 864e5) % DAILY.length];
-  return { key: e, lv: t[0], g: t[1], c: t[2], txt: (t[1] === "chrono" ? "Chrono" : "Freestyle (1 500 pts)") + " à " + LEVELS[t[0]].name + " — " + DCON[t[2]][0] };
+  return { key: e, lv: t[0], g: t[1], c: t[2], txt: (t[1] === "chrono" ? "Chrono" : "Freestyle (800 pts)") + " à " + LEVELS[t[0]].name + " — " + DCON[t[2]][0] };
 }
 function dailyStart() {
   const e = daily();
@@ -3771,7 +3772,7 @@ function dailyCheck() {
   const e = S.daily;
   if (!e) return;
   S.daily = null;
-  const t = e.g === "chrono" ? true : ST.score >= 1500, n = t && DCON[e.c][1](), s = $("#fT");
+  const t = e.g === "chrono" ? true : ST.score >= 800, n = t && DCON[e.c][1](), s = $("#fT");
   n ? (SAVE.dailyDone = e.key, SAVE.dailyN = (SAVE.dailyN || 0) + 1, saveGame(), s.textContent = "⭐ DÉFI DU JOUR RÉUSSI !") : s.textContent = "DÉFI DU JOUR RATÉ", $("#fbest").textContent = e.txt + (n ? " — reviens demain pour un nouveau défi !" : "");
 }
 const _trick = trick;
@@ -4369,7 +4370,7 @@ function mpLobbyUI() {
     const i = MP.peers[a], r = el("div", "shrow", "");
     r.innerHTML = '<span class="nm" style="color:' + i.col + '">' + (a === MP.me ? "★ " : "") + i.name + (MP.host && a === MP.me || !MP.host && MP.hostConn && a === "wr86-" + MP.code ? " (hôte)" : "") + "</span>", n.appendChild(r);
   }
-  const s = MP.cfg, o = { free: "BALADE LIBRE", race: "RÉGATE", style: "BATTLE FREESTYLE (3 min)", sky: "☁ SKY RACE (objets)", skycup: "🏆 COUPE SKY (4 courses)", koth: "👑 ROI DE LA ZONE (2 min)" };
+  const s = MP.cfg, o = { free: "BALADE LIBRE", race: "RÉGATE", style: "BATTLE FREESTYLE (1 min 30)", sky: "☁ SKY RACE (objets)", skycup: "🏆 COUPE SKY (4 courses)", koth: "👑 ROI DE LA ZONE (2 min)" };
   if ($("#mpCfg").textContent = o[s.g] + (s.g === "sky" || s.g === "skycup" ? " · LES ÎLES DU CIEL" : " · " + LEVELS[s.lv].name + " · VENT " + WINDS[s.wl].n), $("#mpHostOpts").style.display = MP.host ? "" : "none", $("#mpLaunch").style.display = MP.host ? "" : "none", $("#mpWait").style.display = MP.host ? "none" : "", MP.host) {
     const a = $("#mpModes");
     a.innerHTML = "";

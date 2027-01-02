@@ -134,4 +134,14 @@ R("""      o = V.add(o, p), a = V.add(a, p);
   } else if (CFG.cam === 3 && S.P) {""","""      o = V.add(o, p), a = V.add(a, p);
     } else if (window.menuCam && !CINE.on) { const q = menuCam(r); q && (o = q[0], a = q[1]); }
   } else if (CFG.cam === 3 && S.P) {""")
+# v10.3 : sauts un peu moins hauts partout, envols extrêmes adoucis ; freestyle en 1 min 30
+R('function tryJump() {','const jumpV = (e, t) => (e *= t ? 0.84 : 0.92, e > 7.2 ? 7.2 + (e - 7.2) * 0.35 : e);\nfunction tryJump() {')
+R('launch((2.5 + 0.19 * S.u + Math.max(0, t) * 0.9) * (n ? 1.5 : 1) * (1 + 0.25 * Math.max(0, -S.trim) + 0.3 * S.preload), "pop")','launch(jumpV((2.5 + 0.19 * S.u + Math.max(0, t) * 0.9) * (n ? 1.5 : 1) * (1 + 0.25 * Math.max(0, -S.trim) + 0.3 * S.preload), n), "pop")')
+R('launch(S.prevRate * (1.7 + 1.6 * F), F','launch(jumpV(S.prevRate * (1.7 + 1.6 * F)), F')
+assert g.count('lastT: 0, t: 180, cont')==2 and g.count('"st_" +')==3
+g=g.replace('lastT: 0, t: 180, cont','lastT: 0, t: 90, cont').replace('"st_" +','"s90_" +')
+R('BATTLE FREESTYLE (3 min)','BATTLE FREESTYLE (1 min 30)')
+R('puis 3 minutes : sauts','puis 1 min 30 : sauts')
+R('"Freestyle (1 500 pts)"','"Freestyle (800 pts)"')
+R('ST.score >= 1500, n = t','ST.score >= 800, n = t')
 open('game.src.js','w').write(g)
