@@ -57,7 +57,7 @@ const DECF={
 const FCOLH=['#ff2a8a','#18e0ff','#ffe600','#35ff9a','#b31dff','#ff7b00'];
 function landHx(l,x,z){const o=LVL;LVL=l;try{return landH(x,z);}finally{LVL=o;}}
 function decGet(){if(!LVL)return null;const id=LVL.only==='bay'||LVL.only==='tuto'?'miami':LVL.only?null:LVL.id;if(!id||!DECF[id])return null;const key=LVL.only||id;if(DEC[key])return DEC[key];
- const D=DEC[key]={id,beams:[],lieux:[],solid:null,neon:null},e=new GB(),n=new GB();try{DECF[id](LVL,e,n,rng(LVL.seed*31+7),D);}catch(x){console.error('décor '+id+' '+x.message);}D.solid=e.mesh();D.neon=n.p.length?n.mesh():null;return D;}
+ const D=DEC[key]={id,beams:[],lieux:[],solid:null,neon:null},e=new GB(),n=new GB();try{DECF[id](LVL,e,n,rng(LVL.seed*31+7),D);}catch(x){console.error('décor '+id+' '+x.message);}if(window.clgMk)window.CLGT=D.clg=clgMk();try{D.solid=e.mesh();}finally{window.CLGT=null;}LVL.clm=null;D.neon=n.p.length?n.mesh():null;return D;}
 {const _l=loadLevel;loadLevel=function(){const r=_l.apply(this,arguments);try{decGet();}catch(e){console.error(e.message);}return r;};}
 /* goélette et vapeur : un maillage qui avance */
 const SHIPM={};function shipMesh(k){if(SHIPM[k])return SHIPM[k];const e=new GB();if(k==='goelette'){e.hexa([[-2.6,-1,-12],[2.6,-1,-12],[1.2,-1,13],[-1.2,-1,13],[-3.4,2.6,-13],[3.4,2.6,-13],[.6,3.6,17],[-.6,3.6,17]],hx('#2a1a3a'),hx('#c98a5a'));for(const[z,h]of[[-5,23],[5,20]]){e.box([0,2,z],[0,h,z],.5,.4,hx('#6a4a3a'));e.quad([0,4.5,z-.4],[1.6,4.5,z-9],[.9,h*.72,z-7],[0,h-2,z-.4],hx('#d9703a'));e.quad([0,h-2,z-.4],[.9,h*.72,z-7],[1.6,4.5,z-9],[0,4.5,z-.4],hx('#d9703a'));}e.tri([0,18,5.4],[0,4.4,18.5],[1.4,5,8],hx('#ffe2b0'));e.tri([1.4,5,8],[0,4.4,18.5],[0,18,5.4],hx('#ffe2b0'));e.box([0,3.2,15],[0,5,22],.4,.3,hx('#6a4a3a'));}

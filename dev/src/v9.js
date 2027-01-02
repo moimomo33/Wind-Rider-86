@@ -1,6 +1,5 @@
 /* ================= V9 : ambiances, mode FLOW, cassettes de Danny, événements du freeride, difficulté, bouton retour ================= */
 if(CFG.diff==null)CFG.diff=1;if(CFG.amb==null)CFG.amb=0;
-OPTS.splice(3,0,['diff','DIFFICULTÉ (adversaires, boss, grande vague)',['TRANQUILLE','NORMALE','LÉGENDE']]);
 const V9CSS=document.createElement('style');V9CSS.textContent=`
 #flowBtn{position:absolute;z-index:6;right:14px;top:132px;width:62px;height:62px;border-radius:50%;display:none;align-items:center;justify-content:center;padding:0;border:0;background:conic-gradient(#ffd23a var(--f,0%),rgba(255,255,255,.14) 0);box-shadow:none;opacity:.75}
 #flowBtn i{position:absolute;inset:5px;border-radius:50%;background:rgba(18,10,34,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;font-size:20px;line-height:1}
