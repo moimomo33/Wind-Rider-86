@@ -1,0 +1,13 @@
+const {open}=require('./lib');(async()=>{const {b,p,errs}=await open({width:800,height:360});await p.evaluate(()=>{SAVE.intro=1;window.NOBRIEF=1;SAVE.news=99;SAVE.career=9;SAVE.cash=777;saveGame();});await p.mouse.click(400,200);await p.waitForTimeout(700);
+// 1. revoir l'intro depuis les paramètres
+await p.evaluate(()=>{if(CINE.on&&CINE.skip)CINE.skip();PP.off=true;toMenu();});await p.waitForTimeout(300);
+const tap=t=>p.evaluate(t=>{const x=[...document.querySelectorAll('#mList .mitem')].find(e=>e.querySelector('b').textContent===t);if(!x)throw new Error('absent '+t);x.click();},t);
+await tap('PARAMÈTRES');await p.waitForTimeout(150);await p.screenshot({path:'t_menu.png'});await tap("REVOIR L'INTRO");await p.waitForTimeout(500);await p.screenshot({path:'t_title.png'});await p.mouse.click(400,200);await p.waitForTimeout(500);console.log('ciné',await p.evaluate(()=>CINE.on));await p.evaluate(()=>CINE.skip());await p.waitForTimeout(900);
+console.log('vierge',await p.evaluate(()=>JSON.stringify([S.game,S.mode,SAVE.career,SAVE.cash,SAVE.tutoP,S.firstRun,JSON.parse(localStorage.getItem('wr3_save')).career,document.querySelector('#misCard').innerText.slice(0,20)])));
+const L=[];const sh=async n=>{await p.waitForTimeout(150);await p.screenshot({path:'t_'+n+'.png'});L.push('t_'+n+'.png');};
+await p.evaluate(()=>{$('#t3a').click();$('#mcGo').click();window.requestAnimationFrame=()=>0;});
+const step=(s,follow)=>p.evaluate(([s,follow])=>{const o=[];for(let n=0;n<s*60;n++){if(!T2.demo){MAN.on=true;const t=t2Tgt()||{B:.5,F:.5,L:0},fk=frontKey();for(const k of'LR'){const h=H[k];h.raw=h.touch=h.held=true;const T=k===fk?t.F:t.B;h.tr+=clamp(T-h.tr,-.02,.02);h.tl=0;}}update(1/60);if(n%30===0)o.push((T2.demo?'D':t2Ph())+(t2Fwd()*3.6).toFixed(0));}drawHUD&&drawHUD();try{render();drawHUD();}catch(e){}return o.join(' ');},[s,follow]);
+console.log(await step(5));await sh('demo1');console.log(await step(2.5));await sh('demo2');console.log(await step(3.4));await sh('go');console.log(await step(2));await sh('nx');console.log(await step(7));await sh('max');console.log(await step(8.7));await sh('maxfin');console.log(await step(2));await sh('stop1');console.log(await step(3));await sh('stop2');console.log(await step(2.6));await sh('back');
+// retour au menu : la vraie sauvegarde revient
+console.log('retour',await p.evaluate(()=>{toMenu();return JSON.stringify([SAVE.career,SAVE.cash,JSON.parse(localStorage.getItem('wr3_save')).career,RPL.first]);}));
+console.log(errs.join('\n')||'ok');require('child_process').execSync('montage t_menu.png '+L.join(' ')+' z1.png z2.png -tile 3x -geometry 640x+3+3 t.jpg');await b.close();})();

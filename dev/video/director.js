@@ -22,7 +22,8 @@ function hero(h){/* h:{k,pos,yaw,th,psi,phi,hike,p,crouch,st,loop,air,vy,lean} *
 function fig(f){const keep={};for(const q of KEEP)keep[q]=S[q];const rig=Object.assign({},S.rig);setLK(f.k);const U0=f.up||[0,1,0],y=f.face,v=V.norm(V.cross(y,U0)),d=f.pos,b=Math.sin(S.time*1.7)*.008;
  const lean=f.lean||0,td=V.norm(V.add(V.mul(U0,Math.cos(lean)),V.mul(y,Math.sin(lean))));const hip=V.add(d,V.add(V.mul(U0,(f.sit?.5:.94)+b),[0,0,0])),neck=V.madd(hip,td,.6);
  S.P={facing:y,sR:v,hip,tdir:td,neck,head:V.madd(neck,td,.2),frontH:'R',footF:V.add(V.madd(d,v,.13),V.mul(y,f.sit?.5:.05)),footB:V.add(V.madd(d,v,-.13),V.mul(y,f.sit?.44:-.03))};
- S.rig.st='down';S.handPos={};S.handHeld={};H.L.held=H.R.held=false;S.va=[Math.sin(S.time)*1.2,0,f.wind||.6];S.pos=d.slice();const m={Fb:v,Ub:U0,Rb:V.mul(y,-1),N:U0};if(f.hands){for(const q of['R','L'])if(f.hands[q])S.handPos[q]=f.hands[q].slice();}
+ if(f.feet){/* marche : pieds posés au sol, bassin qui suit, bras qui balancent */S.P.footF=f.feet.F;S.P.footB=f.feet.B;}
+ S.rig.st='down';S.handPos={};S.handHeld={};H.L.held=H.R.held=false;S.va=[Math.sin(S.time)*1.2,0,f.wind||.6];S.pos=d.slice();const m={Fb:v,Ub:U0,Rb:V.mul(y,-1),N:U0};if(f.hands){for(const q of['R','L'])if(f.hands[q])S.handPos[q]=V.sub(f.hands[q],d);}
  S.G=Object.assign({},S.G||{});drawSailor(m,S.G,false);
  for(const q of KEEP)S[q]=keep[q];Object.assign(S.rig,rig);}
 /* le joueur « normal » est caché : on ne dessine que les acteurs */
@@ -66,8 +67,14 @@ function room(u,cut){const W=S.time;DIR.heroes=[];
  const hd=V.norm([.93,.36,0]);DIR.figs=[{k:'dannyh',pos:[-.55,RY+.52,-1.3],up:hd,face:V.norm([-.36,.93,0])}];
  if(!cut)camTo([-2.6+u*.16,RY+1.75,2.9-u*.1],[.5,RY+1.15,-1.5],8);}
 /* 2. LA VISITE */
-SCN.visite={dur:25,init(){scene('miami',4);},tick(t,dt){const W=S.time;room(t,1);const rx=t<4?lerpA(-3.6,-.35,V3e(t/3.4)):-.35,walk=t<3.4?Math.sin(t*7)*.1:0;const pr=[rx,RY+Math.abs(walk)*.25,.35],lk=V.norm([1.15-rx,0,-1.3-.35]);
- DIR.figs.push({k:'roxy',pos:pr,face:t<3.2?V.norm([1,0,-.25]):lk,lean:t>3.6?.13:.04});
+SCN.visite={dur:25,init(){scene('miami',4);},tick(t,dt){const W=S.time;room(t,1);/* Roxy MARCHE : chaque pied se pose et ne glisse plus */
+ const X0=-3.5,D=3.15,T=3.9,L=.525,k=clamp(t/T,0,1),s=D*(k<.82?k*1.0989:1-Math.pow((1-k)/.18,2)*.0989),rx=X0+s,mv=t<T,go=clamp((T-t)/.25,0,1);
+ const turn=V3e((t-3.35)/.9),lk=V.norm([1.15-rx,0,-1.65]),fc=V.norm([lerpA(1,lk[0],turn),0,lerpA(0,lk[2],turn)]),sv=V.norm(V.cross(fc,[0,1,0]));
+ const foot=o=>{const c=s/(2*L)+o,n=Math.floor(c),f=c-n,base=(n-o)*2*L+L/2;if(f<.5)return[base,0,0];const q=(f-.5)*2,e=V3e(q);return[base+2*L*e,Math.sin(Math.PI*q)*.13,q];};
+ const Z=.35,mk=(o,sg)=>{const q=foot(o),w=[X0+q[0],RY+q[1],Z],id=V.add([X0+D,RY,Z],V.mul(sv,sg*.13));const e=V3e((t-3.5)/.45+(sg>0?0:-.35));w[2]+=sg*.085;return V.lerp(w,[id[0],RY+Math.sin(Math.PI*clamp(e,0,1))*.05,id[2]],e);};
+ const ph=s/(2*L)*6.283,bob=mv?Math.abs(Math.cos(ph))*.03*go:0,pr=[rx,RY-.035*go+bob,Z],sw=Math.sin(ph+1.57)*.26*go;
+ const hips=pr[1]+.94,hnd=sg=>V.add([pr[0],hips+.02+Math.abs(sw)*.12,pr[2]],V.add(V.mul(sv,sg*.25),V.mul(fc,.06+sw*-sg)));
+ DIR.figs.push({k:'roxy',pos:pr,face:fc,lean:lerpA(.07,.13,turn),feet:{F:mk(0,1),B:mk(.5,-1)},hands:t<T+.1?{R:hnd(1),L:hnd(-1)}:null});
  if(t<4.6)camTo([-2.9,RY+1.7,3],[.2,RY+1.2,-1.4],8);
  else if(t<9.2)camTo([1.5+(t-4.6)*.06,RY+1.72,-2.55],[-.35,RY+1.42,.35],-8);
  else if(t<14.2)camTo([-.1+(t-9.2)*.03,RY+1.75,-.2],[1.15,RY+.95,-1.42],-6);

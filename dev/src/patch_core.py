@@ -120,4 +120,7 @@ R('const t = Math.abs(luffTheta());\n  return e === 0 ? clamp(t - 0.22, 0.15, 1.
 R('S.flut = i;','S.flut = i, i > 0.02 && !S.sim && n.st === "up" && (s *= 1.35);') if 'const n = S.rig, s = S.time' not in g else None
 # v9.7 : la caméra suit vraiment le rider en l'air
 R('const r = [S.pos[0], Math.max(S.pos[1], 0) * 0.5, S.pos[2]];','const aC = S.mode === "play" ? S.camAir || 0 : 0, r = [S.pos[0] - t[0] * aC * 1.2, Math.max(S.pos[1], 0) * (0.5 + 0.38 * aC), S.pos[2] - t[2] * aC * 1.2];')
+# v9.8 : freestyle, départ en entrant dans la zone
+R('S.count > 0 ? L(Math.ceil(S.count), "ÉCHAUFFEMENT — LE CHRONO DÉMARRE À ZÉRO")','S.count > 0 ? (typeof SZ < "u" && SZ.on || L(Math.ceil(S.count), "ÉCHAUFFEMENT — LE CHRONO DÉMARRE À ZÉRO"))')
+R("1 min d'échauffement puis 3 minutes : ","Entre dans la zone pour démarrer, puis 3 minutes : ")
 open('game.src.js','w').write(g)

@@ -1,10 +1,15 @@
 /* ===== REVOIR L'INTRO : rejoue écran titre + cinématique + tuto, sans toucher à la progression ===== */
-const RPL={on:false};
+const RPL={on:false,first:null};
+/* « comme au premier lancement » : une sauvegarde vierge en mémoire, la vraie n'est jamais touchée et revient au menu */
+function firstOn(){if(RPL.first)return;RPL.first=JSON.stringify(SAVE);const D={camp:{race:0,style:0},sails:[1],boards:[0],sdes:[0,1,5,7],bdes:[0,1,2,7],gear:{sail:1,board:0,sdes:0,bdes:0},look:{skin:0,hair:0,style:0,sp:0,gl:1},chal:{},best:{}},keep=['uiv','skyv','crsv','news'];for(const k of Object.keys(SAVE)){if(keep.includes(k))continue;if(k in D)SAVE[k]=D[k];else{const v=SAVE[k];if(Array.isArray(v))SAVE[k]=[];else if(v&&typeof v==='object')SAVE[k]={};else if(typeof v==='number')SAVE[k]=0;else delete SAVE[k];}}try{applyLook();}catch(e){}}
+function firstOff(){if(!RPL.first)return;const o=JSON.parse(RPL.first);for(const k of Object.keys(SAVE))delete SAVE[k];Object.assign(SAVE,o);RPL.first=null;try{applyLook();}catch(e){}saveGame();}
+{const _s=saveGame;saveGame=function(){if(RPL.first)return;return _s.apply(this,arguments);};}
+{const _t=toMenu;toMenu=function(){firstOff();return _t.apply(this,arguments);};const _g=go;go=function(t){if(t==='#menu')firstOff();return _g.apply(this,arguments);};}
 function replayIntro(){RPL.on=true;try{sfxUI('ok');}catch(e){}go('#title');}
 $('#title').addEventListener('pointerdown',e=>{if(!RPL.on)return;e.preventDefault();e.stopImmediatePropagation();RPL.on=false;show('#title',0);
  try{AU&&AU.ac.resume();}catch(x){}
- cineIntro(()=>{SAVE.tutoP=0;saveGame();S.firstRun=true;S.from='#menu';S.camp={i:0};S.lv=0;S.wl=1;S.game='tuto';start();});},true);
-MTREE.items.splice(Math.max(0,MTREE.items.length-1),0,{t:"REVOIR L'INTRO",ic:'🎬',d:'Écran titre, cinématique et tuto comme au premier lancement. Ta progression est gardée.',img:'free',go:replayIntro});
+ cineIntro(()=>{firstOn();SAVE.tutoP=0;S.firstRun=true;S.from='#menu';S.camp={i:0};S.lv=0;S.wl=1;S.game='tuto';start();});},true);
+MTREE.items.splice(Math.max(0,MTREE.items.length-1),0,{t:"REVOIR L'INTRO",ic:'🎬',d:'Écran titre, cinématique et tuto, comme au tout premier lancement. Ta progression revient dès que tu repasses au menu.',img:'free',go:replayIntro});
 try{mnRender();}catch(e){}
 
 /* ===== INTRO : voix off + vent ===== */

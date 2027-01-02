@@ -45,6 +45,8 @@ def audio(n):
             for f in ch[k%4]:o+=env*(np.sin(2*np.pi*f*t)+.35*np.sin(4*np.pi*f*t+.3*np.sin(5*t)))*.026
         for k in range(20):
             f=ch[(k//4)%4][k%4]*2;q=np.arange(int(1.8*SR))/SR;add(np.sin(2*np.pi*f*q)*np.exp(-q*3)*.05,1.2+k*1.05)
+        for b in(.59,1.18,1.77,2.37,2.96,3.6,3.95):
+            q=np.arange(int(.14*SR))/SR;add((np.sin(2*np.pi*(95-120*q)*q)*.5+lp(rng.normal(0,1,len(q)),900)*.5)*np.exp(-q*38),b,.17)
     if n=='vex':
         o+=sea*1.5+hp(lp(nz,5200),1600)*.035
         for a in(2.1,7.2,11.9,16.5):add(thunder(),a+.35,.55)

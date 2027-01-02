@@ -2,7 +2,7 @@
 const ROX={on:false,x:0,z:0,y:0,yaw:0,spd:0,side:1,sS:1,j:0,a:.6,tag:''};
 const roxCol=hx('#ff3a9a');
 /* ---------- 1. « tu en as déjà fait ? » ---------- */
-const FASTSKIP=[2,4,5,6,8,10];
+const FASTSKIP=[5,6,8,10],OLDSTEP=[2,3,4];/* stop, recule et « Roxy dit » sont maintenant dans l'étape 1 */
 function t2Begin(m){const go=()=>m>=5?misCard('start',5,()=>t2Race()):misCard('start',m,null);
  if(m>0){go();return;}
  MS.card=true;S.freeze=true;let c=$('#misCard');if(!c){c=document.createElement('div');c.id='misCard';document.body.appendChild(c);}
@@ -16,8 +16,9 @@ function t2Begin(m){const go=()=>m>=5?misCard('start',5,()=>t2Race()):misCard('s
 /* ---------- 2. enchaînement des étapes ---------- */
 {const _tn=tutNext;tutNext=function(e){if(S.game!=='tuto')return _tn(e);
  if(T2.demo&&!e){T2.demo=null;T2.sg=null;t2CtrlOff();tutStart();return;}
+ if(!e&&TUT.i===1&&TUT.live&&TSTEPS[1].next())return;
  if(T2.bonus){if(!e){T2.bonus=null;ROX.on=false;MS.win=0;misCard('final',5,t2Out,0);}return;}
- t2RampOff();ROX.on=false;T2.enjoy=0;const m=misOf(TUT.i);let n=TUT.i+1;while(T2.fast&&n<TSTEPS.length&&FASTSKIP.includes(n))n++;const fin=n>=TSTEPS.length,m2=fin?5:misOf(n),go=()=>{TUT.i=n-1;_tn(e);};
+ t2RampOff();ROX.on=false;T2.enjoy=0;const m=misOf(TUT.i);let n=TUT.i+1;while(n<TSTEPS.length&&(OLDSTEP.includes(n)||T2.fast&&FASTSKIP.includes(n)))n++;const fin=n>=TSTEPS.length,m2=fin?5:misOf(n),go=()=>{TUT.i=n-1;_tn(e);};
  if(m2!==m){SAVE.tutoP=m2;saveGame();TUT.live=false;misCard('done',m,()=>misCard('start',m2,fin?()=>t2Race():go));return;}
  go();};}
 /* sortie du tuto : directement vers la première épreuve */
