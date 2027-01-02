@@ -2,10 +2,10 @@
 const EB={cap:900,n:0,p:null,d:null,vao:null,b:null,L:[],ac:0};
 const EB_VS=`#version 300 es
 precision highp float;
-in vec3 aP;in vec2 aS;in vec4 aC;uniform mat4 uVP;uniform float uH;out vec4 vC;out float vK;
-void main(){vC=aC;vK=aS.y;gl_Position=uVP*vec4(aP,1.);gl_PointSize=clamp(aS.x*uH/max(.1,gl_Position.w),1.,110.);}`,EB_FS=`#version 300 es
+in vec3 aP;in vec2 aS;in vec4 aC;uniform mat4 uVP;uniform float uH;out vec4 vC;out float vK;out float vB;
+void main(){vC=aC;vK=aS.y;gl_Position=uVP*vec4(aP,1.);float px=aS.x*uH/max(.1,gl_Position.w),h=uH/400.;vB=aS.y>.5?0.:smoothstep(5.*h,17.*h,px);gl_PointSize=clamp(px,1.,aS.y>.5?110.:46.*h);}`,EB_FS=`#version 300 es
 precision mediump float;
-in vec4 vC;in float vK;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float a=mix(smoothstep(1.,.72,r),(1.-r)*(1.-r),vK);vec3 c=vC.rgb*(1.+.22*(1.-vK)*(-q.y-.1));o=vec4(c,vC.a*a);}`;
+in vec4 vC;in float vK;in float vB;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float a=mix(smoothstep(1.,.72,r),(1.-r)*(1.-r),vK);/* près de l'objectif, une goutte est transparente : un liseré et un reflet */a*=mix(1.,.10+.42*smoothstep(.30,.92,r)+.75*smoothstep(.20,.02,length(q-vec2(-.34,-.38))),vB);vec3 c=vC.rgb*(1.+.22*(1.-vK)*(-q.y-.1));o=vec4(c,vC.a*a);}`;
 function ebInit(){EB.p=mkProg(EB_VS,EB_FS);EB.d=new Float32Array(EB.cap*9);EB.vao=gl.createVertexArray();gl.bindVertexArray(EB.vao);EB.b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,EB.b);gl.bufferData(gl.ARRAY_BUFFER,EB.d.byteLength,gl.DYNAMIC_DRAW);for(const[n,k,o]of[['aP',3,0],['aS',2,12],['aC',4,20]]){const l=gl.getAttribLocation(EB.p.p,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,36,o);}gl.bindVertexArray(null);}
 /* une goutte : position, vitesse, vie, taille, brume 0..1, couleur, gravité */
 function ebAdd(p,v,life,s,k,c,g){if(EB.L.length>=EB.cap)EB.L.shift();EB.L.push({x:p[0],y:p[1],z:p[2],u:v[0],v:v[1],w:v[2],t:0,l:life,s,k:k||0,c:c||null,g:g??1});}

@@ -31,6 +31,7 @@ function rgUI(){const o=$('#opt'),T=o.querySelector('.rgT'),L=o.querySelector('.
  $('#rgB').onclick=()=>{sfxUI('back');go(optFrom==='#pause'?'#pause':'#menu');};
  const _g=go;go=function(t){const r=_g.apply(this,arguments);if(t==='#opt')rgUI();return r;};window.syncOpt=()=>{if(getComputedStyle($('#opt')).display!=='none')rgUI();};}
 /* ================= CARRIÈRE : des cartes illustrées, l'étape en cours au milieu ================= */
+/* plus de fenêtre « conseil » : la voile suit le téléphone, et tout se règle dans Commandes */SAVE.manOffer=1;
 const LVIMG=id=>M4IMG['lv_'+id]||M4IMG['lv_'+({storm:'concarneau',gauntlet:'wissant',goulet:'fjord',hawaii:'miami'}[id]||'miami')]||'';
 const DIC={tuto:'cap',race:'flag',chrono:'watch',style:'bolt',surv:'big',parc:'skull',sky:'cloud',tsu:'big',free:'wave'};
 ICP.watch='<circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9.200M9.500 2.500h5M12 2.500V6M18.500 7l1.300-1.300"/>';ICP.skull='<path d="M3 20c2-1.600 4-1.600 6 0s4 1.600 6 0 4-1.600 6 0"/><path d="M4 16L8 4l3.500 7 2.500-3.500 6 8.500"/>';ICP.check='<path d="M4.500 12.500l5 5 10-11"/>';ICP.cal='<rect x="3.500" y="5" width="17" height="15" rx="2.500"/><path d="M3.500 10h17M8 2.500V7M16 2.500V7"/>';ICP.sun='<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300L7 7M17 17l1.700 1.700M18.700 5.300L17 7M7 17l-1.700 1.700"/>';ICP.wind='<path d="M3 8.500h11a2.700 2.700 0 1 0-2.600-3.400M3 12.500h15.500a2.800 2.800 0 1 1-2.700 3.600M3 16.500h8.500a2.300 2.300 0 1 1-2.200 2.900"/>';

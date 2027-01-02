@@ -32,7 +32,7 @@ function juTick(dt){if(S.mode!=='play'){JU.prevAir=S.air;return;}const sp=Math.h
  if(JU.rec.j>1&&S.air&&S.airH>JU.rec.j+.2&&!JU.rec.jd){JU.rec.jd=1;juRecord('🚀 NOUVEAU RECORD DE HAUTEUR !');}
  /* animaux : dauphins quand on file vite sur l'eau */
  if(!(LVL&&LVL.only==='sky')&&sp>8){JU.dolT-=dt;if(JU.dolT<=0){JU.dolT=6+Math.random()*8;const F=[Math.sin(S.yaw),Math.cos(S.yaw)],sd=Math.random()<.5?1:-1,R=[-F[1]*sd,F[0]*sd];
-  for(let i=0;i<1+Math.floor(Math.random()*3);i++)JU.dol.push({x:S.pos[0]+R[0]*(7+i*2)+F[0]*(4+i*3),z:S.pos[2]+R[1]*(7+i*2)+F[1]*(4+i*3),dx:F[0],dz:F[1],v:sp*.95,t:-i*.35,d:1.3});}}
+  const seul=LVL&&(LVL.id==='fjord'||LVL.id==='leman'),ec=LVL&&LVL.id==='fjord'?6:0;for(let i=0;i<(seul?1:1+Math.floor(Math.random()*3));i++)JU.dol.push({x:S.pos[0]+R[0]*(7+ec+i*2)+F[0]*(4+ec*2+i*3),z:S.pos[2]+R[1]*(7+ec+i*2)+F[1]*(4+ec*2+i*3),dx:F[0],dz:F[1],v:sp*.95,t:-i*.35,d:1.3});}}
  for(const d of JU.dol){d.t+=dt;d.x+=d.dx*d.v*dt;d.z+=d.dz*d.v*dt;}JU.dol=JU.dol.filter(d=>d.t<d.d*3);
  for(const r of JU.rings){r.r+=dt*14;r.a-=dt*1.4;}JU.rings=JU.rings.filter(r=>r.a>0);}
 function juRecord(t){JU.call={t,a:0,rec:1};try{[784,988,1175,1568].forEach((f,i)=>tone(f,f,.22,.09,'square',i*.07));}catch(e){}vib([20,30,20,30,60]);juBurst(30,['#ffd23a','#18e0ff','#ff2a8a']);}
