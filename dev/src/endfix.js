@@ -8,3 +8,6 @@ function modeOff(){SKY.on=false;SKY.bots=[];SKY.mines=[];SKY.arrows=[];SKY.blast
 const BOSSM='miao_expedition',bossOn=()=>!!(S.camp&&CAREER[S.camp.i]&&CAREER[S.camp.i].boss&&(S.mode==='play'||S.mode==='pause'||S.mode==='finish'||CINE.on));
 {const _b=musBag;musBag=function(e){return _b(e.length>4?e.filter(k=>k!==BOSSM):e);};
  const _w=musWant;musWant=function(e){if((CFG.mus===1||CFG.mus===3)&&!(MUS.bad&&MUS.bad[BOSSM])){if(bossOn())return't:'+BOSSM;if(MUS.src==='t:'+BOSSM)return _w(true);}return _w.apply(this,arguments);};}
+
+/* passer à une autre épreuve ou au menu annule les scènes de fin encore en attente */
+{const _l=launchStage;launchStage=function(){SCN++;return _l.apply(this,arguments);};const _t=toMenu;toMenu=function(){SCN++;return _t.apply(this,arguments);};const _s=start;start=function(){SCN++;return _s.apply(this,arguments);};}

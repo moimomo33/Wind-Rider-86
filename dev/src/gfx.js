@@ -45,11 +45,11 @@ function ppPass(s,fb,w,h,tex,setU){gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.view
  const _bind=gl.bindFramebuffer.bind(gl);gl.bindFramebuffer(gl.FRAMEBUFFER,PP.msF);_r();
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,PP.msF);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,PP.scene.f);gl.blitFramebuffer(0,0,PP.w,PP.h,0,0,PP.w,PP.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
- const night=LVL&&(LVL.night||window.AMBLOOK&&AMBLOOK.night||LVL.only==='sky'),th=night?.62:.7;
+ const night=LVL&&(LVL.night||window.AMBLOOK&&AMBLOOK.night||LVL.only==='sky'),th=night?.62:.80;
  ppPass(PP.br,PP.A.f,PP.qw,PP.qh,PP.scene.t,u=>{gl.uniform2f(u.uPx,1/PP.w,1/PP.h);gl.uniform1f(u.uTh,th);});
  for(let i=0;i<2;i++){ppPass(PP.bl,PP.B.f,PP.qw,PP.qh,PP.A.t,u=>gl.uniform2f(u.uD,(1+i)/PP.qw,0));ppPass(PP.bl,PP.A.f,PP.qw,PP.qh,PP.B.t,u=>gl.uniform2f(u.uD,0,(1+i)/PP.qh));}
  ppPass(PP.co,null,PP.w,PP.h,PP.scene.t,u=>{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,PP.A.t);gl.uniform1i(u.uB,1);gl.activeTexture(gl.TEXTURE0);
-  const sp=S.mode==='play'?Math.hypot(S.vel[0],S.vel[2]):0;gl.uniform1f(u.uBl,PP.dbgB!=null?PP.dbgB:(night?.75:.8));gl.uniform1f(u.uTime,(S.time*7.13)%100);gl.uniform1f(u.uVig,.42);gl.uniform1f(u.uGrain,.035);gl.uniform1f(u.uAb,.006+clamp((sp-10)/10,0,1)*.02);gl.uniform1f(u.uSat,PP.dbgS!=null?PP.dbgS:1.12);});
+  const sp=S.mode==='play'?Math.hypot(S.vel[0],S.vel[2]):0;gl.uniform1f(u.uBl,PP.dbgB!=null?PP.dbgB:(night?.75:.62));gl.uniform1f(u.uTime,(S.time*7.13)%100);gl.uniform1f(u.uVig,.27);gl.uniform1f(u.uGrain,.018);gl.uniform1f(u.uAb,.006+clamp((sp-10)/10,0,1)*.02);gl.uniform1f(u.uSat,PP.dbgS!=null?PP.dbgS:1.06);});
  gl.bindVertexArray(null);gl.bindTexture(gl.TEXTURE_2D,null);gl.viewport(0,0,cv.width,cv.height);};}
 {const _a=OPTS.find(o=>o[0]==='post');}
 

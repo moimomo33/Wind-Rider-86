@@ -1,11 +1,12 @@
 #!/bin/sh
 # Construction de Wind Rider '86 : game.src.js (moteur lisible) + modules + shell.html (page, modèles, sons) -> index.html
 cd "$(dirname "$0")"
-V=${V:-v10.7}
+V=${V:-v11.0}
 ES=/opt/npm-tools/node_modules/.bin/esbuild
-MODS="gfx.js juice.js tuto2.js replay.js vids.js v9.js brief.js tuto3.js anim.js sky2.js tsunami.js race2.js air.js fixes.js menu3.js zone.js trk.js stay.js maps.js menusail.js podium.js figdemo.js planing.js gearcam.js career2.js tutofin.js endfix.js"
+MODS="gfx.js lit.js perso.js pers2.js grement.js rider.js juice.js tuto2.js replay.js vids.js v9.js mer.js embruns.js ciel.js brief.js tuto3.js anim.js sky2.js tsunami.js race2.js air.js fixes.js menu3.js zone.js trk.js stay.js maps.js hud2.js menusail.js podium.js figdemo.js planing.js plage.js gearcam.js career2.js tutofin.js endfix.js trail2.js m4img.js menu4.js"
 cat $MODS > /tmp/mods.js
 node --check /tmp/mods.js || exit 1
+[ -f /home/claude/test/clash.js ] && { node /home/claude/test/clash.js || exit 1; }
 $ES game.src.js --minify --target=es2020 --log-level=error --outfile=/tmp/game.min.js || exit 1
 $ES /tmp/mods.js --minify --target=es2020 --log-level=error --outfile=/tmp/mods.min.js || exit 1
 V=$V python3 - <<'PY'

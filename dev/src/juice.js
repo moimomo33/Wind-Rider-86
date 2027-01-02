@@ -24,7 +24,7 @@ function juTick(dt){if(S.mode!=='play'){JU.prevAir=S.air;return;}const sp=Math.h
  if(!JU.prevAir&&S.air){try{sfxWhoosh();}catch(e){}}
  JU.prevAir=S.air;
  /* passage au planing : étincelles + whoosh */
- if(JU.prevP<.6&&S.p>=.6&&sp>5&&(S.game!=='tuto'||TUT.i===7&&TUT.live)){juBurst(14,['#ff2a8a','#ffb13b']);try{sfxWhoosh();tone(660,1320,.25,.05,'sine');}catch(e){}JU.call=JU.call||{t:'PLANING !',a:0,small:1};}
+ if(JU.prevP<.6&&S.p>=.6&&sp>5&&(S.game!=='tuto'||TUT.i===7&&TUT.live)){juBurst(14,['#ff2a8a','#ffb13b']);try{sfxWhoosh();tone(660,1320,.25,.05,'sine');}catch(e){}SAVE.nPl=(SAVE.nPl||0)+1;if(SAVE.nPl<7)JU.call=JU.call||{t:'PLANING !',a:0,small:1};}
  JU.prevP=S.p;
  /* records en direct */
  const st=SAVE.stats||{};if(JU.rec.v==null){JU.rec.v=st.vmax||0;JU.rec.j=st.jump||0;JU.rec.vd=0;JU.rec.jd=0;}

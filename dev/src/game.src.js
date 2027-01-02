@@ -118,7 +118,7 @@ float waveH(vec2 p,out vec2 fo){
 void main(){vec4 wp=uM*vec4(aPos,1.);vFo=vec2(0.);vG=0.;vB=vec2(0.);if(uWater>.5){wp.y=waveH(wp.xz,vFo);if(uBig.z>.01){float bh=bigH(wp.xz);wp.y+=bh;vB=vec2(bh/uBig.z,uBig.w);float s=wp.x-uBig.x,q=wp.z-uBig.y;vFo.x=max(vFo.x,smoothstep(-3.,5.,q)*smoothstep(-18.,-5.,s)*(1.-smoothstep(20.,31.,s))*(1.-smoothstep(60.,150.,q)*.5));vFo.x=max(vFo.x,(1.-smoothstep(0.,3.4,abs(s+1.5)))*smoothstep(-70.,-8.,q)*.9);}for(int i=0;i<6;i++){vec4 G=uGust[i];float dd=length(wp.xz-G.xy);vG+=G.w*(1.-smoothstep(G.z*.45,G.z,dd));}}vWP=wp.xyz;vCol=aCol;gl_Position=uVP*wp;}`, FS = `#version 300 es
 precision highp float;
 in vec3 vCol;in vec3 vWP;in vec2 vFo;in float vG;in vec2 vB;
-uniform vec3 uTint,uCam,uLight,uSun,uFog,uWc0,uWc1,uGrid;uniform vec2 uFogR,uWd;uniform float uAlpha,uEmis,uWater,uCap,uTime,uAmp,uLum;uniform vec3 uRefl;
+uniform vec3 uTint,uCam,uLight,uSun,uFog,uWc0,uWc1,uGrid;uniform vec2 uFogR,uWd;uniform float uAlpha,uEmis,uWater,uCap,uTime,uAmp,uLum;uniform vec3 uRefl;uniform vec3 uAmbS,uAmbG,uSunL;
 out vec4 o;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 void main(){
@@ -127,8 +127,8 @@ void main(){
  if(dot(n,vd)>0.)n=-n;
  vec3 base=vCol*uTint;
  float dif=max(dot(n,uLight),0.);
- vec3 amb=vec3(.42,.3,.62);vec3 sunc=vec3(1.,.72,.55);
- vec3 c=base*(amb+sunc*dif*.85)*uLum;
+ vec3 amb=mix(uAmbG,uAmbS,n.y*.5+.5);float wd=dot(n,uLight)*.72+.28;wd=max(wd,0.);
+ vec3 c=base*(amb+uSunL*wd*wd)*1.04;
  float d=length(vWP-uCam);
  if(uWater>.5){
   float h=clamp(vWP.y*.6+.5,0.,1.);
@@ -1007,7 +1007,7 @@ LEVELS.forEach(levelPrep);
 const STORMLOOK = (() => {
   const e = LEVELS.find((t) => t.id === "storm");
   return { skyC: e.skyC, watC: e.watC, fog: e.fog, fogR: [70, 380], SUN: e.SUN, LIGHT: e.LIGHT };
-})(), stormy = () => LVL.storm || S.stormFx, look = () => S.stormFx ? STORMLOOK : window.AMBLOOK || LVL;
+})(), stormy = () => LVL.storm || S.stormFx, look = () => S.stormFx && !(LVL && LVL.ownStorm) ? STORMLOOK : window.AMBLOOK || LVL;
 function loadLevel(e) {
   LVL = LEVELS[e];
   const t = LVL;
@@ -1452,7 +1452,7 @@ function rigBoom(e, t) {
   const n = e.sc, s = (a, i, r) => V.add(V.add(V.add(e.foot, V.mul(e.m, a * n)), V.mul(e.b, i * n)), V.mul(e.n, r || 0));
   e.pt = s, e.B0 = V.madd(e.foot, e.m, 1.32), e.CL = V.add(V.madd(e.foot, e.m, 1.27), V.mul(e.b, 1.76 * n));
   const o = V.dot(e.n, V.sub(V.add(S.pos, e.toW([S.sS * 0.45, 1.2, -0.35])), e.B0));
-  Math.abs(o) > 0.07 && (S.gsgn = o > 0 ? 1 : -1), e.arm = (a, i) => V.madd(V.lerp(e.B0, e.CL, i), e.n, a * 0.2 * Math.sin(Math.PI * i)), e.grip = [e.arm(S.gsgn, 0.17), e.arm(S.gsgn, 0.56)];
+  Math.abs(o) > 0.07 && (S.gsgn = o > 0 ? 1 : -1), e.arm = (a, i) => V.madd(V.lerp(e.B0, e.CL, i), e.n, a * 0.205 * Math.pow(Math.sin(Math.PI * clamp(i, 0.006, 0.994)), 0.82)), e.grip = [e.arm(S.gsgn, 0.17), e.arm(S.gsgn, 0.56)];
 }
 function sheetTh(e, t) {
   const n = Math.abs(luffTheta()), s = S.side, o = 1.76 * (S.G ? S.G.sc : 1), a = e === 1 ? 0.62 : 0.3, i = S.sS * a, r = e === 1 ? 0.1 : lerp(-0.12, -0.58, S.p);
@@ -2405,11 +2405,11 @@ function render() {
     const k = GUSTS[M];
     k ? _g6.set([k.x, k.z, k.r, k.k - 1], M * 4) : _g6[M * 4 + 2] = 1;
   }
-  gl.uniform4fv(U.uGust, _g6), gl.uniform2f(U.uWd, WB[0] / WBm, WB[2] / WBm), gl.uniform1f(U.uCap, clamp((WBm - 6.5) / 8, 0, 0.7)), gl.uniform3fv(U.uWc0, t.watC[0]), gl.uniform3fv(U.uWc1, t.watC[1]), gl.uniform3fv(U.uGrid, t.watC[2]), gl.uniform3fv(U.uCam, r), gl.uniform3fv(U.uLight, t.LIGHT), gl.uniform3fv(U.uSun, t.SUN), gl.uniform3fv(U.uFog, t.fog), gl.uniform2f(U.uFogR, t.fogR[0], t.fogR[1]), gl.uniform1f(U.uLum, t.lum || 1), gl.uniform3fv(U.uRefl, t.skyC[1]), (!window.DBG || !DBG.level) && draw(e.mesh, IDM, [1, 1, 1]), S.fest && e.fest && draw(e.fest, IDM, [1, 1, 1], 1, 0.2);
+  gl.uniform4fv(U.uGust, _g6), gl.uniform2f(U.uWd, WB[0] / WBm, WB[2] / WBm), gl.uniform1f(U.uCap, clamp((WBm - 6.5) / 8, 0, 0.7)), gl.uniform3fv(U.uWc0, t.watC[0]), gl.uniform3fv(U.uWc1, t.watC[1]), gl.uniform3fv(U.uGrid, t.watC[2]), gl.uniform3fv(U.uCam, r), gl.uniform3fv(U.uLight, t.LIGHT), gl.uniform3fv(U.uSun, t.SUN), gl.uniform3fv(U.uFog, t.fog), gl.uniform2f(U.uFogR, t.fogR[0], t.fogR[1]), gl.uniform1f(U.uLum, t.lum || 1), gl.uniform3fv(U.uRefl, t.skyC[1]), window.envPR ? envPR() : (gl.uniform3f(U.uAmbS, 0.42, 0.3, 0.62), gl.uniform3f(U.uAmbG, 0.42, 0.3, 0.62), gl.uniform3f(U.uSunL, 0.9, 0.65, 0.5)), (!window.DBG || !DBG.level) && draw(e.mesh, IDM, [1, 1, 1]), S.fest && e.fest && draw(e.fest, IDM, [1, 1, 1], 1, 0.2);
   const E = S.mode !== "menu", R = (S.game === "chrono" || S.game === "race") && E;
   if (S.game === "surv" && E) {
     const M = e.course[0];
-    seg([M[0], -1, M[1]], [M[0], 80, M[1]], 3, 3, C.beam2, 0.25, 1);
+    window.glowBeam ? glowBeam(M[0], M[1], 2.4, [1, 0.85, 0.45], 1) : seg([M[0], -1, M[1]], [M[0], 80, M[1]], 3, 3, C.beam2, 0.25, 1);
   }
   if (e.chan && e.chan.tan) {
     const M = e.chan, k = M.cl.length;
@@ -2429,7 +2429,7 @@ function render() {
   for (const M of AI) drawRider(M, M.col, 1, M.st === "fin");
   if (mpDraw(a), skyDraw(a), RIV.on && E) {
     const M = RIV.trick;
-    drawRider({ x: RIV.x, z: RIV.z, y: RIV.y, yaw: RIV.yaw, sS: RIV.sS, rot: M ? M.rot : 0, spin: M ? M.spin : 0, fem: RIV.fem }, RIV.fem ? [1, 0.2, 0.6] : [1, 0.12, 0.15], 1, false), SEGEM = 1, seg([RIV.x, RIV.y + 5.2, RIV.z], [RIV.x, RIV.y + 5.7, RIV.z], 0.5, 0.5, hx("#d9576a")), SEGEM = 0;
+    drawRider({ x: RIV.x, z: RIV.z, y: RIV.y, yaw: RIV.yaw, sS: RIV.sS, rot: M ? M.rot : 0, spin: M ? M.spin : 0, fem: RIV.fem, def: RIV.fem ? ROLES.viper : ROLES.vex }, RIV.fem ? [1, 0.2, 0.6] : [1, 0.12, 0.15], 1, false), SEGEM = 1, seg([RIV.x, RIV.y + 5.2, RIV.z], [RIV.x, RIV.y + 5.7, RIV.z], 0.5, 0.5, hx("#d9576a")), SEGEM = 0;
   }
   if (e.ramps) for (const M of e.ramps) {
     const k = [M.dx, 0, M.dz];
@@ -2461,23 +2461,27 @@ function render() {
     SEGEM = 0;
   }
   const x = S.basis, L = S.G, D = gb();
-  if (S.mode === "menu" && (S.editCam === 1 || S.editCam === 2 || S.showcase)) beachScene(n);
+  if (S.mode === "menu" && (S.editCam || S.showcase)) beachScene(n);
   else {
     const M = S.mode === "menu" ? S.editCam : S.showcase ? 2 : 0;
     M !== 1 && (draw(BOARD, basisM(V.mul(x.Rb, D.wid), x.Ub, V.mul(x.Fb, D.len), S.pos), [1, 1, 1]), drawRig(x, L)), M !== 2 && drawSailor(x, L, n);
   }
   if ((!window.DBG || !DBG.water) && LVL.only !== "sky" && draw(WATER, trM([Math.round(r[0] / 8) * 8, 0, Math.round(r[2] / 8) * 8]), [1, 1, 1], 1, 0, 1), !window.DBG || !DBG.sky) {
-    gl.depthFunc(gl.LEQUAL), gl.depthMask(false), gl.useProgram(SKYP.p), gl.bindVertexArray(SKYQ), gl.uniform3fv(SU.uR, g), gl.uniform3fv(SU.uU, y), gl.uniform3fv(SU.uF, p), gl.uniform3fv(SU.uSun, t.SUN), gl.uniform3fv(SU.uZ, t.skyC[0]), gl.uniform3fv(SU.uMd, t.skyC[1]), gl.uniform3fv(SU.uPk, t.skyC[2]), gl.uniform3fv(SU.uHz, t.skyC[3]), gl.uniform1f(SU.uT, a % 3600), gl.uniform1f(SU.uNt, t.aur || 0), gl.uniform1f(SU.uCl, CFG.q === 1 ? 0 : 1);
+    gl.depthFunc(gl.LEQUAL), gl.depthMask(false);
+    const sky2 = Math.tan(o / 2);
+    if (window.skyPass && skyPass(g, y, p, sky2 * s, sky2, t, a)) gl.depthFunc(gl.LESS), gl.depthMask(true), gl.useProgram(PR);
+    else {
+    gl.useProgram(SKYP.p), gl.bindVertexArray(SKYQ), gl.uniform3fv(SU.uR, g), gl.uniform3fv(SU.uU, y), gl.uniform3fv(SU.uF, p), gl.uniform3fv(SU.uSun, t.SUN), gl.uniform3fv(SU.uZ, t.skyC[0]), gl.uniform3fv(SU.uMd, t.skyC[1]), gl.uniform3fv(SU.uPk, t.skyC[2]), gl.uniform3fv(SU.uHz, t.skyC[3]), gl.uniform1f(SU.uT, a % 3600), gl.uniform1f(SU.uNt, t.aur || 0), gl.uniform1f(SU.uCl, CFG.q === 1 ? 0 : 1);
     const M = Math.tan(o / 2);
-    gl.uniform2f(SU.uTan, M * s, M), gl.drawArrays(gl.TRIANGLES, 0, 3), gl.depthFunc(gl.LESS), gl.depthMask(true), gl.useProgram(PR);
+    gl.uniform2f(SU.uTan, M * s, M), gl.drawArrays(gl.TRIANGLES, 0, 3), gl.depthFunc(gl.LESS), gl.depthMask(true), gl.useProgram(PR); }
   }
-  if (gl.enable(gl.BLEND), gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA), gl.depthMask(false), typeof fxDraw < "u" && fxDraw(), SAIL_ORD.length > SAIL_OPQ && draw(SAIL, IDM, [1, 1, 1], 0.42, 0.3, 0, SAIL_OPQ * 6, (SAIL_ORD.length - SAIL_OPQ) * 6), DAN.on && drawRider({ x: DAN.x, z: DAN.z, y: DAN.y, yaw: DAN.yaw, sS: DAN.sS, side: DAN.side }, [0.25, 0.85, 1], 1, false), CFG.trail && E && drawTrail(a), (S.game === "chrono" || S.game === "race") && E && S.count <= 0) {
+  if (gl.enable(gl.BLEND), gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA), gl.depthMask(false), window.FXP = 1, typeof fxDraw < "u" && fxDraw(), typeof filmDraw < "u" && filmDraw(), DAN.on && drawRider({ x: DAN.x, z: DAN.z, y: DAN.y, yaw: DAN.yaw, sS: DAN.sS, side: DAN.side, def: ROLES.danny }, [0.25, 0.85, 1], 1, false), CFG.trail && E && drawTrail(a), (S.game === "chrono" || S.game === "race") && E && S.count <= 0) {
     const M = ghostAt(S.raceT);
-    M && drawRider({ x: M.x, z: M.z, y: waveH(M.x, M.z, a), yaw: M.yaw, side: M.side }, [1, 1, 1], 0.3, false);
+    M && drawRider({ x: M.x, z: M.z, y: waveH(M.x, M.z, a), yaw: M.yaw, side: M.side, def: playerDef() }, [1, 1, 1], 0.3, false);
   }
   if (R && S.cp < e.course.length && (S.game !== "race" || RACE.started)) {
     const M = e.course[S.cp];
-    seg([M[0], -1, M[1]], [M[0], 70, M[1]], 2.2, 2.2, S.cp === e.course.length - 1 ? C.beam2 : C.beam, 0.28, 1), seg([M[0], -1, M[1]], [M[0], 70, M[1]], 0.6, 0.6, C.white, 0.5, 1);
+    window.glowBeam ? glowBeam(M[0], M[1], 1.5, S.cp === e.course.length - 1 ? [1, 0.82, 0.35] : [0.25, 0.9, 1], 1) : seg([M[0], -1, M[1]], [M[0], 70, M[1]], 2.2, 2.2, C.beam, 0.28, 1);
   }
   if (S.game === "race" && E && !RACE.started) {
     const M = e.line[0], k = e.line[1], O = RACE.ocs ? hx("#d9576a") : S.count > 10 ? C.beam : S.count > 0 ? hx("#ff2a8a") : C.beam2, N = 0.7 + 0.3 * Math.sin(a * (S.count > 0 && S.count <= 10 ? 10 : 4));
@@ -2486,11 +2490,11 @@ function render() {
       const I = z / 18, _ = M[0] + (k[0] - M[0]) * I, B = M[1] + (k[1] - M[1]) * I, F = [_, waveH(_, B, a) + 0.7, B];
       P && seg(P, F, 0.9, 0.3, O, N, 1), P = F;
     }
-    for (const z of e.line) seg([z[0], 0, z[1]], [z[0], 45, z[1]], 1.6, 1.6, O, 0.3, 1), seg([z[0], 0, z[1]], [z[0], 45, z[1]], 0.5, 0.5, C.white, 0.55, 1);
+    for (const z of e.line) window.glowBeam ? glowBeam(z[0], z[1], 1.1, O, 0.8) : seg([z[0], 0, z[1]], [z[0], 45, z[1]], 1.6, 1.6, O, 0.3, 1);
   }
   {
     const M = arrowTgt();
-    if (ARROW3 && M && E && S.count <= 25) {
+    if (ARROW3 && !window.NOARROW3 && M && E && S.count <= 25) {
       const k = M[0] - S.pos[0], O = M[1] - S.pos[2], N = Math.hypot(k, O);
       if (N > 10) {
         const P = [k / N, 0, O / N], z = V.norm([S.cam.tgt[0] - S.cam.eye[0], 1e-4, S.cam.tgt[2] - S.cam.eye[2]]), I = 0.9, _ = [S.pos[0] + z[0] * 7, Math.max(S.pos[1], 0) + 2.6 + Math.sin(a * 3) * 0.12, S.pos[2] + z[2] * 7];
@@ -2498,7 +2502,7 @@ function render() {
       }
     }
   }
-  PB.n = 0;
+  PB.n = 0, window.sprayDraw && sprayDraw();
   const w = WINDS[S.wl].wf;
   for (const M of S.streaks) {
     const k = Math.sin(Math.PI * M.t / M.life) * 0.5 * clamp(M.m, 0.5, 1.25), O = V.norm(M.w), N = (2.4 + 2.2 * w) * M.m, P = (0.022 + 0.014 * w) * clamp(M.m, 0.6, 1.5), z = Math.hypot(M.p[0] - r[0], M.p[1] - r[1], M.p[2] - r[2]);
@@ -2510,11 +2514,11 @@ function render() {
       j[1] += Math.cos(M.ph + F + a * 2) * 0.14, pbQuad(V.add(B, _), V.sub(B, _), V.sub(j, _), V.add(j, _), k * I * (1 - (F - 1) * 0.25)), B = j;
     }
   }
-  for (const M of S.spray) {
+  if (!window.sprayDraw) for (const M of S.spray) {
     const k = (1 - M.t / M.life) * 0.8, sp = V.len(M.v) || 1, dr = V.mul(M.v, 1 / sp), O = V.mul(V.norm(V.cross(dr, V.sub(M.p, r))), M.s * 0.55), N = V.mul(dr, M.s * (0.9 + sp * 0.16));
     pbQuad(V.sub(M.p, N), V.add(M.p, O), V.add(M.p, N), V.sub(M.p, O), k);
   }
-  for (let M = 1; M < S.wake.length; M++) {
+  for (let M = 1; (typeof MER > "u" || !MER.ok) && M < S.wake.length; M++) {
     const k = S.wake[M - 1], O = S.wake[M], N = O.x - k.x, P = O.z - k.z, z = Math.hypot(N, P) || 1, I = -P / z, _ = N / z, B = k.w + k.t * 0.28, F = O.w + O.t * 0.28, j = waveH(k.x, k.z, a) + 0.05, q = waveH(O.x, O.z, a) + 0.05;
     z > 6 || pbQuad([k.x + I * B, j, k.z + _ * B], [k.x - I * B, j, k.z - _ * B], [O.x - I * F, q, O.z - _ * F], [O.x + I * F, q, O.z + _ * F], 0.2 * (1 - O.t / 2.6) * (1 - O.t / 2.6));
   }
@@ -3217,13 +3221,13 @@ let gridN = 0, perfT = 0, perfN = 0, autoQ = true, portT = 0;
 function applyQuality() {
   const e = CFG.q;
   autoQ = e === 0;
-  const t = [[1.05, 0.8, 36], [0.8, 0.5, 28], [1.25, 0.9, 40], [1.75, 1.2, 56]][e];
+  const t = [[1.2, 0.8, 36], [0.8, 0.5, 28], [1.3, 0.9, 40], [1.9, 1.2, 56]][e];
   DCAP = t[0], QP = t[1], gridN !== t[2] && (gridN = t[2], buildWater(gridN)), resize();
 }
 function perfTick(e) {
   if (perfT += e, perfN++, perfT < 1.5) return;
   const t = perfT / perfN;
-  FPSV = 1 / t, perfT = 0, perfN = 0, autoQ && (t > 0.0215 ? (perfGood = 0, DCAP > 0.72 ? (perfCeil = Math.min(perfCeil, DCAP * 0.97), DCAP = Math.max(0.7, DCAP * 0.86), resize()) : QP > 0.5 && (QP = 0.5)) : t < 0.0155 ? (perfGood++, perfGood >= 4 && (perfGood = 0, QP < 0.8 && DCAP >= 0.95 ? QP = 0.8 : DCAP < Math.min(1.4, perfCeil) && (devicePixelRatio || 1) > DCAP && (DCAP = Math.min(1.4, perfCeil, DCAP * 1.06), resize()))) : perfGood = 0);
+  FPSV = 1 / t, perfT = 0, perfN = 0, autoQ && (t > 0.0215 ? (perfGood = 0, DCAP > 0.72 ? (perfCeil = Math.min(perfCeil, DCAP * 0.97), DCAP = Math.max(0.7, DCAP * 0.86), resize()) : QP > 0.5 && (QP = 0.5)) : t < 0.0155 ? (perfGood++, perfGood >= 4 && (perfGood = 0, QP < 0.8 && DCAP >= 0.95 ? QP = 0.8 : DCAP < Math.min(1.75, perfCeil) && (devicePixelRatio || 1) > DCAP && (DCAP = Math.min(1.75, perfCeil, DCAP * 1.06), resize()))) : perfGood = 0);
 }
 let perfGood = 0, perfCeil = 9, last = performance.now();
 function frameErr(e) { frameErr.n = (frameErr.n || 0) + 1, frameErr.n < 6 && console.error("image " + e.message + " " + (e.stack || "").split("\n")[1]); try { gl.depthMask(true), gl.disable(gl.BLEND); } catch {} }
@@ -3669,12 +3673,14 @@ function cineStage(e, t) {
     CINE.on && CINE.skip === i && i();
   }, 3600);
 }
+let SCN = 0;
+function scLater(e, t) { const n = SCN; return setTimeout(() => n === SCN && e(), t); }
 function cineEnding(e) {
   DAN.x = 0, DAN.z = 0, cineStart({ sail: 2, done: null, shots: [{ k: "crane", dur: 4, fn: () => {
     cineCard("CHAMPION", "ÉTÉ 1986", "Danny peut être fier de toi."), sfxVictory();
-  } }], loop: [{ k: "orbit", a0: 0, dur: 7 }, { k: "front", dur: 5 }, { k: "orbit", a0: 3, dir: -1, r: 11, h: 3.5, dur: 7 }] }), setTimeout(() => {
+  } }], loop: [{ k: "orbit", a0: 0, dur: 7 }, { k: "front", dur: 5 }, { k: "orbit", a0: 3, dir: -1, r: 11, h: 3.5, dur: 7 }] }), scLater(() => {
     DAN.on = true, $("#cineCard").classList.remove("on"), story(ENDING.concat([["DANNY", "(il remonte sur sa planche) Allez, un tour d'honneur, tous les deux !"]]), () => {
-      cineCard("", "TOUR D'HONNEUR", ""), setTimeout(() => {
+      cineCard("", "TOUR D'HONNEUR", ""), scLater(() => {
         $("#cineCard").classList.remove("on"), S.stormFx = true, story([["VEX", "(dans l'ombre, trempé) Profite, gamin… La saison prochaine, c'est moi qui viens te chercher."], ["NARRATEUR", "À SUIVRE… WIND RIDER '87"]], () => {
           cineEnd(), e();
         });
@@ -4930,11 +4936,11 @@ function skyHUD(e, t, n, s) {
   if (!SKY.on || S.mode !== "play") return;
   e.save(), e.textAlign = "center";
   const o = t / 2, a = LVL;
-  SKY.go > 0 && (e.font = "900 46px " + s, e.fillStyle = "#efe2c4", e.fillText(SKY.go > 0.5 ? Math.ceil(SKY.go - 0.5) : "GO !", o, n * 0.38));
+  SKY.go > 0 && !window.NOARROW3 && (e.font = "900 46px " + s, e.fillStyle = "#efe2c4", e.fillText(SKY.go > 0.5 ? Math.ceil(SKY.go - 0.5) : "GO !", o, n * 0.38));
   const i = 1 + SKY.bots.length + (MP.on ? Object.keys(MP.peers).length - 1 : 0);
-  e.font = "900 22px " + s, e.fillStyle = "#ff2a8a", e.fillText(SKY.place + "/" + i, o, 72), e.font = "700 9px " + s, e.fillStyle = "rgba(255,255,255,.75)", e.fillText(fmt(Math.max(0, SKY.t - 3.5)) + ((a.laps || 1) > 1 ? "  ·  TOUR " + Math.min(SKY.lap + 1, a.laps) + "/" + a.laps : "  ·  " + Math.round(SKY.seg / skyN() * 100) + " %"), o, 88);
+  window.NOARROW3 || (e.font = "900 22px " + s, e.fillStyle = "#ff2a8a", e.fillText(SKY.place + "/" + i, o, 72)), window.NOARROW3 || (e.font = "700 9px " + s, e.fillStyle = "rgba(255,255,255,.75)", e.fillText(fmt(Math.max(0, SKY.t - 3.5)) + ((a.laps || 1) > 1 ? "  ·  TOUR " + Math.min(SKY.lap + 1, a.laps) + "/" + a.laps : "  ·  " + Math.round(SKY.seg / skyN() * 100) + " %"), o, 88));
   const r = [];
-  SKY.boostT > 0 && r.push("🚀 " + SKY.boostT.toFixed(1)), SKY.shieldT > 0 && r.push("🛡 " + Math.ceil(SKY.shieldT)), SKY.glideT > 0 && r.push("🪂 " + SKY.glideT.toFixed(1)), SKY.slowT > 0 && r.push("🐢 RALENTI"), r.length && (e.fillStyle = "#8fcfae", e.fillText(r.join("   "), o, 102));
+  SKY.boostT > 0 && r.push("🚀 " + SKY.boostT.toFixed(1)), SKY.shieldT > 0 && r.push("🛡 " + Math.ceil(SKY.shieldT)), SKY.glideT > 0 && r.push("🪂 " + SKY.glideT.toFixed(1)), SKY.slowT > 0 && r.push("🐢 RALENTI"), !window.NOARROW3 && r.length && (e.fillStyle = "#8fcfae", e.fillText(r.join("   "), o, 102));
   let c = null, l = 1e9;
   const f = [Math.sin(S.yaw), Math.cos(S.yaw)];
   for (const h of skySigns()) {
@@ -5080,9 +5086,9 @@ const ENDING2 = [["NARRATEUR", "Le score tombe : Viper est battue ! Elle jette s
   const e = finishGame;
   finishGame = function() {
     const t = S.camp ? CAREER[S.camp.i] : null;
-    if (e.apply(this, arguments), t && t.end2 && S.res && S.res.ok && setTimeout(() => {
+    if (e.apply(this, arguments), t && t.end2 && S.res && S.res.ok && scLater(() => {
       S.mode === "finish" && (show("#finish", 0), story(ENDING2, () => {
-        cineCard("SAISON 2", "DOUBLE CHAMPION DU MONDE", "Merci d'avoir joué à Wind Rider '86 !"), sfxVictory(), setTimeout(() => {
+        cineCard("SAISON 2", "DOUBLE CHAMPION DU MONDE", "Merci d'avoir joué à Wind Rider '86 !"), sfxVictory(), scLater(() => {
           $("#cineCard").classList.remove("on"), show("#finish", 1);
         }, 3500);
       }));
@@ -5814,7 +5820,7 @@ function beachScene(e) {
   const T = rigGeom(b);
   rigBoom(T, b), draw(BOARD, basisM(V.mul(p, h.wid), u, V.mul(f, h.len), S.pos), [1, 1, 1]), drawRig(b, T);
   const d = n.rider, g = -1.2 + Math.sin(t * 0.4) * 0.15, y = [Math.sin(g), 0, Math.cos(g)], v = V.norm(V.cross(y, u)), m = { Fb: v, Ub: u, Rb: V.mul(y, -1) }, E = Math.sin(t * 1.6) * 0.01, R = [d[0], d[1] + 0.94 + E, d[2]], x = V.madd(R, [0, 1, 0], 0.6);
-  S.P = { facing: y, sR: v, hip: R, tdir: [0, 1, 0], neck: x, head: V.madd(x, [0, 1, 0], 0.2), frontH: "R", footF: V.madd(V.madd(d, v, 0.15), y, 0.04), footB: V.madd(V.madd(d, v, -0.15), y, -0.02) }, S.handPos = {}, S.va = [Math.sin(t * 0.3) * 2, 0, 2], S.pos = d.slice(), drawSailor(m, T, e), Object.assign(S, { pos: c.pos, side: c.side, sS: c.sS, force: c.force, gsgn: c.gsgn, va: c.va, P: c.P, handPos: c.handPos }), Object.assign(S.rig, c.rig);
+  S.P = { facing: y, sR: v, hip: R, tdir: [0, 1, 0], neck: x, head: V.madd(x, [0, 1, 0], 0.2), frontH: "R", footF: V.madd(V.madd(d, v, 0.15), y, 0.04), footB: V.madd(V.madd(d, v, -0.15), y, -0.02), stand: g }, S.handPos = {}, S.va = [Math.sin(t * 0.3) * 2, 0, 2], S.pos = d.slice(), drawSailor(m, T, e), Object.assign(S, { pos: c.pos, side: c.side, sS: c.sS, force: c.force, gsgn: c.gsgn, va: c.va, P: c.P, handPos: c.handPos }), Object.assign(S.rig, c.rig);
 }
 {
   const e = go;
@@ -5840,7 +5846,7 @@ function beachScene(e) {
   update = function(t) {
     if (e(t), S.mode === "play") if (!S.air && S.p > 0.5 && Math.abs(S.omega) > 0.5 && Math.random() < Math.abs(S.omega) * t * 6 && spawnSpray(2, false), !S.air && S.u > 2.2 && (S.rig.st === "up" || S.rig.st === "trans")) {
       const n = S.omega * t;
-      Math.sign(n) !== Math.sign(S.spinAcc || 0) && Math.abs(S.omega) > 0.4 && (S.spinAcc = 0), S.spinAcc = (S.spinAcc || 0) + n, Math.abs(S.spinAcc) > 6.1 && (S.spinAcc = 0, S.rig.st !== "down" && trick("360 CARVÉ", 800));
+      Math.sign(n) !== Math.sign(S.spinAcc || 0) && Math.abs(S.omega) > 0.4 && (S.spinAcc = 0), (S.spinQ = Math.abs(S.omega) < 0.4 ? (S.spinQ || 0) + t : 0) > 0.8 && (S.spinAcc = 0), S.spinAcc = (S.spinAcc || 0) + n, Math.abs(S.spinAcc) > 6.1 && (S.spinAcc = 0, S.rig.st !== "down" && trick("360 CARVÉ", 800));
     } else S.spinAcc = 0;
   };
 }
