@@ -14,7 +14,7 @@ if(SAVE.crsv!==2){SAVE.crsv=2;for(const k of Object.keys(SAVE.best||{}))if(/^(ch
 if(CFG.chev==null)CFG.chev=1;if(CFG.sailg==null)CFG.sailg=1;
 OPTS.splice(6,0,['chev','FLÈCHES SUR L\'EAU VERS LA BOUÉE',['NON','DÉBUT DE CARRIÈRE','TOUJOURS']],['sailg','JAUGE DE VOILE (ouverte / fermée)',['NON','DÉBUT DE CARRIÈRE','TOUJOURS']]);
 const rkGame=()=>S.mode==='play'&&(S.game==='chrono'||S.game==='race')&&!S.sim;
-const rkOn=o=>rkGame()&&(CFG[o]===2||CFG[o]===1&&S.camp&&S.camp.i<=2);
+let rkOn=o=>rkGame()&&(CFG[o]===2||CFG[o]===1&&S.camp&&S.camp.i<=2);
 /* cap conseillé : tout droit, ou en zigzag si la bouée est face au vent */
 const RK={tk:1,t:0};
 function rkHead(){const g=arrowTgt();if(!g)return null;const dx=g[0]-S.pos[0],dz=g[1]-S.pos[2],d=Math.hypot(dx,dz);let h=Math.atan2(dx,dz);const up=t2Up(),r=wrapA(h-up);let z=0;if(Math.abs(r)<.8){if(RK.tk*r<-.55||!RK.ok)RK.tk=(RK.ok?-RK.tk:(wrapA(S.yaw-up)>=0?1:-1));RK.ok=1;h=up+RK.tk*.86;z=1;}else RK.ok=0;return{h,d,z,g};}

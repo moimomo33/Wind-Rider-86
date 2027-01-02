@@ -1,0 +1,11 @@
+const {open}=require('./lib'),bot=require('./bot');(async()=>{const {b,p,errs}=await open({width:800,height:360});
+await p.evaluate(()=>{SAVE.career=9;SAVE.intro=1;SAVE.news=105;window.NOBRIEF=1;SAVE.jumpsN=99;for(const v of VIDS)SAVE.vids[v.id]=1;SAVE.sponsor='spd';});await p.mouse.click(400,200);await p.waitForTimeout(700);await p.evaluate(bot);await p.evaluate(()=>{if(CINE.on&&CINE.skip)CINE.skip();PP.off=true;});
+const L=[];const sh=async n=>{await p.evaluate(()=>{S.freeze=true;});await p.waitForTimeout(350);await p.screenshot({path:n+'.png'});L.push(n+'.png');await p.evaluate(()=>{S.freeze=false;});};
+const st=i=>p.evaluate(i=>{toMenu();const c=CAREER[i];S.camp={i};S.lv=c.lv;S.wl=c.wl;S.game=c.g;start();},i);
+await st(9);console.log(await p.evaluate(()=>{botRun(14);const q=rkHead();return JSON.stringify([CFG.chev,rkGame(),S.camp,PH.on,q&&q.d,S.air,S.pos.map(x=>x|0),q&&[q.h,q.z],S.count]);}));await sh('c5a');
+await p.evaluate(()=>{for(let i=0;i<6000;i++){const A=LVL.course[S.cp];if(S.cp>0&&A&&!S.air&&Math.hypot(A[0]-S.pos[0],A[1]-S.pos[2])<50)break;botStep(1/60);update(1/60);}});await sh('c5b');
+await st(13);await p.evaluate(()=>{botRun(20);for(let i=0;i<300&&S.air;i++)update(1/60);});await sh('c5e');
+await st(11);console.log(await p.evaluate(()=>{botRun(32);const o=[];const v=()=>Math.hypot(S.vel[0],S.vel[2])*1.944;for(let k=0;k<3;k++){const a=v();trick('FRONTLOOP',1500);const m0=FLOW.mini;let mx=0;for(let i=0;i<150;i++){botStep(1/60);update(1/60);mx=Math.max(mx,v());}o.push('boost '+m0.toFixed(1)+'s '+a.toFixed(1)+'→'+mx.toFixed(1)+' nds');botRun(5);}return S.mode+' '+RACE.started+' '+o.join(' | ');}));
+await p.evaluate(()=>{trick('FRONTLOOP',1500);for(let i=0;i<30;i++){botStep(1/60);update(1/60);}});await sh('c5c');
+console.log('carte collée:',await p.evaluate(()=>{FGX.card={a:0,names:['FRONTLOOP'],v:500,b:0};let n=0;while(FGX.card&&n<600){botStep(1/60);update(1/60);n++;}return S.mode+' '+n/60+' s';}));
+console.log(errs.slice(0,4).join('\n')||'ok');require('child_process').execSync('montage '+L.join(' ')+' -tile 2x -geometry 800x+3+3 c5.jpg');await b.close();})();

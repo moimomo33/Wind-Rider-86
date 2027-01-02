@@ -2101,7 +2101,7 @@ function campResult(e) {
   let s = null;
   return SAVE.career <= t.i && (SAVE.career = t.i + 1), n.rw && !SAVE[n.rw[0]].includes(n.rw[1]) && !avail(n.rw[0]).includes(n.rw[1]) && (avail(n.rw[0]).push(n.rw[1]), s = n.rw[2]), saveGame(), s;
 }
-const unlocked = () => CFG.all ? CAREER.length : SAVE.career;
+const unlocked = () => CFG.all ? CAREER.length : Math.max(SAVE.career, SAVE.cmax || 0);
 function spotOpen(e) {
   const t = LEVELS[e];
   return e === 0 || CFG.all || S.dev ? true : t.id === "storm" ? unlocked() > 9 : CAREER.some((n, s) => s < unlocked() && n.lv === e);
@@ -3292,13 +3292,14 @@ function careerUI() {
   const e = $("#stageList");
   e.innerHTML = "";
   const t = unlocked();
-  $("#cProg").style.width = 100 * Math.min(t, CAREER.length) / CAREER.length + "%", $("#cTxt").textContent = "ÉTAPE " + Math.min(t + 1, CAREER.length) + " / " + CAREER.length + (t >= CAREER.length ? " — TERMINÉE" : "");
+  $("#cProg").style.width = 100 * Math.min(SAVE.career, CAREER.length) / CAREER.length + "%", $("#cTxt").textContent = "ÉTAPE " + Math.min(SAVE.career + 1, CAREER.length) + " / " + CAREER.length + (SAVE.career >= CAREER.length ? " — TERMINÉE" : "");
   let n = null;
+  const tc = CFG.all ? t : SAVE.career;
   CAREER.forEach((s, o) => {
-    const a = o < SAVE.career, i = o > t, r = el("button", "stage" + (a ? " done" : "") + (i ? " lock" : "") + (o === t ? " cur" : "") + (s.boss ? " boss" : ""));
-    r.innerHTML = '<span class="ic">' + (i ? "🔒" : GICON[s.g]) + '</span><span class="tx"><b>' + (o + 1) + ". " + s.n + "</b><small>" + LEVELS[s.lv].name + " · " + s.d + (s.rw ? "  ·  🎁 " + s.rw[2] : "") + '</small></span><span class="st">' + (a ? "✓" : o === t ? "▶" : "") + "</span>", r.onclick = () => {
+    const a = o < SAVE.career || (SAVE.stars || {})[o] > 0, i = o > t, r = el("button", "stage" + (a ? " done" : "") + (i ? " lock" : "") + (o === tc ? " cur" : "") + (s.boss ? " boss" : ""));
+    r.innerHTML = '<span class="ic">' + (i ? "🔒" : GICON[s.g]) + '</span><span class="tx"><b>' + (o + 1) + ". " + s.n + "</b><small>" + LEVELS[s.lv].name + " · " + s.d + (s.rw ? "  ·  🎁 " + s.rw[2] : "") + '</small></span><span class="st">' + (a ? "✓" : o === tc ? "▶" : "") + "</span>", r.onclick = () => {
       i || (S.from = "#career", launchStage(o));
-    }, e.appendChild(r), o === Math.min(t, CAREER.length - 1) && (n = r);
+    }, e.appendChild(r), o === Math.min(tc, CAREER.length - 1) && (n = r);
   }), n && setTimeout(() => n.scrollIntoView({ block: "center" }), 30);
 }
 $("#cBack").onclick = () => go("#menu"), $("#bEdit").onclick = () => {
@@ -3539,7 +3540,9 @@ $("#bMenu").onclick = toMenu, $("#bMenu2").onclick = toMenu, $("#bRestart").oncl
 }, $("#bAgain").onclick = () => {
   show("#finish", 0), start();
 }, $("#bNext").onclick = () => {
-  show("#finish", 0), launchStage(S.camp.i + 1);
+  show("#finish", 0);
+  const e = S.camp.i + 1;
+  launchStage(e < SAVE.career && (SAVE.stars || {})[e] > 0 && SAVE.career < CAREER.length ? SAVE.career : e);
 }, $("#calBtn").onclick = () => calibrate();
 function skipCount() {
   S.game === "race" ? S.count = Math.min(S.count, 10) : S.count = Math.min(S.count, 0.01), gameUI();

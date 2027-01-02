@@ -1,7 +1,7 @@
 // joueur débutant simulé : suit les mains lumineuses lentement et sans précision
 const {open}=require('./lib');const noise=+(process.argv[2]||.08),spd=+(process.argv[3]||1.1);
 (async()=>{const {b,p,errs}=await open();
- await p.evaluate(()=>{SAVE.intro=1;window.NOBRIEF=1;SAVE.career=0;SAVE.news=101;SAVE.tutoP=0;});await p.mouse.click(400,200);await p.waitForTimeout(800);
+ await p.evaluate(()=>{SAVE.intro=1;window.NOBRIEF=1;SAVE.career=0;SAVE.news=105;SAVE.tutoP=0;});await p.mouse.click(400,200);await p.waitForTimeout(800);
  await p.evaluate(()=>{window.requestAnimationFrame=()=>0;if(CINE.on&&CINE.skip)CINE.skip();toMenu();S.camp={i:0};S.firstRun=true;S.game='tuto';S.lv=0;S.wl=1;start();});await p.waitForTimeout(700);
  const r=await p.evaluate(([noise,spd,pick])=>{window.PICK=pick;const out=[];let last=-1,t0=0,t=0,nz={L:0,R:0},nl={L:0,R:0},tn=0,mx=0,mn=0,ps='';const st={L:{r:.5,l:0},R:{r:.5,l:0}};
   for(let n=0;n<60*600;n++){const dt=1/60;t+=dt;if(MS.card){out.push('  carte '+document.querySelector('#misCard').innerText.replace(/\s+/g,' ').slice(0,60));const fin=/ROXY GAGNE|BATTU ROXY/.test(document.querySelector('#misCard').innerText);if(document.getElementById('t3a')&&/RIDÉ/.test(document.querySelector('#misCard').innerText)){document.getElementById(window.PICK||'t3a').click();continue;}if(fin){out.push('FIN '+t.toFixed(0)+'s win '+MS.win);break;}document.getElementById('mcGo').click();continue;}
