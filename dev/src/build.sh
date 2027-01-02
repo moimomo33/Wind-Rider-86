@@ -1,9 +1,10 @@
 #!/bin/sh
 # Construction de Wind Rider '86 : game.src.js (moteur lisible) + modules + shell.html (page, modèles, sons) -> index.html
 cd "$(dirname "$0")"
-V=${V:-v11.5}
+V=${V:-v11.6}
 ES=/opt/npm-tools/node_modules/.bin/esbuild
-MODS="gfx.js lit.js perso.js pers2.js grement.js rider.js juice.js tuto2.js replay.js vids.js v9.js mer.js embruns.js ciel.js brief.js tuto3.js anim.js sky2.js tsunami.js race2.js air.js fixes.js menu3.js zone.js trk.js stay.js maps.js deco.js place.js hud2.js menusail.js podium.js figdemo.js planing.js plage.js gearcam.js career2.js tutofin.js endfix.js trail2.js m4img.js menu4.js histoire.js scene.js portrait.js fin2.js lore.js edit2.js vie.js equilibre.js musique.js multi.js multiui.js fluide.js"
+MODS="gfx.js lit.js perso.js pers2.js grement.js rider.js juice.js tuto2.js replay.js vids.js v9.js mer.js embruns.js ciel.js brief.js tuto3.js anim.js sky2.js tsunami.js race2.js air.js fixes.js menu3.js zone.js trk.js stay.js maps.js deco.js place.js hud2.js menusail.js podium.js figdemo.js planing.js plage.js gearcam.js career2.js tutofin.js endfix.js trail2.js m4img.js menu4.js histoire.js scene.js portrait.js fin2.js lore.js edit2.js vie.js equilibre.js musique.js stems.js multi.js multiui.js fluide.js"
+[ skp.pk -nt skp.json ] && [ skp.pk -nt packskp.py ] || python3 packskp.py > /tmp/pack.log || exit 1
 cat $MODS > /tmp/mods.js
 node --check /tmp/mods.js || exit 1
 [ -f /home/claude/test/clash.js ] && { node /home/claude/test/clash.js || exit 1; }
@@ -17,7 +18,7 @@ s=s.replace('v7.3 · si tu ne vois pas « v6.8 » ici, c\'est l\'ancienne versio
 s=s.replace('v7.3',os.environ['V'])
 import re
 s=re.sub(r'<link[^>]*fonts\.g[^>]*>\n?','',s)
-s=re.sub(r'<script type="application/json" id="models">.*?</script>',lambda m:'<script type="application/json" id="skp">'+open('skp.json').read()+'</script>',s,count=1,flags=re.S)
+s=re.sub(r'<script type="application/json" id="models">.*?</script>',lambda m:'<script type="application/json" id="skp">'+open('skp.pk').read()+'</script>',s,count=1,flags=re.S)
 i=s.index('<script type="text/x-b64"')
 s=s[:i]+'<script id="mods">'+open('/tmp/mods.min.js').read()+'</script>\n'+s[i:]
 j=s.index('</style>')
