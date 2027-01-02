@@ -40,5 +40,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk WindRider86.apk
+          # Version web prête à déposer sur itch.io, Newgrounds ou Game Jolt : index.html est à la racine
+          zip -qr WindRider86-web.zip index.html manifest.webmanifest sw.js icon-192.png icon-512.png music cine
           gh release delete apk -y --cleanup-tag || true
-          gh release create apk WindRider86.apk --title "Wind Rider '86 — APK Android" --notes "Dernière version du jeu pour Android. Télécharge WindRider86.apk et ouvre-le sur ton téléphone (autorise l'installation d'applications inconnues si Android le demande)." --latest
+          gh release create apk WindRider86.apk WindRider86-web.zip --title "Wind Rider '86 — APK Android" --notes "Dernière version du jeu pour Android. Télécharge WindRider86.apk et ouvre-le sur ton téléphone (autorise l'installation d'applications inconnues si Android le demande). WindRider86-web.zip est la version web, prête à déposer sur itch.io." --latest

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wind Rider '86 · jeu de planche à voile gratuit</title>
+<meta name="description" content="Un jeu de planche à voile low-poly, coucher de soleil néon et synthwave. Tes deux pouces tiennent la voile. Gratuit, sans pub, dans le navigateur.">
+<meta property="og:type" content="website"><meta property="og:title" content="Wind Rider '86"><meta property="og:description" content="Tes deux pouces tiennent la voile. Gratuit, sans pub, dans ton navigateur."><meta property="og:image" content="https://moimomo33.github.io/Wind-Rider-86/presse/partage-1200x630.jpg"><meta property="og:url" content="https://moimomo33.github.io/Wind-Rider-86/presentation.html"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#170a2b">
+<link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Monoton&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--nuit:#170a2b;--prune:#26123f;--rose:#ff2a8a;--mer:#18e0ff;--sable:#f3dcb4;--texte:#eee4f6;--doux:#b9a6cc}
+*{box-sizing:border-box;margin:0}body{background:var(--nuit);color:var(--texte);font:17px/1.6 system-ui,'Segoe UI',Roboto,sans-serif;overflow-x:hidden}
+a{color:var(--mer)}.in{max-width:1080px;margin:0 auto;padding:0 16px}
+.sky{background:linear-gradient(180deg,#2a1348 0,#6b2466 38%,#c43a77 62%,#170a2b 62.2%);padding:max(18px,env(safe-area-inset-top)) 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font:400 clamp(22px,6.3vw,68px)/1.05 Monoton,Orbitron,sans-serif;color:#fff2fb;text-shadow:0 0 16px rgba(255,42,138,.7)}
+.lang{display:flex;border:1px solid rgba(255,255,255,.4);border-radius:6px;overflow:hidden;flex:none}.lang button{background:none;border:0;color:#fff;font:700 13px Orbitron,sans-serif;padding:9px 11px;cursor:pointer}.lang button[aria-pressed=true]{background:#fff;color:#3a1548}
+.pitch{max-width:34ch;font-size:clamp(19px,3.4vw,25px);line-height:1.35;margin:10px 0 18px;text-wrap:balance}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scroll-snap-type:x proximity}.strip button{flex:0 0 min(38vw,168px);border:2px solid transparent;border-radius:6px;padding:0;background:none;cursor:pointer;scroll-snap-align:start}.strip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px}.strip button:hover,.strip button:focus-visible{border-color:var(--mer);outline:0}
+.act{display:grid;grid-template-columns:1fr;gap:10px;margin:20px 0 8px}
+.go{display:block;text-align:center;text-decoration:none;font:900 19px/1.2 Orbitron,sans-serif;color:#fff;background:var(--rose);padding:18px;border-radius:8px}.go:hover{background:#ff4b9d}
+.go.b{background:none;border:2px solid var(--mer);font-size:15px;padding:16px}.go.b:hover{background:rgba(24,224,255,.12)}.go small{display:block;font:400 14px/1.4 system-ui,sans-serif;margin-top:5px;opacity:.95}
+.note{color:var(--doux);font-size:15px}
+h2{font:900 clamp(20px,4vw,27px)/1.25 Orbitron,sans-serif;margin:52px 0 14px;color:#fff;text-wrap:balance}p{max-width:66ch}p+p{margin-top:12px}
+.feat{display:grid;gap:28px;margin-top:20px}.feat article{display:grid;gap:12px}.feat img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.feat h3{font:700 18px/1.3 Orbitron,sans-serif;color:var(--sable);margin-bottom:5px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;max-width:72ch}dt{color:var(--sable);font-weight:700}dd{margin:0}
+.fiche{background:var(--prune);border-radius:10px;padding:20px}
+footer{margin:56px 0 0;padding:24px 0 40px;border-top:1px solid #43275f;color:var(--doux);font-size:15px}
+#big{border:0;padding:0;background:none;max-width:96vw;margin:auto}#big img{max-width:96vw;max-height:88vh;border-radius:8px;display:block}#big::backdrop{background:rgba(10,3,24,.88)}
+[lang=en] .fr,[lang=fr] .en{display:none!important}
+@media(min-width:760px){.act{grid-template-columns:1.5fr 1fr}.feat article{grid-template-columns:1.15fr 1fr;align-items:center;gap:28px}.feat article:nth-child(even) img{order:2}}
+</style></head><body>
+<header class="sky"><div class="in"><div class="top"><h1>Wind Rider '86</h1><div class="lang" role="group" aria-label="Langue / Language"><button id="lf">FR</button><button id="le">EN</button></div></div>
+<p class="pitch"><span class="fr">Tes deux pouces tiennent la voile. Le vent fait le reste.</span><span class="en">Your two thumbs hold the sail. The wind does the rest.</span></p>
+<video controls playsinline preload="metadata" poster="presse/partage-1200x630.jpg" src="presse/trailer.mp4"></video></div></header>
+<main class="in">
+<div class="strip" id="strip"></div>
+<div class="act"><a class="go" href="./"><span class="fr">JOUER MAINTENANT<small>Dans le navigateur, rien à installer, aucun compte</small></span><span class="en">PLAY NOW<small>In your browser. No install, no account</small></span></a>
+<a class="go b" href="https://github.com/moimomo33/Wind-Rider-86/releases/download/apk/WindRider86.apk"><span class="fr">TÉLÉCHARGER L'APK<small>Android, hors magasin d'applications</small></span><span class="en">DOWNLOAD THE APK<small>Android, outside the app stores</small></span></a></div>
+<p class="note"><span class="fr">Gratuit, sans pub, sans achat. Pour l'APK, Android te demandera d'autoriser l'installation ; le navigateur reste le plus simple.</span><span class="en">Free, no ads, no purchases. The in-game text is in French for now. Android will ask you to allow the APK; the browser is the easiest way in.</span></p>
+
+<h2><span class="fr">Miami, 1986. Il te reste une planche et Roxy.</span><span class="en">Miami, 1986. You have a board, and you have Roxy.</span></h2>
+<p class="fr">Danny était le meilleur, jusqu'à ce que Vex l'envoie à l'hôpital au dernier bord de la Neon Cup. Il te confie à Roxy, qui n'a aucune patience et beaucoup de planches cassées derrière elle. Elle va t'apprendre à sentir le vent. Ensuite, tu iras chercher Vex.</p>
+<p class="en">Danny was the best, until Vex put him in hospital on the last leg of the Neon Cup. He leaves you with Roxy, who has no patience and a long trail of broken boards. She will teach you to feel the wind. Then you go after Vex.</p>
+
+<h2><span class="fr">Ce qui t'attend</span><span class="en">What you get</span></h2>
+<div class="feat">
+<article><img loading="lazy" src="presse/regate.jpg" alt=""><div><h3><span class="fr">Une vraie voile, en deux pouces</span><span class="en">A real sail, in two thumbs</span></h3><p class="fr">Ouvre, ferme, penche : le vent a une direction, une force, des risées. Plus tu vas vite, plus il semble venir de devant. Un tuto de trois minutes suffit, même si tu n'as jamais vu une planche.</p><p class="en">Open it, close it, lean it. The wind has a direction, a strength and gusts, and the faster you go, the more it seems to come from ahead. A three-minute tutorial is all you need.</p></div></article>
+<article><img loading="lazy" src="presse/vague.jpg" alt=""><div><h3><span class="fr">La Vague du Siècle</span><span class="en">The Wave of the Century</span></h3><p class="fr">Une vague géante qui ne s'arrête pas. Pompe pour garder ta vitesse, esquive, et frôle la mousse pour entrer dans le tube.</p><p class="en">One giant wave that never stops. Pump for speed, dodge, and hug the foam to get barrelled.</p></div></article>
+<article><img loading="lazy" src="presse/loop.jpg" alt=""><div><h3><span class="fr">Saute, plane, tourne</span><span class="en">Jump, glide, loop</span></h3><p class="fr">Pouces en bas pour planer, un coup de côté pour le loop. Enchaîne les figures pour faire grimper le multiplicateur.</p><p class="en">Thumbs down to glide, flick sideways to loop. Chain tricks to push the multiplier.</p></div></article>
+<article><img loading="lazy" src="presse/sky-race.jpg" alt=""><div><h3>Sky Race</h3><p class="fr">Des circuits suspendus dans les nuages, des objets, des gouffres à sauter, et une mouette enragée qui vise toujours le premier. Il y a même un éditeur de circuits.</p><p class="en">Tracks hanging in the clouds, items, gaps to clear, and an angry seagull that always goes for the leader. There is a track editor too.</p></div></article>
+</div>
+
+<h2><span class="fr">La fiche</span><span class="en">Details</span></h2>
+<div class="fiche"><dl class="fr"><dt>Genre</dt><dd>Course, freestyle, glisse</dd><dt>Carrière</dt><dd>23 étapes en deux saisons, régates, chronos, freestyle et trois boss</dd><dt>Spots</dt><dd>Miami, Wissant, Concarneau, lac Léman, Hawaï, fjords, et le ciel</dd><dt>Musique</dt><dd>Synthwave et 18 morceaux de Miao</dd><dt>Commandes</dt><dd>Deux pouces et gyroscope sur téléphone, clavier sur ordinateur</dd><dt>Langue</dt><dd>Français</dd><dt>Téléphone</dt><dd>Android conseillé, en paysage. Pas encore testé sur iPhone.</dd></dl>
+<dl class="en"><dt>Genre</dt><dd>Racing, freestyle, board sports</dd><dt>Career</dt><dd>23 events over two seasons: regattas, time trials, freestyle and three bosses</dd><dt>Spots</dt><dd>Miami, Wissant, Concarneau, Lake Geneva, Hawaii, fjords, and the sky</dd><dt>Music</dt><dd>Synthwave and 18 tracks by Miao</dd><dt>Controls</dt><dd>Two thumbs and gyro on a phone, keyboard on a computer</dd><dt>Language</dt><dd>French (English is not there yet)</dd><dt>Phone</dt><dd>Android recommended, landscape. Not tested on iPhone yet.</dd></dl></div>
+
+<h2><span class="fr">Dis-moi ce qui coince</span><span class="en">Tell me what breaks</span></h2>
+<p class="fr">Le jeu change presque chaque jour, et ce sont les retours qui décident de la suite. Le plus utile : l'endroit exact où tu as arrêté de jouer. <a href="https://github.com/moimomo33/Wind-Rider-86/issues">Laisse un message ici</a>, ou passe par « Donner mon avis » dans les paramètres du jeu.</p>
+<p class="en">The game changes almost every day, and feedback decides what comes next. Most useful of all: the exact moment you stopped playing. <a href="https://github.com/moimomo33/Wind-Rider-86/issues">Leave a message here</a>.</p>
+<footer><p class="fr">Un jeu de Miao, qui signe aussi la musique. Code écrit avec l'aide de l'IA Claude. Modèles et sons libres : Kenney et la communauté Freesound, crédits complets dans le jeu. <a href="https://github.com/moimomo33/Wind-Rider-86">Code source</a> · <a href="presse/trailer-vertical.mp4">Vidéo verticale</a> · <a href="presse/couverture-630x500.jpg">Couverture</a></p>
+<p class="en">A game by Miao, who also made the music. Code written with help from Claude, an AI. Free models and sounds by Kenney and the Freesound community, full credits in the game. <a href="https://github.com/moimomo33/Wind-Rider-86">Source code</a> · <a href="presse/trailer-vertical.mp4">Vertical video</a> · <a href="presse/couverture-630x500.jpg">Cover</a></p></footer>
+</main><dialog id="big"><img alt=""></dialog>
+<script>
+const $=s=>document.querySelector(s),L=l=>{document.documentElement.lang=l;$('#lf').setAttribute('aria-pressed',l==='fr');$('#le').setAttribute('aria-pressed',l==='en');};
+L(new URLSearchParams(location.search).get('lang')||((navigator.language||'fr').startsWith('fr')?'fr':'en'));$('#lf').onclick=()=>L('fr');$('#le').onclick=()=>L('en');
+for(const [f,a] of [['depart','Départ sur la vague géante'],['tube','Dans le tube'],['sky-race','Sky Race'],['loop','Un loop à Hawaï'],['regate','Régate à Miami'],['plane','En vol au-dessus de Miami'],['vague','La Vague du Siècle']]){const b=document.createElement('button'),i=new Image();i.src='presse/'+f+'.jpg';i.alt=a;b.append(i);b.onclick=()=>{$('#big img').src=i.src;$('#big img').alt=a;$('#big').showModal();};$('#strip').append(b);}
+$('#big').onclick=()=>$('#big').close();
+</script></body></html>
