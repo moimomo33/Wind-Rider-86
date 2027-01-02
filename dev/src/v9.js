@@ -122,7 +122,7 @@ function wrapLines(c,t,mw){const o=[];let l='';for(const w of t.split(' ')){if(c
 const SPOTN={miami:'MIAMI',wissant:'WISSANT',concarneau:'CONCARNEAU',leman:'LAC LÉMAN',hawaii:'HAWAÏ',storm:'ORAGE DE NUIT'};
 function jourUI(){const d=$('#jour');let h='<div class="jh"><button class="small alt" id="jBack">◂ RETOUR</button><h3>📼 LE JOURNAL DE DANNY · '+k7Count()+'/30</h3></div><div class="jt no" style="opacity:.8;border-color:#18e0ff">Les cassettes flottent sur l\'eau en MODE LIBRE → FREERIDE. Une flèche dorée montre la plus proche.</div>';
  for(const k in TAPES)TAPES[k].forEach((t,i)=>{const g=(SAVE.k7[k]||0)&1<<i;h+='<div class="jt'+(g?'':' no')+'"><b>'+SPOTN[k]+' · FACE '+'ABCDE'[i]+'</b>'+(g?t:'Cassette pas encore trouvée…')+'</div>';});d.innerHTML=h;d.scrollTop=0;$('#jBack').onclick=()=>{MN.keep=true;go('#menu');};}
-{const t=MTREE.items.find(x=>x.t==='VIDÉOS');const i=MTREE.items.indexOf(t);MTREE.items.splice(i+1,0,{t:'JOURNAL DE DANNY',ic:'📔',d:'Les cassettes trouvées en freeride : toute l\'histoire, avec sa voix.',img:'career',go:()=>{go('#jour');jourUI();}});}
+{const t=MTREE.items.find(x=>x.t==='VIDÉOS');const i=MTREE.items.indexOf(t);MTREE.items.splice(i+1,0,{t:'JOURNAL DE DANNY',ic:'📔',d:'Les cassettes trouvées en freeride.',img:'career',go:()=>{go('#jour');jourUI();}});}
 /* l'ancien « revoir l'intro » des options faisait doublon */
 {const o=MTREE.items.find(x=>x.t==='OPTIONS');if(o)o.sub.items=o.sub.items.filter(x=>x.t!=="REVOIR L'INTRO");}
 

@@ -22,3 +22,7 @@
 #itemBtn{left:auto!important;right:16px!important;top:36%!important;transform:none!important}
 body.insky #flowBtn{top:calc(36% + 78px)!important;right:16px!important;bottom:auto!important}
 #flipBtn.mini{font-size:0!important;min-width:0!important;width:46px;height:34px;padding:0!important;opacity:.8}#flipBtn.mini{display:block;text-align:center}#flipBtn.mini *{display:none}#flipBtn.mini::after{content:'⇄';font-size:18px;display:block;width:100%;text-align:center;margin:0;letter-spacing:0}
+.mlist.root{display:flex;flex-direction:column;justify-content:center;gap:12px;padding-bottom:5vh;-webkit-mask-image:none;scroll-snap-type:none}
+.mlist.root .mitem{margin:0!important;flex:0 1 92px;min-height:64px;padding:12px 18px!important}
+.mlist.root .mitem b{font-size:21px}.mlist.root .mic{font-size:28px}
+.mitem .mic{min-width:30px;text-align:center}
